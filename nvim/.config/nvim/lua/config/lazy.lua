@@ -124,7 +124,9 @@ require("lazy").setup({
     },
     --install = { colorscheme = { "tokyonight", "habamax" } },
     checker = {
-        enabled = true, -- check for plugin updates periodically
+        -- off: every start ran a synchronous fast_check (190-280 ms) plus one `git log` spawn per plugin
+        -- (~100, each blocking the main thread 4-27 ms on this Mac), measured 2026-11-19. Run `:Lazy check`.
+        enabled = false, -- check for plugin updates periodically
         notify = false, -- notify on update
     }, -- automatically check for plugin updates
     performance = {
