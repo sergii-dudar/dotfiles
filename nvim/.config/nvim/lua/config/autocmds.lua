@@ -154,6 +154,9 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
 function set_wrap(filetype)
     if filetype == "OverseerOutput" then
         vim.wo.wrap = true
+        -- the inherited foldmethod=indent recomputes folds over the whole output (18k lines after a full test
+        -- run): 80-160 ms hitches on search jumps (n / N)
+        vim.wo.foldmethod = "manual"
     end
 end
 function set_winbar(filetype)
