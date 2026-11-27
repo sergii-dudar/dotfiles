@@ -131,9 +131,9 @@ local function open_tree_on_start()
         -- Save these to a different directory, so our manual sessions don't get polluted
         -- require("resession").load(vim.fn.getcwd(), { dir = "dirsession", silence_errors = true })
 
-        if global.is_not_limited then
-            require("persistence").load()
-        end
+        -- if global.is_not_limited then
+        require("persistence").load()
+        -- end
         -- vim.cmd("clearjumps") -- clear jumplist from previous sessions so <C-o>/<C-i> stay within current project
 
         -- Snacks.picker.explorer()

@@ -131,6 +131,8 @@ return {
             -- { "<leader><space>", function() require("snipe").open_buffer_menu() end, desc = "Open Snipe buffer menu" },
             { "<leader><space>", picker_util.open_buffers_or_recent_or_files, desc = "Buffers" },
             { "<leader>sy", function() Snacks.picker.cliphist() end, desc = "Search Yanks (cliphist)", },
+            -- jumps, newest first, only the latest jump of every file
+            { "<leader>sJ", function() Snacks.picker.jumps({ transform = "unique_file", title = "Jumps (one per file)" }) end, desc = "Jumps (one per file)", },
             -- { "<leader>dps", function() Snacks.profiler.scratch() end, desc = "Profiler Scratch Buffer", },
             -- replace `Snacks.picker.buffers()` to snipe - simpler for me, and need less actions to buffer navigation and managing
             -- { "<leader>ghb", function() Snacks.git.blame_line() end, desc = "Blame Line (Snacks)" },
