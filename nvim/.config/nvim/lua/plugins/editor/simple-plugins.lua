@@ -188,6 +188,19 @@ return {
             -- anti_conceal = {
             --     enabled = true,
             -- },
+            -- Keep the cursor line rendered while reading: anti-conceal (raw cursor line) is off in
+            -- normal / command-line mode. `render_modes = true` renders in every mode, so insert mode
+            -- shows only the cursor line raw (instead of the whole buffer) and visual mode the selected
+            -- lines.
+            render_modes = true,
+            anti_conceal = {
+                disabled_modes = { "n", "c" },
+            },
+            -- Anti-conceal only covers the plugin's own marks; the treesitter conceals (`**`, link
+            -- URLs, code fences) of the cursor line are revealed by 'concealcursor', empty by default.
+            win_options = {
+                concealcursor = { rendered = "nc" },
+            },
             -- Link rendering: show only link text, hide URL, no empty space
             link = {
                 enabled = true, -- Enable to properly handle links without reserved space
