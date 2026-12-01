@@ -201,6 +201,13 @@ return {
             win_options = {
                 concealcursor = { rendered = "nc" },
             },
+            -- A table wider than the window is drawn with wrapped cells as virtual lines (pipe_table.wrap,
+            -- on by default); a virtual line cannot hold the cursor, so the plugin always shows the
+            -- cursor row of such a table raw. `wrap = false` keeps that row rendered, but every row then
+            -- becomes one long line that the window wraps with broken borders (tried and reverted).
+            -- pipe_table = {
+            --     wrap = false,
+            -- },
             -- Link rendering: show only link text, hide URL, no empty space
             link = {
                 enabled = true, -- Enable to properly handle links without reserved space
