@@ -266,6 +266,18 @@ vim.api.nvim_create_user_command("WatchRun", function()
 end, {})
 
 -------------------------------------------------------
+------------- Diff with clipboard ---------------------
+
+-- Same as <leader>Cd: without a range the whole buffer, with a range (:'<,'>DiffClipboard) only those lines.
+vim.api.nvim_create_user_command("DiffClipboard", function(opts)
+    if opts.range > 0 then
+        require("utils.diff-util").diff_selection_with_clipboard(opts.line1, opts.line2)
+    else
+        require("utils.diff-util").diff_with_clipboard()
+    end
+end, { range = true, desc = "Diff the buffer (or the given lines) with the clipboard" })
+
+-------------------------------------------------------
 ------------- Git review (zdiff panel, Neo-tree) ------
 
 -- Same as <leader>zd / <leader>zD and <leader>ge / <leader>gE, with the ref chosen by hand (branch, tag, HEAD~2,

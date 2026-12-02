@@ -185,4 +185,8 @@ vim.keymap.set("v", "<leader>Cjy", keymap_actions.convert_java_tostring_to_json_
 vim.keymap.set("n", "<leader>Cjn", keymap_actions.normalize_json_buffer, { desc = "Convert json to normalized" })
 vim.keymap.set("v", "<leader>Cjn", keymap_actions.normalize_json_selection, { desc = "Convert selected json to normalized" })
 vim.keymap.set("v", "<leader>Cjb", keymap_actions.decode_base64_or_jwt_selection, { desc = "Decode selected base64 or JWT" })
+
+-- compare with the clipboard in a new tab (right side is a scratch buffer: paste other content there, `q` closes)
+vim.keymap.set("n", "<leader>Cd", function() require("utils.diff-util").diff_with_clipboard() end, { desc = "Diff buffer with clipboard" })
+vim.keymap.set("x", "<leader>Cd", function() require("utils.diff-util").diff_selection_with_clipboard() end, { desc = "Diff selection with clipboard (:w writes back)" })
 -- stylua: ignore end

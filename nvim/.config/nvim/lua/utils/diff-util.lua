@@ -2,6 +2,13 @@
 --
 -- • diff_files — open diff for two absolute file paths
 -- • diff_selected — open diff for two picker-selected items
+-- • diff_with_clipboard — current buffer against the clipboard (<leader>Cd, :DiffClipboard)
+-- • diff_selection_with_clipboard — selected lines against the clipboard (visual <leader>Cd, :'<,'>DiffClipboard)
+--
+-- Clipboard diffs open in a new tab: the left side is the buffer (or the selected lines), the right side is an
+-- editable scratch buffer filled from the "+" register, so other content can be pasted over it and the diff
+-- follows. `q` in a scratch side closes the tab. The selection side is a copy of the lines: `:w` there writes
+-- them back into the source buffer (the source file itself is not saved), without `:w` it is a plain compare.
 
 local M = {}
 
@@ -46,6 +53,253 @@ function M.diff_selected(items)
     end
     M.diff_files(file1, file2)
     return true
+end
+
+---Namespace of the extmarks that track a selection in its source buffer (created on first use).
+---@return integer
+local function selection_namespace()
+    return vim.api.nvim_create_namespace("diff_util_selection")
+end
+
+---Highlight a scratch buffer like the given filetype without setting 'filetype', so no FileType autocmd
+---(LSP attach, file templates, ftplugins) runs for it.
+---@param buf integer
+---@param filetype string
+local function highlight_like(buf, filetype)
+    if filetype == "" then
+        return
+    end
+    local lang = vim.treesitter.language.get_lang(filetype) or filetype
+    if not pcall(vim.treesitter.start, buf, lang) then
+        vim.bo[buf].syntax = filetype
+    end
+end
+
+---Create a scratch buffer that is wiped together with its window.
+---@param name string buffer name (made unique with the buffer number)
+---@param lines string[]
+---@param buftype "nofile"|"acwrite"
+---@param filetype string filetype used for highlighting only
+---@return integer buf
+local function create_scratch(name, lines, buftype, filetype)
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.bo[buf].buftype = buftype
+    vim.bo[buf].bufhidden = "wipe"
+    vim.bo[buf].swapfile = false
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.api.nvim_buf_set_name(buf, ("%s#%d"):format(name, buf))
+    vim.bo[buf].modified = false
+    highlight_like(buf, filetype)
+    return buf
+end
+
+---Read the system clipboard as lines; an empty clipboard gives one empty line.
+---@return string[] lines
+---@return boolean empty true when the clipboard holds no text
+local function clipboard_lines()
+    local lines = vim.fn.getreg("+", 1, true)
+    if type(lines) ~= "table" or #lines == 0 then
+        return { "" }, true
+    end
+    return lines, #lines == 1 and lines[1] == ""
+end
+
+---Close the diff tab of a scratch buffer. A selection side with changes that were not written back asks first.
+---@param tab integer tabpage handle of the diff
+---@param selection_buf integer? the write-back side, when the diff has one
+local function close_diff_tab(tab, selection_buf)
+    if selection_buf and vim.api.nvim_buf_is_valid(selection_buf) and vim.bo[selection_buf].modified then
+        local choice = vim.fn.confirm("Write the changed selection back to the source buffer?", "&Yes\n&No\n&Cancel", 3)
+        if choice == 1 then
+            vim.api.nvim_buf_call(selection_buf, function()
+                vim.cmd("silent write")
+            end)
+        elseif choice ~= 2 then
+            return
+        end
+        if vim.api.nvim_buf_is_valid(selection_buf) then
+            vim.bo[selection_buf].modified = false
+        end
+    end
+    if not vim.api.nvim_tabpage_is_valid(tab) then
+        return
+    end
+    if #vim.api.nvim_list_tabpages() > 1 then
+        vim.cmd("tabclose " .. vim.api.nvim_tabpage_get_number(tab))
+    else
+        vim.cmd("diffoff!")
+    end
+end
+
+---Map `q` in the scratch buffers of a diff tab to close that tab.
+---@param bufs integer[] scratch buffers of the diff
+---@param tab integer tabpage handle of the diff
+---@param selection_buf integer? the write-back side, when the diff has one
+local function map_close(bufs, tab, selection_buf)
+    for _, buf in ipairs(bufs) do
+        vim.keymap.set("n", "q", function()
+            close_diff_tab(tab, selection_buf)
+        end, { buffer = buf, nowait = true, silent = true, desc = "Close clipboard diff" })
+    end
+end
+
+---Open the clipboard scratch buffer in a vertical split right of the current window and diff both windows.
+---@param filetype string filetype used for highlighting the clipboard side
+---@return integer buf the clipboard scratch buffer
+local function open_clipboard_side(filetype)
+    local lines, empty = clipboard_lines()
+    local buf = create_scratch("clipboard://diff", lines, "nofile", filetype)
+    vim.cmd("diffthis")
+    vim.cmd("rightbelow vsplit")
+    vim.api.nvim_win_set_buf(0, buf)
+    vim.cmd("diffthis")
+    if empty then
+        vim.notify("Clipboard is empty: paste the content to compare into the right side", vim.log.levels.INFO)
+    end
+    return buf
+end
+
+---Diff the current buffer against the clipboard in a new tab.
+---The left side is the real buffer (editable, `do`/`dp` work), the right side a scratch buffer with the clipboard.
+---@return integer? clipboard_buf the scratch buffer, nil when nothing was opened
+function M.diff_with_clipboard()
+    local filetype = vim.bo.filetype
+    vim.cmd("tab split")
+    local tab = vim.api.nvim_get_current_tabpage()
+    local source_win = vim.api.nvim_get_current_win()
+    local clipboard_buf = open_clipboard_side(filetype)
+    map_close({ clipboard_buf }, tab)
+    -- closing only the clipboard side (:q) must not leave the buffer window in diff mode
+    vim.api.nvim_create_autocmd("BufWipeout", {
+        buffer = clipboard_buf,
+        once = true,
+        callback = function()
+            vim.schedule(function()
+                if vim.api.nvim_win_is_valid(source_win) then
+                    vim.api.nvim_win_call(source_win, function()
+                        vim.cmd("diffoff")
+                    end)
+                end
+            end)
+        end,
+    })
+    return clipboard_buf
+end
+
+---Write the lines of a selection scratch buffer back over the lines they were copied from.
+---The range is tracked with two extmarks (first and last line), so edits elsewhere in the source buffer move it.
+---@param state { source: integer, first: integer, last: integer, empty: boolean, buf: integer }
+---@return boolean ok
+local function write_selection_back(state)
+    local source = state.source
+    local selection_ns = selection_namespace()
+    if not vim.api.nvim_buf_is_loaded(source) then
+        vim.notify("Source buffer is gone, nothing to write back to", vim.log.levels.ERROR)
+        return false
+    end
+    if not vim.bo[source].modifiable then
+        vim.notify("Source buffer is not modifiable", vim.log.levels.ERROR)
+        return false
+    end
+    local first = vim.api.nvim_buf_get_extmark_by_id(source, selection_ns, state.first, {})[1]
+    local last = vim.api.nvim_buf_get_extmark_by_id(source, selection_ns, state.last, {})[1]
+    if not first or not last then
+        vim.notify("Lost the position of the selection in the source buffer", vim.log.levels.ERROR)
+        return false
+    end
+    local line_count = vim.api.nvim_buf_line_count(source)
+    first = math.min(first, line_count)
+    local stop = state.empty and first or math.min(math.max(last + 1, first), line_count)
+    local lines = vim.api.nvim_buf_get_lines(state.buf, 0, -1, false)
+    if #lines == 1 and lines[1] == "" then
+        lines = {}
+    end
+    vim.api.nvim_buf_set_lines(source, first, stop, false, lines)
+    state.empty = #lines == 0
+    local new_last = first + math.max(#lines, 1) - 1
+    local max_row = vim.api.nvim_buf_line_count(source) - 1
+    vim.api.nvim_buf_set_extmark(
+        source,
+        selection_ns,
+        math.min(first, max_row),
+        0,
+        { id = state.first, right_gravity = false }
+    )
+    vim.api.nvim_buf_set_extmark(
+        source,
+        selection_ns,
+        math.min(new_last, max_row),
+        0,
+        { id = state.last, right_gravity = false }
+    )
+    vim.bo[state.buf].modified = false
+    vim.notify(
+        ("Wrote %d line(s) back to %s (buffer not saved)"):format(
+            #lines,
+            vim.fn.fnamemodify(vim.api.nvim_buf_get_name(source), ":t")
+        ),
+        vim.log.levels.INFO
+    )
+    return true
+end
+
+---Diff a line range of the current buffer against the clipboard in a new tab.
+---Without arguments the range is the active visual selection (charwise selections are widened to whole lines).
+---The left side is a copy of the lines; `:w` there writes it back over the original lines of the source buffer.
+---@param first integer? first line, 1-based
+---@param last integer? last line, 1-based inclusive
+---@return integer? selection_buf the left scratch buffer, nil when nothing was opened
+---@return integer? clipboard_buf the right scratch buffer
+function M.diff_selection_with_clipboard(first, last)
+    if not first or not last then
+        first, last = vim.fn.line("v"), vim.fn.line(".")
+        vim.cmd("normal! \27")
+    end
+    if first > last then
+        first, last = last, first
+    end
+    local source = vim.api.nvim_get_current_buf()
+    local filetype = vim.bo[source].filetype
+    local lines = vim.api.nvim_buf_get_lines(source, first - 1, last, false)
+    if #lines == 0 then
+        vim.notify("No lines selected to diff", vim.log.levels.WARN)
+        return nil
+    end
+    local source_name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(source), ":t")
+    local name = ("selection://%s:%d-%d"):format(source_name ~= "" and source_name or "[No Name]", first, last)
+    local selection_buf = create_scratch(name, lines, "acwrite", filetype)
+    local selection_ns = selection_namespace()
+    local state = {
+        source = source,
+        buf = selection_buf,
+        empty = false,
+        first = vim.api.nvim_buf_set_extmark(source, selection_ns, first - 1, 0, { right_gravity = false }),
+        last = vim.api.nvim_buf_set_extmark(source, selection_ns, last - 1, 0, { right_gravity = false }),
+    }
+    vim.api.nvim_create_autocmd("BufWriteCmd", {
+        buffer = selection_buf,
+        callback = function()
+            write_selection_back(state)
+        end,
+    })
+    vim.api.nvim_create_autocmd("BufWipeout", {
+        buffer = selection_buf,
+        once = true,
+        callback = function()
+            if vim.api.nvim_buf_is_valid(source) then
+                pcall(vim.api.nvim_buf_del_extmark, source, selection_ns, state.first)
+                pcall(vim.api.nvim_buf_del_extmark, source, selection_ns, state.last)
+            end
+        end,
+    })
+
+    vim.cmd("tabnew")
+    vim.bo.bufhidden = "wipe" -- the empty buffer of :tabnew goes away once the selection replaces it
+    local tab = vim.api.nvim_get_current_tabpage()
+    vim.api.nvim_win_set_buf(0, selection_buf)
+    local clipboard_buf = open_clipboard_side(filetype)
+    map_close({ selection_buf, clipboard_buf }, tab, selection_buf)
+    return selection_buf, clipboard_buf
 end
 
 return M
