@@ -2,11 +2,11 @@
 --
 -- • diff_files — open diff for two absolute file paths
 -- • diff_selected — open diff for two picker-selected items
--- • diff_with_clipboard — current buffer against the clipboard (<leader>Cd, :DiffClipboard)
--- • diff_selection_with_clipboard — selected lines against the clipboard (visual <leader>Cd, :'<,'>DiffClipboard)
+-- • diff_with_clipboard — current buffer against pasted content (<leader>Cd, :DiffClipboard)
+-- • diff_selection_with_clipboard — selected lines against pasted content (visual <leader>Cd, :'<,'>DiffClipboard)
 --
--- Clipboard diffs open in a new tab: the left side is the buffer (or the selected lines), the right side is an
--- editable scratch buffer filled from the "+" register, so other content can be pasted over it and the diff
+-- Paste diffs open in a new tab: the left side is the buffer (or the selected lines), the right side is an
+-- empty scratch buffer with the cursor in it: copy the other content anywhere and paste it there, the diff
 -- follows. `q` in a scratch side closes the tab. The selection side is a copy of the lines: `:w` there writes
 -- them back into the source buffer (the source file itself is not saved), without `:w` it is a plain compare.
 
@@ -93,17 +93,6 @@ local function create_scratch(name, lines, buftype, filetype)
     return buf
 end
 
----Read the system clipboard as lines; an empty clipboard gives one empty line.
----@return string[] lines
----@return boolean empty true when the clipboard holds no text
-local function clipboard_lines()
-    local lines = vim.fn.getreg("+", 1, true)
-    if type(lines) ~= "table" or #lines == 0 then
-        return { "" }, true
-    end
-    return lines, #lines == 1 and lines[1] == ""
-end
-
 ---Close the diff tab of a scratch buffer. A selection side with changes that were not written back asks first.
 ---@param tab integer tabpage handle of the diff
 ---@param selection_buf integer? the write-back side, when the diff has one
@@ -143,24 +132,55 @@ local function map_close(bufs, tab, selection_buf)
     end
 end
 
----Open the clipboard scratch buffer in a vertical split right of the current window and diff both windows.
----@param filetype string filetype used for highlighting the clipboard side
----@return integer buf the clipboard scratch buffer
+---Remove the blank line that the first paste into the empty scratch buffer leaves behind: `p` puts the text
+---below the initial empty line, `P` (and a terminal paste ending in a newline) above it, and that line would
+---show up as a diff hunk of its own. Only the first change counts. It is handled once the buffer has been quiet
+---for a moment, because a large terminal paste arrives in several chunks; typed text (insert mode) is left alone.
+---@param buf integer the empty paste scratch buffer
+local function drop_first_paste_blank_line(buf)
+    local done = false
+    local generation = 0
+    vim.api.nvim_buf_attach(buf, false, {
+        on_lines = function()
+            if done then
+                return true -- detach
+            end
+            generation = generation + 1
+            local current = generation
+            vim.defer_fn(function()
+                if done or current ~= generation or not vim.api.nvim_buf_is_valid(buf) then
+                    return
+                end
+                done = true
+                if vim.api.nvim_get_mode().mode:sub(1, 1) == "i" or vim.api.nvim_buf_line_count(buf) < 2 then
+                    return
+                end
+                if vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == "" then
+                    vim.api.nvim_buf_set_lines(buf, 0, 1, false, {})
+                elseif vim.api.nvim_buf_get_lines(buf, -2, -1, false)[1] == "" then
+                    vim.api.nvim_buf_set_lines(buf, -2, -1, false, {})
+                end
+            end, 80)
+        end,
+    })
+end
+
+---Open the empty paste scratch buffer in a vertical split right of the current window and diff both windows.
+---It is deliberately not pre-filled from the clipboard: the content to compare is copied after the diff is open.
+---@param filetype string filetype used for highlighting the paste side
+---@return integer buf the paste scratch buffer
 local function open_clipboard_side(filetype)
-    local lines, empty = clipboard_lines()
-    local buf = create_scratch("clipboard://diff", lines, "nofile", filetype)
+    local buf = create_scratch("clipboard://diff", { "" }, "nofile", filetype)
     vim.cmd("diffthis")
     vim.cmd("rightbelow vsplit")
     vim.api.nvim_win_set_buf(0, buf)
     vim.cmd("diffthis")
-    if empty then
-        vim.notify("Clipboard is empty: paste the content to compare into the right side", vim.log.levels.INFO)
-    end
+    drop_first_paste_blank_line(buf)
     return buf
 end
 
----Diff the current buffer against the clipboard in a new tab.
----The left side is the real buffer (editable, `do`/`dp` work), the right side a scratch buffer with the clipboard.
+---Diff the current buffer against pasted content in a new tab.
+---The left side is the real buffer (editable, `do`/`dp` work), the right side an empty scratch buffer to paste into.
 ---@return integer? clipboard_buf the scratch buffer, nil when nothing was opened
 function M.diff_with_clipboard()
     local filetype = vim.bo.filetype
@@ -243,7 +263,7 @@ local function write_selection_back(state)
     return true
 end
 
----Diff a line range of the current buffer against the clipboard in a new tab.
+---Diff a line range of the current buffer against pasted content in a new tab.
 ---Without arguments the range is the active visual selection (charwise selections are widened to whole lines).
 ---The left side is a copy of the lines; `:w` there writes it back over the original lines of the source buffer.
 ---@param first integer? first line, 1-based

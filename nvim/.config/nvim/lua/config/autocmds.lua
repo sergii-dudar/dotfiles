@@ -275,7 +275,7 @@ vim.api.nvim_create_user_command("DiffClipboard", function(opts)
     else
         require("utils.diff-util").diff_with_clipboard()
     end
-end, { range = true, desc = "Diff the buffer (or the given lines) with the clipboard" })
+end, { range = true, desc = "Diff the buffer (or the given lines) with pasted content" })
 
 -------------------------------------------------------
 ------------- Git review (zdiff panel, Neo-tree) ------
