@@ -171,10 +171,13 @@ end
 ---@return integer buf the paste scratch buffer
 local function open_clipboard_side(filetype)
     local buf = create_scratch("clipboard://diff", { "" }, "nofile", filetype)
+    -- :diffthis switches 'wrap' off; long lines are easier to compare wrapped (:diffoff restores the old value)
     vim.cmd("diffthis")
+    vim.cmd("setlocal wrap")
     vim.cmd("rightbelow vsplit")
     vim.api.nvim_win_set_buf(0, buf)
     vim.cmd("diffthis")
+    vim.cmd("setlocal wrap")
     drop_first_paste_blank_line(buf)
     return buf
 end
@@ -187,6 +190,7 @@ function M.diff_with_clipboard()
     vim.cmd("tab split")
     local tab = vim.api.nvim_get_current_tabpage()
     local source_win = vim.api.nvim_get_current_win()
+    local source_wrap = vim.wo[source_win].wrap
     local clipboard_buf = open_clipboard_side(filetype)
     map_close({ clipboard_buf }, tab)
     -- closing only the clipboard side (:q) must not leave the buffer window in diff mode
@@ -198,6 +202,7 @@ function M.diff_with_clipboard()
                 if vim.api.nvim_win_is_valid(source_win) then
                     vim.api.nvim_win_call(source_win, function()
                         vim.cmd("diffoff")
+                        vim.wo.wrap = source_wrap -- :diffoff keeps a 'wrap' that was changed during the diff
                     end)
                 end
             end)
