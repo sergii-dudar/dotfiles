@@ -54,7 +54,7 @@ return {
             -- `'intellij'` (selection #214283), `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
             vim.g.intellij_dark_visual = "intellij"
             -- `'bright'` (IntelliJ popup background #26282C), `'dim'`, `'blend'` (editor background, grey border)
-            vim.g.intellij_dark_float_style = "bright"
+            vim.g.intellij_dark_float_style = "blend"
             vim.g.intellij_dark_statusline_style = "default" -- `'default'`, `'mix'`, `'original'`
             -- bg0 = editor/float background, bg_dim = neo-tree and other dimmed surfaces (#131314). In IntelliJ the
             -- tool windows share the editor background; bg_dim = bg0 gives that.
