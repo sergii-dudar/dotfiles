@@ -119,6 +119,9 @@ return {
                 handler = function()
                     vim.opt_local.relativenumber = true
                     vim.opt_local.number = true
+                    -- neo-tree sets cursorlineopt=line, which leaves the current line number on LineNr;
+                    -- "both" also applies CursorLineNr (bold, see color-schema.lua)
+                    vim.opt_local.cursorlineopt = "both"
                 end,
             },
             {

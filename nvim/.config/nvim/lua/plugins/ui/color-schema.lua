@@ -36,108 +36,162 @@ return {
     --     end,
     -- },
     {
-        "sainnhe/gruvbox-material",
+        -- IntelliJ IDEA `Islands Dark`, on the gruvbox-material design (same options with the intellij_dark_ prefix,
+        -- same plugin coverage). Local plugin; palette and option list: README.md there.
+        dir = "~/serhii.home/personal/git/islands-colorscheme.nvim",
+        name = "islands-colorscheme.nvim",
         lazy = false,
         optional = false,
         priority = 1000,
         config = function()
-            -- Available values: 'hard', 'medium'(default), 'soft'
-            vim.g.gruvbox_material_background = "hard"
-            vim.g.gruvbox_material_foreground = "material" -- 'material', 'mix', 'original'
-            vim.g.gruvbox_material_enable_italic = true
-            vim.g.gruvbox_material_enable_bold = true
-            -- `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
-            vim.g.gruvbox_material_visual = "red background"
-            -- vim.g.gruvbox_material_cursor = "green" -- `'auto'`, `'red'`, `'orange'`, `'yellow'`, `'green'`, `'aqua'`, `'blue'`, `'purple'`
-            vim.g.gruvbox_material_float_style = "blend" -- `'bright'`, `'dim'`, `'blend'`
-            vim.g.gruvbox_material_statusline_style = "default" -- `'default'`, `'mix'`, `'original'`
-            -- vim.g.gruvbox_material_sign_column_background = "grey"
-            -- vim.g.gruvbox_material_ui_contrast = "low"
-            -- vim.g.gruvbox_material_colors_override = {
-            --   bg0 = { "#1d2021", "234" },
-            --   bg2 = { "#282828", "235" },
+            -- 'hard' = Islands Dark (#191A1C, default), 'medium' = Dark (#1E1F22), 'soft' (#2B2D30)
+            vim.g.intellij_dark_background = "hard"
+            -- IntelliJ keeps keywords upright and declarations regular; true = the gruvbox-material look
+            -- (italic keywords / bold function declarations). Doc comments, constants and static members are
+            -- italic either way.
+            vim.g.intellij_dark_enable_italic = false
+            vim.g.intellij_dark_enable_bold = false
+            -- `'intellij'` (selection #214283), `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
+            vim.g.intellij_dark_visual = "intellij"
+            -- `'bright'` (IntelliJ popup background #26282C), `'dim'`, `'blend'` (editor background, grey border)
+            vim.g.intellij_dark_float_style = "bright"
+            vim.g.intellij_dark_statusline_style = "default" -- `'default'`, `'mix'`, `'original'`
+            -- bg0 = editor/float background, bg_dim = neo-tree and other dimmed surfaces (#131314). In IntelliJ the
+            -- tool windows share the editor background; bg_dim = bg0 gives that.
+            -- vim.g.intellij_dark_colors_override = {
+            --     bg_dim = { "#191a1c", "234" },
             -- }
-            -- Darker than "hard" (bg0 #1d2021, bg_dim #141617). bg0 = editor/float background, bg_dim = neo-tree
-            -- and other dimmed surfaces; keep bg_dim below bg0 so the side panel stays distinguishable.
-            vim.g.gruvbox_material_colors_override = {
-                bg0 = { "#1b1d1e", "233" },
-                bg_dim = { "#131516", "232" },
-            }
-            -- vim.api.nvim_set_hl(0, 'CursorLineNr', { fg = '#FF0000', bg = 'NONE', bold = true })
-            vim.cmd.colorscheme("gruvbox-material")
-            vim.api.nvim_set_hl(0, "CursorLineNr", { link = "GreenBold" })
+            vim.cmd.colorscheme("intellij-dark")
+            -- IntelliJ: line number on the caret row is #A1A3AB (theme default). The gruvbox block used green bold.
+            -- vim.api.nvim_set_hl(0, "CursorLineNr", { link = "GreenBold" })
+            vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#a1a3ab", bold = true }) -- IntelliJ colour, bold
 
-            -- nvim-treesitter/nvim-treesitter-context: the theme paints it bg3 (#3c3836), too bright on the darker bg0
-            -- override above. #212425 (a touch above the stock hard bg0 #1d2021) sits between that bg0 and CursorLine
-            -- (#282828); the same value as CursorLine would merge the bar with the cursor line right below it.
-            vim.api.nvim_set_hl(0, "TreesitterContext", { fg = "#ddc7a1", bg = "#212425" }) -- fg1, as in the theme
+            -- lualine file name (filename_hl = "GreenBold" in lualine.lua): with enable_bold = false the theme's
+            -- *Bold groups are not bold, so this one is set here.
+            vim.api.nvim_set_hl(0, "GreenBold", { fg = "#6aab73", bold = true })
+
+            -- Built into the theme, no overrides needed here (they were in the gruvbox-material block):
+            -- TreesitterContext, Flash*, DiagnosticUnderline* (undercurl), BlinkCmp* menu/border groups.
 
             -- unblevable/quick-scope
             vim.api.nvim_set_hl(0, "QuickScopePrimary", { fg = "#ff0000", underline = true, bold = true })
             vim.api.nvim_set_hl(0, "QuickScopeSecondary", { fg = "aqua", underline = true, bold = true })
 
-            -- folke/flash.nvim (gruvbox-material ships no Flash* groups, so flash would link Label/Match/Current to
-            -- Substitute/Search/IncSearch: yellow, green and red boxes with the same dark text). Palette: hard/material.
-            vim.api.nvim_set_hl(0, "FlashBackdrop", { fg = "#7c6f64" }) -- grey0: dim the rest, no italic
-            vim.api.nvim_set_hl(0, "FlashMatch", { fg = "#ddc7a1", bg = "#504945" }) -- fg1 on bg5: quiet box per match
-            vim.api.nvim_set_hl(0, "FlashCurrent", { fg = "#1d2021", bg = "#89b482" }) -- bg0 on aqua: match under cursor
-            vim.api.nvim_set_hl(
-                0,
-                "FlashLabel",
-                { fg = "#1d2021", bg = "#fabd2f", bold = true, underline = true, italic = true }
-            ) -- bg0 on bright gruvbox yellow: jump labels (palette yellow #d8a657 is the muted Substitute colour, orange #e78a4e the calmer option)
-            --
-            -- INFO: undercurl needs the outer terminal to have the tmux `usstyle` feature. Ghostty is auto-detected;
-            -- alacritty needs TERM=alacritty (terminfo installed) + the `alacritty*:usstyle` terminal-features line
-            -- in tmux.conf, otherwise tmux drops the undercurl and nothing is drawn. Underline fallback kept below.
-            vim.api.nvim_set_hl(0, "DiagnosticUnderlineError", { undercurl = true, sp = "#ea6962" })
-            vim.api.nvim_set_hl(0, "DiagnosticUnderlineWarn", { undercurl = true, sp = "#d8a657" })
-            vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo", { undercurl = true, sp = "#7daea3" })
-            vim.api.nvim_set_hl(0, "DiagnosticUnderlineHint", { undercurl = true, sp = "#a9b665" })
-
-            -- plain underline fallback (was the default while undercurl did not work with macos alacritty + tmux)
-            -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineError", { underline = true, sp = "#ea6962" })
-            -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineWarn", { underline = true, sp = "#d8a657" })
-            -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo", { underline = true, sp = "#7daea3" })
-            -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineHint", { underline = true, sp = "#a9b665" })
-
-            -- Highlight groups: users can override via nvim_set_hl before this module loads.
-            -- vim.api.nvim_set_hl(0, "JavaFormatOk", { default = true, link = "DiagnosticOk" })
-            -- vim.api.nvim_set_hl(0, "JavaFormatOk", { default = true, link = "Grey" })
-            -- vim.api.nvim_set_hl(0, "JavaFormatBad", { default = true, link = "DiagnosticError" })
             vim.api.nvim_set_hl(0, "JavaFormatOk", { fg = "#808080", bold = true, default = true, italic = true })
-            vim.api.nvim_set_hl(0, "JavaFormatBad", { fg = "#ea6962", bold = true, default = true, italic = true })
+            vim.api.nvim_set_hl(0, "JavaFormatBad", { fg = "#f75464", bold = true, default = true, italic = true })
 
             vim.api.nvim_set_hl(0, "GrayBold", { fg = "#808080", bold = true, default = true })
 
-            vim.api.nvim_set_hl(0, "SnacksPickerInputBorder", { fg = "#a9b665" })
+            vim.api.nvim_set_hl(0, "SnacksPickerInputBorder", { fg = "#6aab73" }) -- green
             vim.api.nvim_set_hl(0, "SnacksTitle", { link = "SnacksPickerTitle", default = true })
 
-            -- saghen/blink.cmp: the menu follows Pmenu (bg3 #3c3836), a grey slab on the darker bg0 override above,
-            -- next to a documentation window that already sits on NormalFloat. Menu, documentation and signature
-            -- now all look like the other floats (float_style = "blend"): editor background, grey border.
-            vim.api.nvim_set_hl(0, "BlinkCmpMenu", { link = "NormalFloat" })
-            vim.api.nvim_set_hl(0, "BlinkCmpMenuBorder", { link = "FloatBorder" })
-            vim.api.nvim_set_hl(0, "BlinkCmpDocBorder", { link = "FloatBorder" })
-            vim.api.nvim_set_hl(0, "BlinkCmpDocSeparator", { link = "FloatBorder" })
-            vim.api.nvim_set_hl(0, "BlinkCmpSignatureHelpBorder", { link = "FloatBorder" })
-            -- these follow PmenuKind / PmenuExtra, which carry the bg3 background and would leave lighter patches
-            vim.api.nvim_set_hl(0, "BlinkCmpKind", { fg = "#a9b665" }) -- green
-            vim.api.nvim_set_hl(0, "BlinkCmpSource", { fg = "#a89984" }) -- grey2
-            vim.api.nvim_set_hl(0, "BlinkCmpLabelDetail", { fg = "#a89984" })
-            vim.api.nvim_set_hl(0, "BlinkCmpLabelDescription", { fg = "#a89984" })
-            vim.api.nvim_set_hl(0, "BlinkCmpLabelDeprecated", { fg = "#a89984" })
-
-            -- 1. Define custom highlight group
-            -- vim.api.nvim_set_hl(0, "YankHighlight", { bg = "#3b4261", fg = "#ff9e64" })
-
-            -- #2B3339 #32302f
-            vim.api.nvim_set_hl(0, "Visual", { fg = "NONE", bg = "#3c3836" })
-
-            -- vim.api.nvim_set_hl(0, "JavaFormatOk", { fg = "#89b4fa", bold = true })
-            -- vim.api.nvim_set_hl(0, "JavaFormatBad", { fg = "#f38ba8", bold = true })
+            -- neutral grey selection instead of the IntelliJ blue, as in the gruvbox block
+            -- vim.api.nvim_set_hl(0, "Visual", { fg = "NONE", bg = "#393b40" })
         end,
     },
+    -- {
+    --     "sainnhe/gruvbox-material",
+    --     lazy = false,
+    --     optional = false,
+    --     priority = 1000,
+    --     config = function()
+    --         -- Available values: 'hard', 'medium'(default), 'soft'
+    --         vim.g.gruvbox_material_background = "hard"
+    --         vim.g.gruvbox_material_foreground = "material" -- 'material', 'mix', 'original'
+    --         vim.g.gruvbox_material_enable_italic = true
+    --         vim.g.gruvbox_material_enable_bold = true
+    --         -- `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
+    --         vim.g.gruvbox_material_visual = "red background"
+    --         -- vim.g.gruvbox_material_cursor = "green" -- `'auto'`, `'red'`, `'orange'`, `'yellow'`, `'green'`, `'aqua'`, `'blue'`, `'purple'`
+    --         vim.g.gruvbox_material_float_style = "blend" -- `'bright'`, `'dim'`, `'blend'`
+    --         vim.g.gruvbox_material_statusline_style = "default" -- `'default'`, `'mix'`, `'original'`
+    --         -- vim.g.gruvbox_material_sign_column_background = "grey"
+    --         -- vim.g.gruvbox_material_ui_contrast = "low"
+    --         -- vim.g.gruvbox_material_colors_override = {
+    --         --   bg0 = { "#1d2021", "234" },
+    --         --   bg2 = { "#282828", "235" },
+    --         -- }
+    --         -- Darker than "hard" (bg0 #1d2021, bg_dim #141617). bg0 = editor/float background, bg_dim = neo-tree
+    --         -- and other dimmed surfaces; keep bg_dim below bg0 so the side panel stays distinguishable.
+    --         vim.g.gruvbox_material_colors_override = {
+    --             bg0 = { "#1b1d1e", "233" },
+    --             bg_dim = { "#131516", "232" },
+    --         }
+    --         -- vim.api.nvim_set_hl(0, 'CursorLineNr', { fg = '#FF0000', bg = 'NONE', bold = true })
+    --         vim.cmd.colorscheme("gruvbox-material")
+    --         vim.api.nvim_set_hl(0, "CursorLineNr", { link = "GreenBold" })
+    --
+    --         -- nvim-treesitter/nvim-treesitter-context: the theme paints it bg3 (#3c3836), too bright on the darker bg0
+    --         -- override above. #212425 (a touch above the stock hard bg0 #1d2021) sits between that bg0 and CursorLine
+    --         -- (#282828); the same value as CursorLine would merge the bar with the cursor line right below it.
+    --         vim.api.nvim_set_hl(0, "TreesitterContext", { fg = "#ddc7a1", bg = "#212425" }) -- fg1, as in the theme
+    --
+    --         -- unblevable/quick-scope
+    --         vim.api.nvim_set_hl(0, "QuickScopePrimary", { fg = "#ff0000", underline = true, bold = true })
+    --         vim.api.nvim_set_hl(0, "QuickScopeSecondary", { fg = "aqua", underline = true, bold = true })
+    --
+    --         -- folke/flash.nvim (gruvbox-material ships no Flash* groups, so flash would link Label/Match/Current to
+    --         -- Substitute/Search/IncSearch: yellow, green and red boxes with the same dark text). Palette: hard/material.
+    --         vim.api.nvim_set_hl(0, "FlashBackdrop", { fg = "#7c6f64" }) -- grey0: dim the rest, no italic
+    --         vim.api.nvim_set_hl(0, "FlashMatch", { fg = "#ddc7a1", bg = "#504945" }) -- fg1 on bg5: quiet box per match
+    --         vim.api.nvim_set_hl(0, "FlashCurrent", { fg = "#1d2021", bg = "#89b482" }) -- bg0 on aqua: match under cursor
+    --         vim.api.nvim_set_hl(
+    --             0,
+    --             "FlashLabel",
+    --             { fg = "#1d2021", bg = "#fabd2f", bold = true, underline = true, italic = true }
+    --         ) -- bg0 on bright gruvbox yellow: jump labels (palette yellow #d8a657 is the muted Substitute colour, orange #e78a4e the calmer option)
+    --         --
+    --         -- INFO: undercurl needs the outer terminal to have the tmux `usstyle` feature. Ghostty is auto-detected;
+    --         -- alacritty needs TERM=alacritty (terminfo installed) + the `alacritty*:usstyle` terminal-features line
+    --         -- in tmux.conf, otherwise tmux drops the undercurl and nothing is drawn. Underline fallback kept below.
+    --         vim.api.nvim_set_hl(0, "DiagnosticUnderlineError", { undercurl = true, sp = "#ea6962" })
+    --         vim.api.nvim_set_hl(0, "DiagnosticUnderlineWarn", { undercurl = true, sp = "#d8a657" })
+    --         vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo", { undercurl = true, sp = "#7daea3" })
+    --         vim.api.nvim_set_hl(0, "DiagnosticUnderlineHint", { undercurl = true, sp = "#a9b665" })
+    --
+    --         -- plain underline fallback (was the default while undercurl did not work with macos alacritty + tmux)
+    --         -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineError", { underline = true, sp = "#ea6962" })
+    --         -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineWarn", { underline = true, sp = "#d8a657" })
+    --         -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo", { underline = true, sp = "#7daea3" })
+    --         -- vim.api.nvim_set_hl(0, "DiagnosticUnderlineHint", { underline = true, sp = "#a9b665" })
+    --
+    --         -- Highlight groups: users can override via nvim_set_hl before this module loads.
+    --         -- vim.api.nvim_set_hl(0, "JavaFormatOk", { default = true, link = "DiagnosticOk" })
+    --         -- vim.api.nvim_set_hl(0, "JavaFormatOk", { default = true, link = "Grey" })
+    --         -- vim.api.nvim_set_hl(0, "JavaFormatBad", { default = true, link = "DiagnosticError" })
+    --         vim.api.nvim_set_hl(0, "JavaFormatOk", { fg = "#808080", bold = true, default = true, italic = true })
+    --         vim.api.nvim_set_hl(0, "JavaFormatBad", { fg = "#ea6962", bold = true, default = true, italic = true })
+    --
+    --         vim.api.nvim_set_hl(0, "GrayBold", { fg = "#808080", bold = true, default = true })
+    --
+    --         vim.api.nvim_set_hl(0, "SnacksPickerInputBorder", { fg = "#a9b665" })
+    --         vim.api.nvim_set_hl(0, "SnacksTitle", { link = "SnacksPickerTitle", default = true })
+    --
+    --         -- saghen/blink.cmp: the menu follows Pmenu (bg3 #3c3836), a grey slab on the darker bg0 override above,
+    --         -- next to a documentation window that already sits on NormalFloat. Menu, documentation and signature
+    --         -- now all look like the other floats (float_style = "blend"): editor background, grey border.
+    --         vim.api.nvim_set_hl(0, "BlinkCmpMenu", { link = "NormalFloat" })
+    --         vim.api.nvim_set_hl(0, "BlinkCmpMenuBorder", { link = "FloatBorder" })
+    --         vim.api.nvim_set_hl(0, "BlinkCmpDocBorder", { link = "FloatBorder" })
+    --         vim.api.nvim_set_hl(0, "BlinkCmpDocSeparator", { link = "FloatBorder" })
+    --         vim.api.nvim_set_hl(0, "BlinkCmpSignatureHelpBorder", { link = "FloatBorder" })
+    --         -- these follow PmenuKind / PmenuExtra, which carry the bg3 background and would leave lighter patches
+    --         vim.api.nvim_set_hl(0, "BlinkCmpKind", { fg = "#a9b665" }) -- green
+    --         vim.api.nvim_set_hl(0, "BlinkCmpSource", { fg = "#a89984" }) -- grey2
+    --         vim.api.nvim_set_hl(0, "BlinkCmpLabelDetail", { fg = "#a89984" })
+    --         vim.api.nvim_set_hl(0, "BlinkCmpLabelDescription", { fg = "#a89984" })
+    --         vim.api.nvim_set_hl(0, "BlinkCmpLabelDeprecated", { fg = "#a89984" })
+    --
+    --         -- 1. Define custom highlight group
+    --         -- vim.api.nvim_set_hl(0, "YankHighlight", { bg = "#3b4261", fg = "#ff9e64" })
+    --
+    --         -- #2B3339 #32302f
+    --         vim.api.nvim_set_hl(0, "Visual", { fg = "NONE", bg = "#3c3836" })
+    --
+    --         -- vim.api.nvim_set_hl(0, "JavaFormatOk", { fg = "#89b4fa", bold = true })
+    --         -- vim.api.nvim_set_hl(0, "JavaFormatBad", { fg = "#f38ba8", bold = true })
+    --     end,
+    -- },
     -- {
     --     "sainnhe/everforest",
     --     lazy = false,
