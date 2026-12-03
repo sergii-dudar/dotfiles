@@ -1,3 +1,8 @@
+-- Spinner while an LSP server reports progress and "✓" when it is done, next to each server name in the
+-- statusline (lualine `lsp_status`). false: names only, as before 2026-12-03, when the `$/progress` handler was
+-- still switched off globally (plugins/editor/lsp.lua).
+local show_lsp_progress = false
+
 local clients_lsp = function()
     local bufnr = vim.api.nvim_get_current_buf()
 
@@ -83,9 +88,12 @@ return {
                     icon = "\u{f085}",
                     symbols = {
                         -- Standard unicode symbols to cycle through for LSP progress:
-                        spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" },
+                        -- (`show_lsp_progress` at the top of this file: false shows only the server names)
+                        spinner = show_lsp_progress
+                                and { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+                            or { "" },
                         -- Standard unicode symbol for when LSP is done:
-                        done = "✓",
+                        done = show_lsp_progress and "✓" or "",
                         -- Delimiter inserted between LSP names:
                         separator = " | \u{f085} ",
                     },
