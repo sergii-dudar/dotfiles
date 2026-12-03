@@ -9,6 +9,29 @@
 -- vim.lsp.handlers['textDocument/inlayHint'] = function() end
 -- local originalHint = vim.lsp.handlers['textDocument/inlayHint'] = function() end
 
+-- Neovim maps a buffer-local `K` to vim.lsp.buf.hover when a server attaches and no `K` mapping exists yet.
+-- The global `K` (8 lines up, config/keymaps.lua) is only set on VeryLazy, so a server that attaches earlier
+-- (session restore at UiEnter) would win that race and shadow it for the buffer. Remove the default again;
+-- hover lives on <leader>k.
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("lsp_drop_default_hover_k", { clear = true }),
+    callback = function(ev)
+        -- scheduled: the default is set around the LspAttach event, order not guaranteed
+        vim.schedule(function()
+            if not vim.api.nvim_buf_is_valid(ev.buf) then
+                return
+            end
+            vim.api.nvim_buf_call(ev.buf, function()
+                local map = vim.fn.maparg("K", "n", false, true)
+                -- the default is an anonymous wrapper, recognisable only by its description
+                if map.buffer == 1 and map.desc == "vim.lsp.buf.hover()" then
+                    pcall(vim.keymap.del, "n", "K", { buffer = ev.buf })
+                end
+            end)
+        end)
+    end,
+})
+
 vim.diagnostic.config({
     float = { border = "rounded" },
 })
