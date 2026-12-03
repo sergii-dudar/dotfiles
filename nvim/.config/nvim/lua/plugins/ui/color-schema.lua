@@ -36,7 +36,7 @@ return {
     --     end,
     -- },
     {
-        -- IntelliJ IDEA `Islands Dark`, on the gruvbox-material design (same options with the intellij_dark_ prefix,
+        -- IntelliJ IDEA `Islands Dark`, on the gruvbox-material design (same options with the islands_dark_ prefix,
         -- same plugin coverage). Local plugin; palette and option list: README.md there.
         dir = "~/serhii.home/personal/git/islands-colorscheme.nvim",
         name = "islands-colorscheme.nvim",
@@ -45,23 +45,23 @@ return {
         priority = 1000,
         config = function()
             -- 'hard' = Islands Dark (#191A1C, default), 'medium' = Dark (#1E1F22), 'soft' (#2B2D30)
-            vim.g.intellij_dark_background = "hard"
+            vim.g.islands_dark_background = "hard"
             -- Text styling as in the gruvbox-material block: italic keywords and types, bold functions, italic
             -- comments. false / false / true gives IntelliJ's upright look.
-            vim.g.intellij_dark_enable_italic = true
-            vim.g.intellij_dark_enable_bold = true
-            vim.g.intellij_dark_disable_italic_comment = false
+            vim.g.islands_dark_enable_italic = true
+            vim.g.islands_dark_enable_bold = true
+            vim.g.islands_dark_disable_italic_comment = false
             -- `'intellij'` (selection #214283), `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
-            vim.g.intellij_dark_visual = "intellij"
+            vim.g.islands_dark_visual = "islands"
             -- `'bright'` (IntelliJ popup background #26282C), `'dim'`, `'blend'` (editor background, grey border)
-            vim.g.intellij_dark_float_style = "blend"
-            vim.g.intellij_dark_statusline_style = "default" -- `'default'`, `'mix'`, `'original'`
+            vim.g.islands_dark_float_style = "blend"
+            vim.g.islands_dark_statusline_style = "default" -- `'default'`, `'mix'`, `'original'`
             -- bg0 = editor/float background, bg_dim = neo-tree and other dimmed surfaces (#131314). In IntelliJ the
             -- tool windows share the editor background; bg_dim = bg0 gives that.
-            -- vim.g.intellij_dark_colors_override = {
+            -- vim.g.islands_dark_colors_override = {
             --     bg_dim = { "#191a1c", "234" },
             -- }
-            vim.cmd.colorscheme("intellij-dark")
+            vim.cmd.colorscheme("islands-dark")
             -- IntelliJ: line number on the caret row is #A1A3AB (theme default). The gruvbox block used green bold.
             -- vim.api.nvim_set_hl(0, "CursorLineNr", { link = "GreenBold" })
             vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#a1a3ab", bold = true }) -- IntelliJ colour, bold
