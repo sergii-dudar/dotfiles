@@ -50,6 +50,104 @@ local function component_exists(path)
     return #vim.api.nvim_get_runtime_file(rel, false) > 0
 end
 
+-- Shape of the documented contracts (`task.lang.Runner` in plugins/overseer/tasks/lang/types.lua and
+-- `test_report.LangAdapter` in modules/common/test-report/types.lua). A field renamed or dropped in one
+-- language would otherwise only fail when that key is pressed in that language.
+local RUNNER_FUNCTIONS = {
+    "get_envs",
+    "build_run_cmd",
+    "run_direct",
+    "stop_direct",
+    "build_debug_cmd",
+    "dap_attach_to_remote",
+    "dap_launch",
+    "dap_launch_rerun",
+    "build_compile_cmd",
+    "make_compile",
+    "build_run_test_cmd",
+    "prepare_test_context",
+    "dap_launch_test",
+    "get_test_report_dir",
+}
+local RUNNER_TABLES = { "dap_output_attacher", "run_guard" }
+local ADAPTER_REQUIRED_FUNCTIONS = {
+    "parse_results",
+    "id_to_file",
+    "find_test_positions",
+    "extract_error_line",
+    "get_test_report_dir",
+    "id_to_display",
+}
+local ADAPTER_OPTIONAL_FUNCTIONS = { "clear_cache", "clear_reports" }
+local ADAPTER_REQUIRED_STRINGS = { "group_separator", "diagnostic_source" }
+
+--- Check a loaded runner module against the `task.lang.Runner` contract.
+--- Every field is optional for some runner (markup has no build_run_cmd, only run_direct), so the check is:
+--- a contract field that is present has the documented type, and the runner can start something at all.
+---@param errors string[]
+---@param label string
+---@param runner any
+local function check_runner_contract(errors, label, runner)
+    if type(runner) ~= "table" then
+        add_error(errors, label .. ": runner module returned " .. type(runner) .. ", expected a table")
+        return
+    end
+    for _, name in ipairs(RUNNER_FUNCTIONS) do
+        if runner[name] ~= nil and type(runner[name]) ~= "function" then
+            add_error(errors, label .. ": runner." .. name .. " is " .. type(runner[name]) .. ", expected a function")
+        end
+    end
+    for _, name in ipairs(RUNNER_TABLES) do
+        if runner[name] ~= nil and type(runner[name]) ~= "table" then
+            add_error(errors, label .. ": runner." .. name .. " is " .. type(runner[name]) .. ", expected a table")
+        end
+    end
+    if not (runner.build_run_cmd or runner.run_direct or runner.dap_launch or runner.build_run_test_cmd) then
+        add_error(errors, label .. ": runner has no build_run_cmd, run_direct, dap_launch or build_run_test_cmd")
+    end
+end
+
+--- Check the adapter a report module registered for a filetype against `test_report.LangAdapter`.
+---@param errors string[]
+---@param label string
+---@param report lang.RegistryReport
+---@param filetype string
+local function check_adapter_contract(errors, label, report, filetype)
+    local adapter = require("modules.common.test-report.registry").get(filetype)
+    local where = label .. ": report adapter for " .. filetype
+    if type(adapter) ~= "table" then
+        add_error(errors, where .. " is not registered by " .. tostring(report.module))
+        return
+    end
+    for _, name in ipairs(ADAPTER_REQUIRED_FUNCTIONS) do
+        if type(adapter[name]) ~= "function" then
+            add_error(errors, where .. ": " .. name .. " is " .. type(adapter[name]) .. ", expected a function")
+        end
+    end
+    for _, name in ipairs(ADAPTER_OPTIONAL_FUNCTIONS) do
+        if adapter[name] ~= nil and type(adapter[name]) ~= "function" then
+            add_error(errors, where .. ": " .. name .. " is " .. type(adapter[name]) .. ", expected a function")
+        end
+    end
+    for _, name in ipairs(ADAPTER_REQUIRED_STRINGS) do
+        if type(adapter[name]) ~= "string" or adapter[name] == "" then
+            add_error(errors, where .. ": " .. name .. " is missing")
+        end
+    end
+    if adapter.diagnostic_source and adapter.diagnostic_source ~= report.diagnostic_source then
+        add_error(
+            errors,
+            where .. ": diagnostic_source differs from the registry (" .. tostring(adapter.diagnostic_source) .. ")"
+        )
+    end
+    if adapter.trouble_source and adapter.trouble_source ~= report.trouble_source then
+        add_error(
+            errors,
+            where .. ": trouble_source differs from the registry (" .. tostring(adapter.trouble_source) .. ")"
+        )
+    end
+end
+
 --- Validate every language registry entry.
 --- Checks required metadata, duplicate filetypes, loadable runner/report modules,
 --- and report component files without raising; callers receive all failures.
@@ -96,6 +194,8 @@ function M.check()
                     errors,
                     label .. ": runner module failed to load: " .. runner.module .. " (" .. tostring(err) .. ")"
                 )
+            else
+                check_runner_contract(errors, label, err)
             end
             for _, ft in ipairs(runner.filetypes or {}) do
                 if runner_filetypes[ft] then
@@ -119,6 +219,10 @@ function M.check()
                         errors,
                         label .. ": report module failed to load: " .. report.module .. " (" .. tostring(err) .. ")"
                     )
+                else
+                    for _, ft in ipairs(report.filetypes or {}) do
+                        check_adapter_contract(errors, label, report, ft)
+                    end
                 end
             end
             if not report.component or report.component == "" then

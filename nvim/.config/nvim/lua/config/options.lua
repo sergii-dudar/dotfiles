@@ -122,7 +122,10 @@ local function open_tree_on_start()
         -- vim.notify("opening neo tree...", vim.log.levels.INFO)
         if global.is_not_limited and project_util.is_init_open_neotree() then
             vim.schedule(function()
-                vim.cmd("Neotree filesystem reveal left")
+                -- `show` opens the tree without taking the focus (the restored file window keeps it), so nothing
+                -- has to jump back to the right window afterwards
+                -- vim.cmd("Neotree filesystem reveal left")
+                vim.cmd("Neotree filesystem show reveal left")
             end)
         end
 
@@ -145,27 +148,32 @@ vim.api.nvim_create_autocmd("UiEnter", {
     desc = "Open Neotree automatically",
     group = init_nvim_group,
     --pattern = { "*" },
+    -- nested: the session is sourced inside this callback, and without it the BufRead/FileType autocmds of the
+    -- restored buffers do not fire (no filetype, no treesitter, no LSP). That is what the 100 ms
+    -- `wincmd l | e` timer below repaired by re-reading the buffer; with `nested` they fire during the restore.
+    nested = true,
     callback = function()
         open_tree_on_start()
 
         -- open load buffer if opened in tab, or skip
-        local timer = vim.uv.new_timer()
-        timer:start(
-            100,
-            0,
-            vim.schedule_wrap(function()
-                -- if pcall(vim.cmd, "wincmd l") then
-                --     vim.schedule(function()
-                --         -- pcall(vim.cmd, "e")
-                --         pcall(vim.cmd, "filetype detect")
-                --         -- pcall(vim.cmd, "bufdo e") -- reload all opened tabs (buffers) after startup
-                --     end)
-                -- end
-                -- pcall(vim.cmd, "wincmd l | filetype detect")
-                pcall(vim.cmd, "wincmd l | e")
-                timer:close()
-            end)
-        )
+        -- (replaced 2026-12-03 by `nested = true` above + `Neotree ... show`, which need no timing)
+        -- local timer = vim.uv.new_timer()
+        -- timer:start(
+        --     100,
+        --     0,
+        --     vim.schedule_wrap(function()
+        --         -- if pcall(vim.cmd, "wincmd l") then
+        --         --     vim.schedule(function()
+        --         --         -- pcall(vim.cmd, "e")
+        --         --         pcall(vim.cmd, "filetype detect")
+        --         --         -- pcall(vim.cmd, "bufdo e") -- reload all opened tabs (buffers) after startup
+        --         --     end)
+        --         -- end
+        --         -- pcall(vim.cmd, "wincmd l | filetype detect")
+        --         pcall(vim.cmd, "wincmd l | e")
+        --         timer:close()
+        --     end)
+        -- )
 
         -- vim.schedule(function()
         --     if pcall(vim.cmd, "wincmd l") then

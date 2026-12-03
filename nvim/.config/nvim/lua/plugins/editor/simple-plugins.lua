@@ -24,6 +24,7 @@ return {
     {
         -- "norcalli/nvim-colorizer.lua",
         "catgoose/nvim-colorizer.lua", -- fork with support of AARRGGBB and another color formats
+        event = { "BufReadPre", "BufNewFile" }, -- the README's lazy.nvim spec loads it on BufReadPre
         opts = {
             options = {
                 parsers = {
@@ -38,6 +39,7 @@ return {
     -- PlantUML viewer for Neovim
     {
         "charlesnicholson/plantuml.nvim",
+        ft = "plantuml", -- its plugin/ file handles a buffer that is already open when it loads
         opts = {
             auto_start = false,
             plantuml_server_url = "http://127.0.0.1:8098", -- local `plantuml --http-server`, started by :PlantumlRun

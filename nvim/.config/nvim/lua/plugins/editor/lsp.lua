@@ -2,7 +2,10 @@
 -- but maybe useful in case debugging, then comment next handlers:
 -- vim.lsp.handlers['language/status'] = function(_, result)
 -- end
-vim.lsp.handlers["$/progress"] = function(_, result, ctx) end
+-- Off since 2026-12-03: the empty handler also stopped Neovim's own bookkeeping (LspProgress autocmd,
+-- vim.lsp.status()) for every server and plugin. The message spam is switched off where it is shown instead:
+-- `lsp.progress.enabled = false` in plugins/ui/noice.lua.
+-- vim.lsp.handlers["$/progress"] = function(_, result, ctx) end
 -- vim.lsp.handlers['textDocument/inlayHint'] = function() end
 -- local originalHint = vim.lsp.handlers['textDocument/inlayHint'] = function() end
 

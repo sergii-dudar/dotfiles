@@ -14,7 +14,7 @@
 
 local M = {}
 
-local uv = vim.loop
+local uv = vim.uv
 local maven_util = require("utils.java.maven-util")
 local util = require("utils.common-util")
 -- local util = require("utils.common-util")

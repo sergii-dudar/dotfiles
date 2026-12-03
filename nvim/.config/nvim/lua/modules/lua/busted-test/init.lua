@@ -758,7 +758,7 @@ function M.dap_launch_test(context)
     })
 
     -- Re-parse the report when the debug session ends, so signs/tree update.
-    local listener_id = "busted_test_report_" .. tostring(vim.loop.hrtime())
+    local listener_id = "busted_test_report_" .. tostring(vim.uv.hrtime())
     dap.listeners.after.event_terminated[listener_id] = function()
         dap.listeners.after.event_terminated[listener_id] = nil
         vim.schedule(function()

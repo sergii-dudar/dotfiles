@@ -78,7 +78,9 @@ function M.setup()
         return original_handler(bufnr, method, params, function(results, ctx)
             local non_empty_result = {}
             for client_id, resp in pairs(results) do
-                local is_jdtls = vim.lsp.get_client_by_id(client_id).name == "jdtls"
+                -- the client can be gone by now (jdtls restart between request and response)
+                local client = vim.lsp.get_client_by_id(client_id)
+                local is_jdtls = client ~= nil and client.name == "jdtls"
                 local contents = resp and resp.result and resp.result.contents
                 if contents then
                     local cont_type = type(contents)

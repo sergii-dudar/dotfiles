@@ -472,8 +472,16 @@ end
 --- Check whether all supplied clients are already closing their RPC streams.
 local function clients_are_closing(clients)
     for _, client in ipairs(clients) do
-        if client.rpc and not client.rpc.is_closing() then
-            return false
+        if client.rpc then
+            -- `client.rpc.is_closing` is not a documented API: when it cannot be called (renamed/removed
+            -- upstream), ask the public is_stopped() instead of raising inside the restart poll.
+            local ok, closing = pcall(client.rpc.is_closing)
+            if not ok then
+                closing = type(client.is_stopped) ~= "function" or client:is_stopped()
+            end
+            if not closing then
+                return false
+            end
         end
     end
     return true

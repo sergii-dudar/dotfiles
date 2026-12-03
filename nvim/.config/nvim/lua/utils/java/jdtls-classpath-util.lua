@@ -294,7 +294,7 @@ function M.get_classpath(opts)
 
     -- Check cache
     if use_cache and classpath_cache.classpath then
-        local age_ms = vim.loop.now() - classpath_cache.timestamp
+        local age_ms = vim.uv.now() - classpath_cache.timestamp
         if age_ms < CACHE_TTL_MS then
             log.debug("Using cached classpath (age:", age_ms, "ms)")
             return classpath_cache.classpath
@@ -321,7 +321,7 @@ function M.get_classpath(opts)
     -- Cache the result if successful
     if classpath and use_cache then
         classpath_cache.classpath = classpath
-        classpath_cache.timestamp = vim.loop.now()
+        classpath_cache.timestamp = vim.uv.now()
         log.debug("Cached classpath")
     end
 

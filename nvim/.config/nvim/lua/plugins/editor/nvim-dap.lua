@@ -172,6 +172,9 @@ return {
     },
     {
         "theHamsta/nvim-dap-virtual-text",
+        -- Loaded with nvim-dap (LazyVim's dap.core lists it as a dependency). Without this, `defaults.lazy = false`
+        -- loaded it at startup and pulled nvim-dap, dap-ui, mason and dap-python in with it (~78 ms, 2026-12-03).
+        lazy = true,
         opts = {
             enabled = false, -- enable this plugin (the default)
             enabled_commands = true, -- create commands DapVirtualTextEnable, DapVirtualTextDisable, DapVirtualTextToggle, (DapVirtualTextForceRefresh for refreshing when debug adapter did not notify its termination)

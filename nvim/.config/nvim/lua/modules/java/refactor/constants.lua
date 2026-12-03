@@ -16,7 +16,7 @@ M.test_resource_dir = "src/test/resources/"
 M.package_roots = { M.main_dir, M.test_dir, M.main_resource_dir, M.test_resource_dir }
 
 -- OS-specific shell commands
-M.is_macos = vim.loop.os_uname().sysname == "Darwin"
+M.is_macos = vim.uv.os_uname().sysname == "Darwin"
 M.sed = M.is_macos and "gsed" or "sed"
 -- macOS xargs doesn't need -r (default behavior), Linux GNU xargs needs -r to skip empty input
 M.xargs = M.is_macos and "xargs" or "xargs -r"

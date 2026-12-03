@@ -1,6 +1,7 @@
 return {
     "ThePrimeagen/harpoon",
     branch = "harpoon2",
+    event = "VeryLazy", -- only keymaps are set up in config, nothing is needed before the first screen
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = {
         menu = {

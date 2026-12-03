@@ -17,7 +17,7 @@ language-agnostic so new languages plug in cleanly.
 - **Editing / LSP:** nvim-lspconfig + mason, **blink.cmp** completion, conform.nvim (format), nvim-lint, treesitter, trouble.nvim
 - **Debug / tasks:** nvim-dap, **overseer.nvim** (per-language run / test / debug)
 - **Navigation:** neo-tree, harpoon2, tmux-navigator
-- **Snippets:** LuaSnip · **Sessions:** resession.nvim + scope.nvim · **AI:** sidekick
+- **Snippets:** LuaSnip · **Sessions:** persistence.nvim · **AI:** sidekick
 
 ## Languages
 

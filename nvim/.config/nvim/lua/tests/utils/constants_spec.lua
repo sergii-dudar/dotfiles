@@ -20,11 +20,12 @@ describe("utils.constants", function()
         assert.are.equal("bashunit_test_diagnostics", bash_source)
     end)
 
-    it("derives platform-specific bashunit binary from vim.loop.os_uname", function()
+    it("derives platform-specific bashunit binary from vim.uv.os_uname and $HOME", function()
         -- given
-        vim.loop.os_uname = function()
+        vim.uv.os_uname = function()
             return { sysname = "Linux" }
         end
+        vim.env.HOME = "/home/serhii"
 
         -- when
         local constants = helper.reload("utils.constants")

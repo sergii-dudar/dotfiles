@@ -31,7 +31,9 @@ return {
                     enabled = true,
                 },
                 progress = {
-                    enabled = true, -- temp enabled, as usefull in filtering not important lsp errors
+                    -- false: no progress messages in the bottom right corner (was done by an empty global
+                    -- `$/progress` handler in plugins/editor/lsp.lua, which made this option dead)
+                    enabled = false, -- temp enabled, as usefull in filtering not important lsp errors
                 },
                 hover = {
                     enabled = false, -- using blink

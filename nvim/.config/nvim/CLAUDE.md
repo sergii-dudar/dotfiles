@@ -25,7 +25,7 @@ Lua files are formatted with **StyLua**: 4-space indentation, 120-column width, 
 - `lazy.lua` - Plugin spec imports: LazyVim base -> LazyVim extras -> custom plugin groups
 - `options.lua` - Vim options + auto-session restore + Neo-tree open on startup
 - `keymaps.lua` - Custom keymaps (leader=Space). Notable remaps: `K`/`J` = 8-line jump, `H`/`L` = `^`/`$`, `q` = disabled (no macro recording)
-- `autocmds.lua` - Auto-save on focus loss, session save/restore (resession.nvim), Trouble quickfix integration, Overseer WatchRun command
+- `autocmds.lua` - Auto-save on focus loss, session save/restore (persistence.nvim), Trouble quickfix integration, Overseer WatchRun command
 
 ### Plugin Organization (`lua/plugins/`)
 
@@ -257,5 +257,5 @@ hardcoding into plugin specs.
 - **Overseer task templates**: Language-specific runners in `plugins/overseer/tasks/lang/` resolved by filetype via `lang-runner-resolver`
 - **Runner contract**: shared runner annotations live in `plugins/overseer/tasks/lang/types.lua`; run `:LangRegistryCheck` after changing language metadata
 - **Picker**: Uses Snacks picker (not Telescope/fzf). Set via `vim.g.lazyvim_picker = "snacks"`
-- **Session**: resession.nvim with scope.nvim (replaces LazyVim's persistence.nvim). Auto-saves per-directory sessions on exit, restores on startup for multi-file projects
+- **Session**: folke/persistence.nvim (`plugins/editor/session.lua`; the resession.nvim + scope.nvim spec is kept there with `enabled = false`). Saved per directory on `VimLeavePre` (`config/autocmds.lua`, virtual `jdt://` etc. buffers are closed first), restored on `UiEnter` for multi-file projects (`config/options.lua`)
 - **Completion**: blink.cmp; the custom MapStruct source is offered only in Java buffers (`per_filetype.java`), and jdtls hover-link conversion is lazy-loaded only for jdtls items. LSP fallbacks disabled. DAP REPL completion enabled

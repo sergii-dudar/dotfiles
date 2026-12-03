@@ -137,7 +137,27 @@ vim.api.nvim_create_autocmd("VimLeavePre", {
                 vim.api.nvim_buf_delete(buf, { force = true })
             end
         end
-        require("persistence").save()
+        -- Save only when a real file buffer is left (the rule of persistence's own `need` check): quitting an
+        -- empty Neovim (dashboard, a picker, only virtual buffers) in a project folder must not replace that
+        -- project's session with an empty one.
+        local has_file_buf = false
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            local ft = vim.bo[buf].filetype
+            if
+                vim.bo[buf].buftype == ""
+                and vim.api.nvim_buf_get_name(buf) ~= ""
+                and ft ~= "gitcommit"
+                and ft ~= "gitrebase"
+                and ft ~= "jj"
+            then
+                has_file_buf = true
+                break
+            end
+        end
+        if has_file_buf then
+            require("persistence").save()
+        end
+        -- require("persistence").save()
         -- require("resession").save(vim.fn.getcwd(), { dir = "dirsession", notify = false })
     end,
 })
@@ -199,6 +219,19 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
     group = winbar_group,
 })
 
+-- This file is loaded on VeryLazy, after the session restore of UiEnter (config/options.lua) has already put
+-- buffers into windows: their BufWinEnter is over, so give those windows their winbar/wrap once here.
+for _, win in ipairs(vim.api.nvim_list_wins()) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    if not is_virtual_buf(vim.api.nvim_buf_get_name(buf)) then
+        pcall(vim.api.nvim_win_call, win, function()
+            local filetype = vim.bo[buf].filetype
+            set_wrap(filetype)
+            set_winbar(filetype)
+        end)
+    end
+end
+
 -------------------------------------------
 ------------ filetype rescue --------------
 -- Buffers loaded silently (e.g. junit test-report uses `:noautocmd call bufload`
@@ -238,8 +271,21 @@ end
 vim.api.nvim_create_autocmd({ "FocusLost", "BufLeave" }, {
     pattern = "*",
     callback = function()
-        if vim.bo.modified and vim.fn.expand("%") ~= "" then
+        -- Normal file buffers only: a special buffer with its own write handler (acwrite, e.g. the <leader>Cd
+        -- selection diff whose :w writes back into the source) must be written by hand, not by leaving it.
+        if vim.bo.modified and vim.bo.buftype == "" and vim.fn.expand("%") ~= "" then
             vim.cmd("silent! write")
+            -- `silent!` drops the error of a failed write (read-only file, no permission). Still modified
+            -- afterwards means it was not saved: say so once per buffer instead of losing it quietly.
+            if not vim.bo.modified then
+                vim.b.autosave_failed = nil
+            elseif not vim.b.autosave_failed then
+                vim.b.autosave_failed = true
+                vim.notify(
+                    "Auto-save failed, buffer is still modified: " .. vim.fn.expand("%:~:."),
+                    vim.log.levels.WARN
+                )
+            end
         end
     end,
 })

@@ -47,7 +47,6 @@ zsh/serhii.shell/private.sh
 **/karabiner/automatic_backups
 **/awesome/awesome-wm-widgets
 
-**/nvim/lazy-lock.json
 **/nvim/persistant.state.json
 
 # dwm

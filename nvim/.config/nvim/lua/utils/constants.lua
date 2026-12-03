@@ -1,7 +1,7 @@
 -- Shared constants: diagnostic source names, junit paths, UI dimensions.
 
 local M = {}
-M.is_macos = vim.loop.os_uname().sysname == "Darwin"
+M.is_macos = vim.uv.os_uname().sysname == "Darwin"
 M.tmp_dir = M.is_macos and "/private/tmp/" or "/tmp/"
 M.java = {
     maven_diagnostics_test_source = "maven-test",
@@ -28,7 +28,8 @@ M.bash = {
     -- Absolute path to the bashunit binary used for `<leader>t*` runs/debug.
     -- Set to your system install (e.g. via `~/.local/bin/bashunit`). Leave nil
     -- to fall back to auto-detection (project lib/bashunit -> $PATH).
-    bashunit_bin = M.is_macos and "/opt/homebrew/bin/bashunit" or "/home/serhii/.local/bin/bashunit",
+    bashunit_bin = M.is_macos and "/opt/homebrew/bin/bashunit"
+        or vim.fs.joinpath(vim.env.HOME or "", ".local/bin/bashunit"),
 }
 M.python = {
     pytest = "pytest",

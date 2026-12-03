@@ -26,7 +26,11 @@ return {
         end,
         dependencies = { -- These are optional
             "nvim-treesitter/nvim-treesitter",
-            "L3MON4D3/LuaSnip",
+            -- Not a dependency any more: with `lazy = false` (tabout's README: its <Tab> mapping has to exist
+            -- before a completion plugin maps the key) it loaded LuaSnip, friendly-snippets and every custom
+            -- snippet at startup (~130 ms, measured 2026-12-03). LuaSnip's own <Tab> keys are disabled below,
+            -- so tabout has nothing to wait for; LuaSnip now loads on first use (blink.cmp / file templates).
+            -- "L3MON4D3/LuaSnip",
         },
         opt = true, -- Set this to true if the plugin is optional
         event = "InsertCharPre", -- Set the event to 'InsertCharPre' for better compatibility

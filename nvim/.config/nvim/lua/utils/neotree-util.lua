@@ -245,7 +245,15 @@ local function tab_states()
     local tabid = vim.api.nvim_get_current_tabpage()
     local git = require("neo-tree.git")
     local states = {}
-    for _, state in ipairs(require("neo-tree.sources.manager")._get_all_states()) do
+    -- `_get_all_states` is a private neo-tree function: without it (renamed/removed upstream) there are simply
+    -- no states to report instead of an error in every caller.
+    local ok, all_states = pcall(function()
+        return require("neo-tree.sources.manager")._get_all_states()
+    end)
+    if not ok or type(all_states) ~= "table" then
+        return states
+    end
+    for _, state in ipairs(all_states) do
         if state.tabid == tabid then
             -- a state that has not been navigated yet will open on the cwd
             local path = state.path or vim.uv.cwd()
