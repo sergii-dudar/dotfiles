@@ -46,11 +46,11 @@ return {
         config = function()
             -- 'hard' = Islands Dark (#191A1C, default), 'medium' = Dark (#1E1F22), 'soft' (#2B2D30)
             vim.g.intellij_dark_background = "hard"
-            -- IntelliJ keeps keywords upright and declarations regular; true = the gruvbox-material look
-            -- (italic keywords / bold function declarations). Doc comments, constants and static members are
-            -- italic either way.
-            vim.g.intellij_dark_enable_italic = false
-            vim.g.intellij_dark_enable_bold = false
+            -- Text styling as in the gruvbox-material block: italic keywords and types, bold functions, italic
+            -- comments. false / false / true gives IntelliJ's upright look.
+            vim.g.intellij_dark_enable_italic = true
+            vim.g.intellij_dark_enable_bold = true
+            vim.g.intellij_dark_disable_italic_comment = false
             -- `'intellij'` (selection #214283), `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
             vim.g.intellij_dark_visual = "intellij"
             -- `'bright'` (IntelliJ popup background #26282C), `'dim'`, `'blend'` (editor background, grey border)
