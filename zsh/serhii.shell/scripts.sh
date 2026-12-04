@@ -22,7 +22,13 @@ RESET='\033[0m' # Reset color to default
 #     echo '\033[1;38;5;'"$ansi_color_num"'m'
 # }
 
-OS_TYPE=$(uname)
+# OS_TYPE=$(uname)
+# same values as `uname`, without starting a process
+case "$OSTYPE" in
+    darwin*) OS_TYPE="Darwin" ;;
+    linux*) OS_TYPE="Linux" ;;
+    *) OS_TYPE=$(uname) ;;
+esac
 function isMacOs() {
     if [[ "$OS_TYPE" == "Darwin" ]]; then
         #echo "current is MacOs..."

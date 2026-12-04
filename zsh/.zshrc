@@ -165,10 +165,30 @@ source "$ZSH/oh-my-zsh.sh"
 # https://github.com/starship/starship
 # https://github.com/fastfqetch-cli/fastfetch
 
-if command -v /home/linuxbrew/.linuxbrew/bin/brew >/dev/null 2>&1; then
+# Linux only: on macOS `/home` is an automount point and every lookup below it costs ~30 ms
+if [[ "$OSTYPE" == linux* ]] && command -v /home/linuxbrew/.linuxbrew/bin/brew >/dev/null 2>&1; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
     # echo "Homebrew is installed."
 fi
+
+# Source the output of a tool's shell-init command (`fzf --zsh`, `zoxide init zsh`, ...) from a cache file
+# instead of running the tool in every new shell.
+# The cache is rebuilt when it is missing, or when the binary moved (brew upgrade) or is newer than the cache.
+# Usage: _cached_eval <command> [args...]
+function _cached_eval() {
+    local bin="${commands[$1]:A}" cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/init-$1.zsh" stamp=""
+    [[ -n "$bin" ]] || return 1
+    [[ -r "$cache" ]] && read -r stamp <"$cache"
+    if [[ "$stamp" != "# $bin" || "$bin" -nt "$cache" ]]; then
+        [[ -d "${cache:h}" ]] || mkdir -p "${cache:h}"
+        { print -r -- "# $bin" && "$@"; } >|"$cache.$$" && mv -f "$cache.$$" "$cache" || {
+            rm -f "$cache.$$"
+            eval "$("$@")"
+            return
+        }
+    fi
+    source "$cache"
+}
 
 source "$HOME/serhii.shell/scripts.sh"
 source "$HOME/serhii.shell/variables.sh"
@@ -190,10 +210,12 @@ setopt no_beep
 #     #colorscript random
 # fi
 
-eval "$(starship init zsh)"
+# eval "$(starship init zsh)"
+_cached_eval starship init zsh --print-full-init
 
 # init zoxide and replace cd to zoxide
-eval "$(zoxide init zsh)"
+# eval "$(zoxide init zsh)"
+_cached_eval zoxide init zsh
 #eval "$(zoxide init --cmd cd zsh)" # cd, cdi
 
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!

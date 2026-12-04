@@ -1,9 +1,10 @@
 # Set up fzf key bindings and fuzzy completion
 # https://github.com/junegunn/fzf/blob/master/ADVANCED.md
 
-if [ "$(command -v fzf)" ]; then
+if (( $+commands[fzf] )); then
     # Set up fzf key bindings and fuzzy completion
-    eval "$(fzf --zsh)"
+    # eval "$(fzf --zsh)"
+    _cached_eval fzf --zsh
 fi
 
 # - ctrl + r to find command from zsh history
@@ -39,6 +40,13 @@ ienter=$'\033[38;5;69m󰿄\033[0m'
 iapply=$'\033[38;5;32m\033[0m'
 
 sep="${MAGENTA}$RESET"
+
+# Fork-free equivalents of `$(_klabel x)` / `$(_klabels x)` for the headers built at shell start:
+#   ${_kl}x${_kle}  and  ${_kls}x${_kle}
+# Every `$(...)` starts a process (2-30 ms each on this machine), and the headers below used 13 of them.
+_kl="[${(g::)GREEN}${(g::)BOLD}"
+_kls=" ${(g::)sep} ${_kl}"
+_kle="${(g::)RESET}]:"
 
 # ===============================
 # ===============Fuzzy completion
@@ -88,9 +96,10 @@ export FZF_DEFAULT_OPTS="
 
 # ===== CTRL-T runs $FZF_CTRL_T_COMMAND to get a list of files and directories
 # --no-ignore
-_clip=$(command -v pbcopy || command -v wl-copy || echo "xclip -selection clipboard")
+# _clip=$(command -v pbcopy || command -v wl-copy || echo "xclip -selection clipboard")
+_clip="${commands[pbcopy]:-${commands[wl-copy]:-xclip -selection clipboard}}"
 export FZF_CTRL_T_COMMAND='fd --type file --color=always --hidden --exclude .git --exclude node_modules'
-_fzf_crtl_t_header=" $(_klabel '󰘴t')Switch ( Files ${ifiles} / Src ${ifiles_src} )$(_klabels '󰘴y')Yazi ${ifolder} $(_klabels 'enter')Nvim ${invim}$(_klabels '󰘴s')Subl ${isubl}$(_klabels '󰘴n')Term ${iterm}$(_klabels '󰘴c')Copy ${icopy} "
+_fzf_crtl_t_header=" ${_kl}󰘴t${_kle}Switch ( Files ${ifiles} / Src ${ifiles_src} )${_kls}󰘴y${_kle}Yazi ${ifolder} ${_kls}enter${_kle}Nvim ${invim}${_kls}󰘴s${_kle}Subl ${isubl}${_kls}󰘴n${_kle}Term ${iterm}${_kls}󰘴c${_kle}Copy ${icopy} "
 export FZF_CTRL_T_OPTS=$'
 --exact
 --border-label \'  Files Manager \'
@@ -111,7 +120,7 @@ echo "change-prompt( Files ❯ )+reload(fd --type file --color=always --hidde
 # ===== CTRL-R - Paste the selected command from history onto the command-line
 # CTRL-/ to toggle small preview window to see the full command
 # CTRL-Y to copy the command into clipboard using pbcopy
-_fzf_crtl_r_header=" $(_klabel '󰘴c')Copy ${icopy} $(_klabels 'enter')Apply ${iapply}"
+_fzf_crtl_r_header=" ${_kl}󰘴c${_kle}Copy ${icopy} ${_kls}enter${_kle}Apply ${iapply}"
 export FZF_CTRL_R_OPTS=$'
 --border-label \'   Commands History \'
 --prompt \'  Cmd History ❯ \'
@@ -123,7 +132,7 @@ export FZF_CTRL_R_OPTS=$'
 # ===== ALT-C runs $FZF_ALT_C_COMMAND to get a list of directories
 # export FZF_ALT_C_COMMAND='fd --type d --color=always --hidden --exclude .git'
 export FZF_ALT_C_COMMAND='zoxide query -l'
-_fzf_alt_c_header=" $(_klabel '󰘴t')Switch (Z ${izoxide} / Dirs ${isearch} )$(_klabels '󰘴e')Nvim ${invim} $(_klabels '󰘴i')Idea ${iidea}$(_klabels '󰘴y')Yazi ${ifolder} $(_klabels '󰘴n')Term ${iterm}$(_klabels '󰘴c')Copy paht ${icopy}$(_klabels 'enter')CD ${ienter}"
+_fzf_alt_c_header=" ${_kl}󰘴t${_kle}Switch (Z ${izoxide} / Dirs ${isearch} )${_kls}󰘴e${_kle}Nvim ${invim} ${_kls}󰘴i${_kle}Idea ${iidea}${_kls}󰘴y${_kle}Yazi ${ifolder} ${_kls}󰘴n${_kle}Term ${iterm}${_kls}󰘴c${_kle}Copy paht ${icopy}${_kls}enter${_kle}CD ${ienter}"
 export FZF_ALT_C_OPTS=$'
 --exact
 --prompt \'󱓞 Zoxide ❯ \'
