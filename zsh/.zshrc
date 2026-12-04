@@ -180,7 +180,12 @@ function _cached_eval() {
     [[ -n "$bin" ]] || return 1
     [[ -r "$cache" ]] && read -r stamp <"$cache"
     if [[ "$stamp" != "# $bin" || "$bin" -nt "$cache" ]]; then
-        [[ -d "${cache:h}" ]] || mkdir -p "${cache:h}"
+        [[ -d "${cache:h}" ]] || mkdir -p "${cache:h}" 2>/dev/null
+        # cache directory not writable: run the tool directly, as before
+        [[ -w "${cache:h}" ]] || {
+            eval "$("$@")"
+            return
+        }
         { print -r -- "# $bin" && "$@"; } >|"$cache.$$" && mv -f "$cache.$$" "$cache" || {
             rm -f "$cache.$$"
             eval "$("$@")"
