@@ -194,7 +194,11 @@ return {
             -- normal / command-line mode. `render_modes = true` renders in every mode, so insert mode
             -- shows only the cursor line raw (instead of the whole buffer) and visual mode the selected
             -- lines.
-            render_modes = true,
+            --
+            -- -- render mode always
+            -- render_modes = true,
+            -- -- No rendering at all in normal mode (raw markdown everywhere)
+            -- render_modes = { "c", "t" }, -- plugin default is { "n", "c", "t" }
             anti_conceal = {
                 disabled_modes = { "n", "c" },
             },
