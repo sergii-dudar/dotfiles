@@ -115,6 +115,15 @@ VI_MODE_DISABLE_CLIPBOARD=false
 # git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
 
 ZSH_DISABLE_COMPFIX="true"
+
+# Keep one completion cache per fpath variant.
+# `brew shellenv` exports FPATH, so nested shells, login shells and each terminal start with a different fpath.
+# oh-my-zsh deletes the cache whenever the fpath stored in it differs, which costs a full `compinit` (4-6 s),
+# and two shells with different fpath would do that to each other on every start.
+typeset -U path fpath
+ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-${ZSH_VERSION}-${#fpath}-${#${(j.:.)fpath}}"
+[[ -d "${ZSH_COMPDUMP:h}" ]] || mkdir -p "${ZSH_COMPDUMP:h}"
+
 source "$ZSH/oh-my-zsh.sh"
 
 # User configuration
@@ -175,10 +184,11 @@ setopt no_beep
 
 # if [[ -z "$MANUAL_RL" && ! -d "./.git" ]]; then
 # also ignore iTerm.app, as I'm using it to pupup TUI proprams run on macos, like run btop on click icon in bar, need disable `fastfetch` to get rid conflicts with push commands from `osascript`
-if [[ "$TERM_PROGRAM" != "iTerm.app" ]] && [[ -z "$MANUAL_RL" ]] && ! find_git_root; then
-    fastfetch
-    #colorscript random
-fi
+# disabled for now: fastfetch costs 250-500 ms on every shell start
+# if [[ "$TERM_PROGRAM" != "iTerm.app" ]] && [[ -z "$MANUAL_RL" ]] && ! find_git_root; then
+#     fastfetch
+#     #colorscript random
+# fi
 
 eval "$(starship init zsh)"
 
@@ -188,7 +198,29 @@ eval "$(zoxide init zsh)"
 
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+# [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# sdkman-init.sh costs 170-400 ms per shell (it forks several processes per candidate).
+# Export the same environment directly (<CANDIDATE>_HOME + PATH for every `current` candidate)
+# and load sdkman itself on the first `sdk` call.
+if [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+    export SDKMAN_CANDIDATES_DIR="$SDKMAN_DIR/candidates"
+    for _sdk_dir in "$SDKMAN_CANDIDATES_DIR"/*/current(N); do
+        export "${(U)_sdk_dir:h:t}_HOME=$_sdk_dir"
+        if [[ -d "$_sdk_dir/bin" ]]; then
+            path=("$_sdk_dir/bin" $path)
+        else
+            path=("$_sdk_dir" $path)
+        fi
+    done
+    unset _sdk_dir
+
+    function sdk() {
+        unfunction sdk
+        source "$SDKMAN_DIR/bin/sdkman-init.sh"
+        sdk "$@"
+    }
+fi
 
 # Changing "find" to "fd" - commend when installing sdkman, or install from bash
 #alias find="fd --color=always"

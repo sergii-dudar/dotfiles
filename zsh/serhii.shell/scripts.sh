@@ -153,22 +153,38 @@ function help() {
     $1 --help | nvim -R
 }
 
+# previous version: started `fd` twice and `dirname` once per directory level (90-170 ms),
+# and never ended when $PWD was outside $HOME
+# function find_git_root() {
+#     local home="$HOME"
+#     local dir="$PWD"
+#
+#     while [ "$dir" != "$home" ]; do
+#         #echo "$dir"
+#         found_dir=$(fd -d 1 -t d -H "\.git\b" "$dir")
+#         if [[ -n $found_dir ]]; then
+#             return 0
+#         fi
+#
+#         found_file=$(fd -d 1 -t f -H "(pom.xml|build.gradle)" "$dir")
+#         if [[ -n $found_file ]]; then
+#             return 0
+#         fi
+#         dir=$(dirname "$dir")
+#     done
+#
+#     return 1
+# }
+
+# Succeeds when $PWD is inside a git repository or a Maven/Gradle project (searching up to, not including, $HOME).
 function find_git_root() {
-    local home="$HOME"
     local dir="$PWD"
 
-    while [ "$dir" != "$home" ]; do
-        #echo "$dir"
-        found_dir=$(fd -d 1 -t d -H "\.git\b" "$dir")
-        if [[ -n $found_dir ]]; then
+    while [[ -n "$dir" && "$dir" != "/" && "$dir" != "$HOME" ]]; do
+        if [[ -e "$dir/.git" || -f "$dir/pom.xml" || -f "$dir/build.gradle" || -f "$dir/build.gradle.kts" ]]; then
             return 0
         fi
-
-        found_file=$(fd -d 1 -t f -H "(pom.xml|build.gradle)" "$dir")
-        if [[ -n $found_file ]]; then
-            return 0
-        fi
-        dir=$(dirname "$dir")
+        dir="${dir%/*}"
     done
 
     return 1
