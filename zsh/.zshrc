@@ -78,10 +78,10 @@ ZSH_THEME="simple"
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(
-    git
+    # git  # 203 aliases + helpers, never used; costs ~20 ms (runs `git version`)
     vi-mode
-    sdk
-    tmux
+    # sdk  # only `sdk` Tab completion; sdkman brings its own once `sdk` has run
+    # tmux # aliases (ta, ts, tl, ...) and a `tmux` wrapper function, never used
     # mvn
     # kubectl
     # gradle
