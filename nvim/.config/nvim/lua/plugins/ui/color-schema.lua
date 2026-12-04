@@ -51,7 +51,7 @@ return {
             vim.g.islands_dark_enable_italic = true
             vim.g.islands_dark_enable_bold = true
             vim.g.islands_dark_disable_italic_comment = false
-            -- `'islands'` (selection #243a61), `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
+            -- `'islands'` (selection #1e335a), `'grey background'`, `'green background'`, `'blue background'`, `'red background'`, `'reverse'`
             vim.g.islands_dark_visual = "islands"
             -- `'bright'` (IntelliJ popup background #26282C), `'dim'`, `'blend'` (editor background, grey border)
             vim.g.islands_dark_float_style = "blend"
