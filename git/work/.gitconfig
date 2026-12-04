@@ -1,4 +1,6 @@
 [core]
+	# cache the untracked-files scan: `git status` (and the starship prompt) no longer reads every directory
+	untrackedCache = true
 	excludesfile = ~/.gitignore_global
 	attributesfile = ~/.gitattributes_global
 	autocrlf = input
