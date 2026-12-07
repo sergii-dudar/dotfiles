@@ -37,7 +37,7 @@ return {
     -- },
     {
         -- IntelliJ IDEA `Islands Dark`, on the gruvbox-material design (same options with the islands_dark_ prefix,
-        -- same plugin coverage). Local plugin; palette and option list: README.md there.
+        -- same plugin coverage). Local plugin; options: doc/islands-dark.txt, palette: autoload/islands_dark.vim there.
         dir = "~/tools/islands-colorscheme.nvim",
         name = "islands-colorscheme.nvim",
         lazy = false,

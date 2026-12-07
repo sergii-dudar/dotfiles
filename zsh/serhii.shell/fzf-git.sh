@@ -189,7 +189,12 @@ if [[ $- =~ i ]] || [[ $1 = --run ]]; then # ----------------------------------
     }
 
     __fzf_git=${BASH_SOURCE[0]:-${(%):-%x}}
-    __fzf_git=$(readlink -f "$__fzf_git" 2> /dev/null || /usr/bin/ruby --disable-gems -e 'puts File.expand_path(ARGV.first)' "$__fzf_git" 2> /dev/null)
+    # local change (shell startup time): zsh resolves the path itself, upstream starts `readlink` at every shell start
+    if [[ -n ${ZSH_VERSION:-} ]]; then
+        __fzf_git=${__fzf_git:A}
+    else
+        __fzf_git=$(readlink -f "$__fzf_git" 2> /dev/null || /usr/bin/ruby --disable-gems -e 'puts File.expand_path(ARGV.first)' "$__fzf_git" 2> /dev/null)
+    fi
 
     _fzf_git_files() {
         _fzf_git_check || return
@@ -424,7 +429,10 @@ elif [[ $- =~ i ]]; then # -----------------------------------------------------
             local m o
             for o in "$@"; do
                 if [[ ${o[1]} == "?" ]];then
-                    eval "fzf-git-$o-widget() { zle -M '$(_fzf_git_list_bindings)' }"
+                    # local change (shell startup time): upstream expands $(_fzf_git_list_bindings) right here,
+                    # a subshell and `cat` at every shell start; now the list is built when CTRL-G ? is pressed
+                    # eval "fzf-git-$o-widget() { zle -M '$(_fzf_git_list_bindings)' }"
+                    eval "fzf-git-$o-widget() { zle -M \"\$(_fzf_git_list_bindings)\" }"
                 else
                     eval "fzf-git-$o-widget() { local result=\$(_fzf_git_$o | __fzf_git_join); zle reset-prompt; LBUFFER+=\$result }"
                 fi

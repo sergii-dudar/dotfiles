@@ -116,11 +116,54 @@ VI_MODE_DISABLE_CLIPBOARD=false
 
 ZSH_DISABLE_COMPFIX="true"
 
+# ============================== PATH first
+# Every change of PATH empties zsh's command hash table, and the next `$commands[...]` lookup reads all PATH
+# directories again (~4-5 ms). oh-my-zsh, fzf, starship and zoxide all look commands up, so PATH is built
+# completely here, before any of them: 14 ms per shell start compared to editing PATH in between.
+typeset -U path fpath
+
+# Linux only: on macOS `/home` is an automount point and every lookup below it costs ~30 ms
+if [[ "$OSTYPE" == linux* ]] && command -v /home/linuxbrew/.linuxbrew/bin/brew >/dev/null 2>&1; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    # echo "Homebrew is installed."
+fi
+
+source "$HOME/serhii.shell/scripts.sh" # isMacOs, used by variables.sh
+source "$HOME/serhii.shell/variables.sh"
+[ -s "$HOME/serhii.shell/work.sh" ] && source "$HOME/serhii.shell/work.sh"
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+# (true for sdkman-init.sh, which is loaded on the first `sdk` call now; the block below only has to come after
+# the other PATH changes above, so that the sdkman candidates stay first in PATH)
+export SDKMAN_DIR="$HOME/.sdkman"
+# [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# sdkman-init.sh costs 170-400 ms per shell (it forks several processes per candidate).
+# Export the same environment directly (<CANDIDATE>_HOME + PATH for every `current` candidate)
+# and load sdkman itself on the first `sdk` call.
+if [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+    export SDKMAN_CANDIDATES_DIR="$SDKMAN_DIR/candidates"
+    for _sdk_dir in "$SDKMAN_CANDIDATES_DIR"/*/current(N); do
+        export "${(U)_sdk_dir:h:t}_HOME=$_sdk_dir"
+        if [[ -d "$_sdk_dir/bin" ]]; then
+            path=("$_sdk_dir/bin" $path)
+        else
+            path=("$_sdk_dir" $path)
+        fi
+    done
+    unset _sdk_dir
+
+    function sdk() {
+        unfunction sdk
+        source "$SDKMAN_DIR/bin/sdkman-init.sh"
+        sdk "$@"
+    }
+fi
+
 # Keep one completion cache per fpath variant.
 # `brew shellenv` exports FPATH, so nested shells, login shells and each terminal start with a different fpath.
 # oh-my-zsh deletes the cache whenever the fpath stored in it differs, which costs a full `compinit` (4-6 s),
 # and two shells with different fpath would do that to each other on every start.
-typeset -U path fpath
 ZSH_COMPDUMP="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-${ZSH_VERSION}-${#fpath}-${#${(j.:.)fpath}}"
 [[ -d "${ZSH_COMPDUMP:h}" ]] || mkdir -p "${ZSH_COMPDUMP:h}"
 
@@ -165,28 +208,35 @@ source "$ZSH/oh-my-zsh.sh"
 # https://github.com/starship/starship
 # https://github.com/fastfqetch-cli/fastfetch
 
-# Linux only: on macOS `/home` is an automount point and every lookup below it costs ~30 ms
-if [[ "$OSTYPE" == linux* ]] && command -v /home/linuxbrew/.linuxbrew/bin/brew >/dev/null 2>&1; then
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-    # echo "Homebrew is installed."
-fi
-
 # Source the output of a tool's shell-init command (`fzf --zsh`, `zoxide init zsh`, ...) from a cache file
 # instead of running the tool in every new shell.
-# The cache is rebuilt when it is missing, or when the binary moved (brew upgrade) or is newer than the cache.
-# Usage: _cached_eval <command> [args...]
+# The cache is rebuilt when it is missing, when the arguments given here changed, when the binary moved (brew
+# upgrade), or when the binary or its directory is newer than the cache. The directory covers an upgrade at the
+# same path: a release binary keeps its build date, which can be older than the cache.
+# Usage: _cached_eval [-s <sed -E program>] <command> [args...]
+#   -s  edit the tool's output once, when the cache is written
 function _cached_eval() {
+    local fix=""
+    [[ "$1" == -s ]] && {
+        fix="$2"
+        shift 2
+    }
     local bin="${commands[$1]:A}" cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/init-$1.zsh" stamp=""
     [[ -n "$bin" ]] || return 1
-    [[ -r "$cache" ]] && read -r stamp <"$cache"
-    if [[ "$stamp" != "# $bin" || "$bin" -nt "$cache" ]]; then
+    local want="# $bin ${*:2}${fix:+ | sed -E $fix}"
+    [[ -r "$cache" ]] && IFS= read -r stamp <"$cache"
+    if [[ "$stamp" != "$want" || "$bin" -nt "$cache" || "${bin:h}" -nt "$cache" ]]; then
         [[ -d "${cache:h}" ]] || mkdir -p "${cache:h}" 2>/dev/null
         # cache directory not writable: run the tool directly, as before
         [[ -w "${cache:h}" ]] || {
             eval "$("$@")"
             return
         }
-        { print -r -- "# $bin" && "$@"; } >|"$cache.$$" && mv -f "$cache.$$" "$cache" || {
+        # the subshell keeps pipe_fail away from the options of this shell
+        (
+            setopt pipe_fail
+            { print -r -- "$want" && "$@"; } | sed -E "$fix"
+        ) >|"$cache.$$" && mv -f "$cache.$$" "$cache" || {
             rm -f "$cache.$$"
             eval "$("$@")"
             return
@@ -195,14 +245,12 @@ function _cached_eval() {
     source "$cache"
 }
 
-source "$HOME/serhii.shell/scripts.sh"
-source "$HOME/serhii.shell/variables.sh"
+# scripts.sh, variables.sh and work.sh are sourced above oh-my-zsh, see "PATH first"
 source "$HOME/serhii.shell/aliases.sh"
 source "$HOME/serhii.shell/fzf-git.sh"
 source "$HOME/serhii.shell/fzf.scripts.sh"
 # source "$HOME/serhii.shell/tv.scripts.sh"
 source "$HOME/serhii.shell/tmux.scripts.sh"
-[ -s "$HOME/serhii.shell/work.sh" ] && source "$HOME/serhii.shell/work.sh"
 [ -s "$HOME/serhii.shell/private.sh" ] && source "$HOME/serhii.shell/private.sh"
 
 setopt no_beep
@@ -216,38 +264,24 @@ setopt no_beep
 # fi
 
 # eval "$(starship init zsh)"
-_cached_eval starship init zsh --print-full-init
+# _cached_eval starship init zsh --print-full-init
+# -s: starship's script ends with PROMPT2="$(starship prompt --continuation)", one more starship process at every
+#     shell start (~13 ms). Single-quoted, zsh runs it only when a continuation prompt is drawn (the same script
+#     switches promptsubst on).
+if _cached_eval -s "s/^PROMPT2=\"(.*)\"\$/PROMPT2='\\1'/" starship init zsh --print-full-init; then
+    # The right prompt is one more starship process per prompt (~10 ms), also while starship.toml has no
+    # right_format and it stays empty: keep RPROMPT only when it is configured.
+    _starship_toml="${STARSHIP_CONFIG:-$HOME/.config/starship.toml}"
+    [[ -r "$_starship_toml" && $'\n'"$(<"$_starship_toml")" == *$'\n'right_format* ]] || unset RPROMPT
+    unset _starship_toml
+fi
 
 # init zoxide and replace cd to zoxide
 # eval "$(zoxide init zsh)"
 _cached_eval zoxide init zsh
 #eval "$(zoxide init --cmd cd zsh)" # cd, cdi
 
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-# [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
-
-# sdkman-init.sh costs 170-400 ms per shell (it forks several processes per candidate).
-# Export the same environment directly (<CANDIDATE>_HOME + PATH for every `current` candidate)
-# and load sdkman itself on the first `sdk` call.
-if [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
-    export SDKMAN_CANDIDATES_DIR="$SDKMAN_DIR/candidates"
-    for _sdk_dir in "$SDKMAN_CANDIDATES_DIR"/*/current(N); do
-        export "${(U)_sdk_dir:h:t}_HOME=$_sdk_dir"
-        if [[ -d "$_sdk_dir/bin" ]]; then
-            path=("$_sdk_dir/bin" $path)
-        else
-            path=("$_sdk_dir" $path)
-        fi
-    done
-    unset _sdk_dir
-
-    function sdk() {
-        unfunction sdk
-        source "$SDKMAN_DIR/bin/sdkman-init.sh"
-        sdk "$@"
-    }
-fi
+# sdkman: see "PATH first" at the top
 
 # Changing "find" to "fd" - commend when installing sdkman, or install from bash
 #alias find="fd --color=always"
