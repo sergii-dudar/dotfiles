@@ -56,6 +56,10 @@ return {
             -- `'bright'` (IntelliJ popup background #26282C), `'dim'`, `'blend'` (editor background, grey border)
             vim.g.islands_dark_float_style = "blend"
             vim.g.islands_dark_statusline_style = "default" -- `'default'`, `'mix'`, `'original'`
+            -- IntelliJ's semantic highlighting: every parameter and local variable gets a colour picked by its
+            -- name (needs a language server). Base colours: vim.g.islands_dark_semantic_colors, default IntelliJ's
+            -- { "#529d52", "#be7070", "#3d7676", "#be9970", "#9d527c" }
+            vim.g.islands_dark_semantic_highlighting = true
             -- bg0 = editor/float background, bg_dim = neo-tree and other dimmed surfaces (#131314). In IntelliJ the
             -- tool windows share the editor background; bg_dim = bg0 gives that.
             -- vim.g.islands_dark_colors_override = {
