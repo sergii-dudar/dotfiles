@@ -74,6 +74,12 @@ return {
                         row = -3, -- Row of the window. Use <1 for relative row. (default: center)
                         col = 0, -- Column of the window. Use <1 for relative column. (default: center)
                     },
+                    -- no transparency (snacks default: winblend = 5): in a window with winblend Neovim sets an
+                    -- underline colour itself, and for a highlight group without guisp that colour is pure red
+                    -- (seen on "[nvim-treesitter/...]: ..." messages, which Markdown shows as underlined links)
+                    notification = {
+                        wo = { winblend = 0 },
+                    },
                 },
                 notifier = {
                     enabled = true,
