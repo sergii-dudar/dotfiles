@@ -212,6 +212,16 @@ Java helpers under `utils/java/`:
   `java.cleanup.actions` list. `setup(opts)` in `java-config.lua` overrides `M.config`
   (`{ notify_on_save = false, hints_on_save = false }` keeps only the picker); dropping the call and the two
   `<leader>jc[uU]` keys removes the feature
+- `java-deps-jar-resources.lua` — fallback for the java-deps.nvim tree (`<leader>jdd`), set up in the plugin's
+  `config` in `java-config.lua`. The jdtls bundle (vscode-java-dependency 0.27.5, `PackageCommand.getFolderChildren`)
+  answers a folder request inside a jar with a NullPointerException when the jar has two or more top-level
+  resource folders (`META-INF` + `schema.xsd`), and never finds a resource folder inside a package; the plugin
+  drops the error, so the folder expands to nothing. The module wraps `DataNode:load_data`: an empty answer for a
+  folder of a jar on disk is filled from the jar's listing (`unzip -Z1`, cached per jar until the file changes)
+  with the nodes jdtls would send (same name, path, `jdt://jarentry/...` uri; the handle comes from the folder's
+  own uri, because "Referenced Libraries" roots carry no `handlerIdentifier`). As in JDT only files make a folder
+  and multi-release classes (`META-INF/versions/N/*.class`) are left out. Never used when jdtls answers, so a
+  fixed bundle needs no change here. Spec: `lua/tests/utils/java/java_deps_jar_resources_spec.lua`
 - `java-ts-util.lua` — Treesitter queries for Java (class name, method signature, package)
 - `java-trace.lua` — Parse Java stack traces to quickfix list, highlight traces in buffers
 - `maven-util.lua`, `maven-compile.lua` — Maven build integration

@@ -282,8 +282,8 @@ return {
         end,
     },
     {
-        -- "JavaHello/java-deps.nvim",
-        "sergii-dudar/java-deps.nvim",
+        "JavaHello/java-deps.nvim",
+        -- "sergii-dudar/java-deps.nvim",
         -- No `ft`: the view opens with <leader>jdd or from neo-tree (`utils/neotree-util.lua`); the key or the
         -- first `require("java-deps")` loads the plugin. With `ft` it and outline.nvim loaded with the first Java
         -- buffer of every start (~40 ms before the first paint, measured 2026-12-09).
@@ -324,7 +324,13 @@ return {
                 --     },
             },
         },
-        config = true,
+        -- config = true,
+        config = function(_, opts)
+            require("java-deps").setup(opts)
+            -- Folders inside a jar (META-INF, schema.xsd, ...) that the jdtls bundle fails to list are read from
+            -- the jar itself. Dropping this call only brings the empty folders back.
+            require("utils.java.java-deps-jar-resources").setup()
+        end,
     },
     -- -- Rename packages and imports also when renaming/moving files via nvim-tree (for Java) -- replaced with own refactor module
     -- {
