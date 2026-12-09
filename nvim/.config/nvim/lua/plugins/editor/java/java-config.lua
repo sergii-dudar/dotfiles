@@ -284,7 +284,10 @@ return {
     {
         -- "JavaHello/java-deps.nvim",
         "sergii-dudar/java-deps.nvim",
-        ft = { "java" },
+        -- No `ft`: the view opens with <leader>jdd or from neo-tree (`utils/neotree-util.lua`); the key or the
+        -- first `require("java-deps")` loads the plugin. With `ft` it and outline.nvim loaded with the first Java
+        -- buffer of every start (~40 ms before the first paint, measured 2026-12-09).
+        -- ft = { "java" },
         lazy = true,
         -- stylua: ignore
         keys = {

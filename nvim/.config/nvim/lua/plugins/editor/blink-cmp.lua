@@ -4,11 +4,25 @@
 -- local data_table = vim.json.decode(json_string)
 -- dd(data_table)
 
+--- Whether the current buffer is a DAP REPL or a dap-ui element. The same test as
+--- `require("cmp_dap").is_dap_buffer()`, written out here: blink calls this for every buffer, and requiring
+--- cmp_dap loads cmp-dap and nvim-dap with it.
+---@return boolean
 local function is_dap_buffer()
-    return require("cmp_dap").is_dap_buffer()
+    -- return require("cmp_dap").is_dap_buffer()
+    local filetype = vim.bo.filetype
+    return filetype == "dap-repl" or vim.startswith(filetype, "dapui_")
 end
 
 return {
+    {
+        -- Completion source for the DAP REPL (the `dap` provider below, through blink.compat). Loaded with the
+        -- first REPL / dap-ui input buffer: as a dependency of blink.cmp it pulled nvim-dap and dap-ui in together
+        -- with blink, before the first paint of a Java project and at the first insert elsewhere (~60 ms,
+        -- measured 2026-12-09).
+        "rcarriga/cmp-dap",
+        ft = { "dap-repl", "dapui_watches", "dapui_hover" },
+    },
     {
         "saghen/blink.compat",
         version = "*",
@@ -23,7 +37,7 @@ return {
             "nvim-tree/nvim-web-devicons",
             "onsails/lspkind.nvim",
             --"echasnovski/mini.icons",
-            "rcarriga/cmp-dap",
+            -- "rcarriga/cmp-dap", -- own spec above, loaded by filetype
         },
         opts = {
             keymap = {

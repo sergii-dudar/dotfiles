@@ -25,6 +25,15 @@ return {
     --         -- colorscheme = "gruvbox",
     --     },
     -- },
+    {
+        -- The theme below loads itself (`vim.cmd.colorscheme` in its config). LazyVim's default `colorscheme`
+        -- loads tokyonight first, which the theme then replaces: an empty function skips that (~5 ms per start).
+        -- For a theme that LazyVim should load, put its name here instead (see the commented block above).
+        "LazyVim/LazyVim",
+        opts = {
+            colorscheme = function() end,
+        },
+    },
     -- ############## MOVE EYE (Monokai, Gruvbox, Everforest) ###################
     -- {
     --     "",
