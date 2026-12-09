@@ -39,7 +39,11 @@ require("lazy").setup({
         -- { import = "lazyvim.plugins.extras.editor.snacks_explorer" },
 
         -- { import = "lazyvim.plugins.extras.editor.harpoon2" }, -- own config using
-        { import = "lazyvim.plugins.extras.editor.illuminate" },
+        -- Off 2026-12-09: it asks the language server on every cursor move and every typed key, and snacks.words
+        -- gives the same highlight in LSP buffers. To bring it back: uncomment, and remove
+        -- `words = { enabled = true }` from plugins/snacks/init.lua, otherwise both run at once (the extra
+        -- switches snacks.words off, that line switches it on again).
+        -- { import = "lazyvim.plugins.extras.editor.illuminate" },
         { import = "lazyvim.plugins.extras.editor.mini-move" },
         -- { import = "lazyvim.plugins.extras.editor.inc-rename" }, -- issues with `spring-boot ls` disabled for now
         { import = "lazyvim.plugins.extras.coding.neogen" },
