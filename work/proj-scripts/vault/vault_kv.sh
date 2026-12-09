@@ -88,8 +88,9 @@ export VAULT_TOKEN
 
 if ! vault token lookup >/dev/null 2>&1; then
     echo "Login to $VAULT_ADDR" >&2
+    # -token-only = -no-store -field=token, without the "token was not stored" warning
     VAULT_TOKEN="$(VAULT_TOKEN='' vault login -method="${VAULT_LOGIN_METHOD:-ldap}" \
-        -no-store -field=token username="$user")"
+        -token-only username="$user")"
     (umask 077 && mkdir -p "${token_file%/*}" && echo "$VAULT_TOKEN" >"$token_file")
 fi
 
