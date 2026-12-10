@@ -39,11 +39,13 @@ M.config = {
 ---@type NeoTreeExplorerRoute[]
 local explorer_routes = {
     {
-        --- Check whether the current buffer is a Java dependency opened by JDTLS.
+        --- Check whether the current buffer is a Java dependency opened by JDTLS: a class (filetype java) or
+        --- a resource of a jar, which has its own filetype (xml, yaml, ...; `utils/java/jdtls-jar-entry`).
         ---@param context NeoTreeExplorerContext
         ---@return boolean
         matches = function(context)
-            return context.filetype == "java" and vim.startswith(context.name, "jdt://")
+            -- return context.filetype == "java" and vim.startswith(context.name, "jdt://")
+            return vim.startswith(context.name, "jdt://")
         end,
         --- Open the Java dependency outline, recreating it when already open.
         toggle = function()

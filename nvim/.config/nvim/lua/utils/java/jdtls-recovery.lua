@@ -345,6 +345,10 @@ local function jdt_uri_target_from_buffer(buf, name)
     end
 
     local uri = normalize_jdt_uri_name(name)
+    -- a resource of a jar (xsd, yaml, ...) is loaded without jdtls (utils/java/jdtls-jar-entry): nothing to re-attach
+    if require("utils.java.jdtls-jar-entry").is_jar_entry(uri) then
+        return nil
+    end
     return {
         buf = buf,
         name = name,

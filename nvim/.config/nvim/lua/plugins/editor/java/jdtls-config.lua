@@ -335,6 +335,9 @@ return {
         --- Configure nvim-jdtls, Java tooling bundles, and the adaptive formatter.
         config = function(_, opts)
             require("utils.java.jdtls-adaptive-formatter").setup()
+            -- a non-Java file of a jar (jdt://jarentry/..., opened from the java-deps tree) gets its own
+            -- filetype and no jdtls, instead of nvim-jdtls' `java`
+            require("utils.java.jdtls-jar-entry").setup()
 
             -- Find the extra bundles that should be passed on the jdtls command-line
             -- if nvim-dap is enabled with java debug/test.

@@ -222,6 +222,17 @@ Java helpers under `utils/java/`:
   own uri, because "Referenced Libraries" roots carry no `handlerIdentifier`). As in JDT only files make a folder
   and multi-release classes (`META-INF/versions/N/*.class`) are left out. Never used when jdtls answers, so a
   fixed bundle needs no change here. Spec: `lua/tests/utils/java/java_deps_jar_resources_spec.lua`
+- `jdtls-jar-entry.lua` — a non-Java file of a jar (`jdt://jarentry/...`, opened from the java-deps tree) with its
+  own filetype. nvim-jdtls' `open_classfile` gives every `jdt://` buffer that is not `jdt://contents/...` the
+  filetype `java` and attaches jdtls, so an xsd got Java highlighting. `setup()` (first line of the nvim-jdtls
+  `config` in `jdtls-config.lua`) wraps `open_classfile`: a jar entry is loaded here with the same
+  `java/classFileContents` request (the alternate buffer's jdtls client first, then the others, none attached),
+  read-only + `buftype=nofile` like a class file, filetype from `vim.filetype.match` on the entry's name and
+  content (xsd, `.xjb` → xml by its `<?xml` line, jproperties; `MANIFEST.MF` has no filetype on disk either). By
+  the user's decision no language server at all (read-only files; `vim.lsp.enable` skips `nofile` buffers anyway).
+  Classes still go through nvim-jdtls. Followers: `jdtls-recovery.lua` does not re-attach jdtls to jar entries,
+  and the `jdt://` route of `neotree-util.lua` no longer asks for filetype `java`. Spec:
+  `lua/tests/utils/java/jdtls_jar_entry_spec.lua`
 - `java-ts-util.lua` — Treesitter queries for Java (class name, method signature, package)
 - `java-trace.lua` — Parse Java stack traces to quickfix list, highlight traces in buffers
 - `maven-util.lua`, `maven-compile.lua` — Maven build integration
