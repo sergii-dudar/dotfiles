@@ -47,15 +47,10 @@
      implement jdtls-adaptive-formatter (using standrd jdtls formatter) to have more flexible formatting configuration that provided by jdtls by default (by /Users/iuada144/dotfiles/work/formatter/eclipse-java-intellij-style.xml). Main issue it's to be able to configure and have same formatting rules and formatter, that using in intellij. (in general - formatted file by intellij, should be formatted in save way in nvim)
 
     Planning:
-    - try to use default nvim completion engine (instead blink)
-    - try to use nvim 0.13 multicursor instead of plugin - (https://neovim.io/news/release-0.13/)
-    - migrate config to nvim 0.13 (deprecation, breking changes, need run check, check speed)
 
     - neo-tree - add ability to switch\toggle between left explorer, and floating open (in popup)
 
-    color scheme:
-    - change markdown text from white, to someting more soft
-    - colorize classes and methods in mapstruct expressions
-    - style kulala header:  Request: 457/457  Code: 0  Duration: 214.08 ms  Time: Dec 11 11:44:15
-                            URL: POST https://keycloak-internal.dev.apps.test-avalaunch.aval/auth/realms/ufo/protocol/openid-connect/token  Env: uat  Status: 200  Assert: success
-                            Buffer: /Users/iuada144/serhii.home/work/http.requests.collection/examples/login.http::100  Name: 2
+    On available token in end of week
+    - try to use default nvim completion engine (instead blink)
+    - try to use nvim 0.13 multicursor instead of plugin - (https://neovim.io/news/release-0.13/)
+    - migrate config to nvim 0.13 (deprecation, breking changes, need run check, check speed)

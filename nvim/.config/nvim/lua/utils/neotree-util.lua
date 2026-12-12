@@ -27,6 +27,11 @@ M.config = {
     hide_deleted_in_git_status = true,
 }
 
+--- Where the explorers open: "left" (sidebar) or "float" (centred popup); switched by toggle_position()
+--- (`F` in the tree) and kept for the session.
+---@type "left"|"float"
+M.position = "left"
+
 ---@class NeoTreeExplorerContext
 ---@field bufnr integer
 ---@field filetype string
@@ -121,12 +126,17 @@ function M.toggle_context_explorer()
     -- open instead of swapping it back to the file tree. Plain filesystem keeps the original
     -- `Neotree reveal show`, whose out-of-cwd prompt is the way to jump the tree to another repo.
     local source = visible_explorer_source()
+    if M.position == "float" then
+        -- a float is only useful focused, and pressing the key again (from the float) closes it
+        vim.cmd("Neotree reveal toggle float " .. (source or "filesystem"))
+        return
+    end
     if source and source ~= "filesystem" then
         M.open_explorer({ source = source, action = "show", toggle = false })
         return
     end
 
-    vim.cmd("Neotree reveal show")
+    vim.cmd("Neotree reveal show left")
 end
 
 --- Resolve the path to reveal for the current buffer, or nil when it cannot be revealed safely.
@@ -203,20 +213,42 @@ end
 --- With `action = "show"` the cursor stays in the current file and a repeated call re-reveals it
 --- (the reveal path forces a re-navigate), so leave `toggle` off for that variant.
 ---@param opts { source: string?, position: string?, action: string?, toggle: boolean? }?
----       defaults: "filesystem" / "left" / "focus" / true
+---       defaults: "filesystem" / M.position / "focus" / true (a float is always focused)
 function M.open_explorer(opts)
     cancel_explorer_guard()
     patch_show_nodes()
     opts = opts or {}
     local reveal_file = resolve_reveal_file()
+    local position = opts.position or M.position
 
     require("neo-tree.command").execute({
         source = opts.source or "filesystem",
-        action = opts.action or "focus",
-        position = opts.position or "left",
+        action = position == "float" and "focus" or opts.action or "focus",
+        position = position,
         toggle = opts.toggle ~= false,
         reveal = reveal_file ~= nil,
         reveal_file = reveal_file,
+    })
+end
+
+--- Neo-tree command (`F` in the tree): move the tree between the left sidebar and a float, keeping its source and
+--- the node under the cursor; the choice becomes M.position for the explorers opened later.
+---@param state table Neo-tree state of the tree the key was pressed in
+function M.toggle_position(state)
+    cancel_explorer_guard()
+    M.position = state.current_position == "float" and "left" or "float"
+    local node = state.tree and state.tree:get_node()
+    local path = node and node.path
+    local reveal = type(path) == "string"
+        and vim.uv.fs_stat(path) ~= nil
+        and require("neo-tree.utils").is_subpath(vim.uv.cwd(), path)
+    require("neo-tree.ui.renderer").close(state)
+    require("neo-tree.command").execute({
+        source = state.name,
+        action = "focus",
+        position = M.position,
+        reveal = reveal,
+        reveal_file = reveal and path or nil,
     })
 end
 

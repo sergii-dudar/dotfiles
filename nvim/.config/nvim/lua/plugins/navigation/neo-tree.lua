@@ -25,6 +25,7 @@ return {
             shared_copy = neotree_util.shared_copy,
             shared_copy_visual = neotree_util.shared_copy_visual,
             shared_paste = neotree_util.shared_paste,
+            toggle_position = neotree_util.toggle_position,
         },
         window = {
             mappings = {
@@ -37,6 +38,7 @@ return {
                 -- No buffer-local mapping, so the global flash.nvim `s` jump works here too
                 ["s"] = "none",
                 ["|"] = "open_split",
+                ["F"] = { "toggle_position", desc = "Toggle float / left sidebar" },
                 ["Y"] = "shared_copy",
                 ["P"] = "shared_paste",
                 ["c"] = {
