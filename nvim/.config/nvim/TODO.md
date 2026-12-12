@@ -48,9 +48,7 @@
 
     Planning:
 
-    - neo-tree - add ability to switch\toggle between left explorer, and floating open (in popup)
 
     On available token in end of week
-    - try to use default nvim completion engine (instead blink)
     - try to use nvim 0.13 multicursor instead of plugin - (https://neovim.io/news/release-0.13/)
     - migrate config to nvim 0.13 (deprecation, breking changes, need run check, check speed)
