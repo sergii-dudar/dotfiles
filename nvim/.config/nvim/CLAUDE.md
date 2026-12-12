@@ -169,6 +169,15 @@ Java helpers under `utils/java/`:
   `java.compile.nullAnalysis.setMode` (Enable / Disable). Prompts go through `vim.ui.select`, one at a time, deduplicated
   by message, only in normal mode; unknown command ids fall back to `workspace/executeCommand`. Spec:
   `lua/tests/utils/java/jdtls_actionable_notification_spec.lua`.
+- `jdtls-client-command.lua` — handler for `workspace/executeClientCommand` on the jdtls client (`handlers[...]` in
+  `jdtls-config.lua`, wins over the global one). nvim-jdtls' global handler answers with the command's return value,
+  and spring-boot.nvim's `vscode-spring-boot.ls.start` (sent by the Spring Boot jdt.ls extension after the import)
+  returns nothing: Neovim 0.13 reports "either a result or an error must be sent" as SERVER_REQUEST_HANDLER_ERROR at
+  every start of a Spring Boot project (0.12 lost the same error in a coroutine and jdtls got no answer at all,
+  2026-12-10). The module calls the global handler, whichever plugin provides it, and only turns "no result, no error"
+  into JSON null; without a global handler it runs the command itself (the client's `commands`, then
+  `vim.lsp.commands`). A fixed plugin makes it a pass-through. Spec:
+  `lua/tests/utils/java/jdtls_client_command_spec.lua`.
 - `jdtls-project-config.lua` — `<leader>jdu`: manual "reload the build configuration". `updateBuildConfiguration` is
   `disabled` in `jdtls-config-util.lua` (no prompt, no auto re-import; jdtls only marks the changed build file with a
   diagnostic), so this is the trigger: plural `java/projectConfigurationsUpdate` notification for the current buffer,

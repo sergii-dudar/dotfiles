@@ -475,7 +475,14 @@ return {
                     -- dropped and a changed pom.xml never reached the classpath without <leader>jdu.
                     -- The build-file prompt is off by default now (updateBuildConfiguration = "disabled" in
                     -- jdtls-config-util.lua, <leader>jdu syncs on demand); the handler serves `interactive`.
-                    handlers = { ["language/actionableNotification"] = actionable.handler },
+                    handlers = {
+                        ["language/actionableNotification"] = actionable.handler,
+                        -- A client command without a return value (spring-boot.nvim's
+                        -- `vscode-spring-boot.ls.start`) makes nvim-jdtls' global handler answer nil, which
+                        -- Neovim 0.13 reports as SERVER_REQUEST_HANDLER_ERROR at every start of a Spring Boot
+                        -- project. This one wraps the global handler and answers JSON null instead.
+                        ["workspace/executeClientCommand"] = require("utils.java.jdtls-client-command").handler,
+                    },
                     commands = actionable.client_commands,
                     init_options = {
                         bundles = bundles,
