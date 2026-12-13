@@ -118,6 +118,14 @@ return {
             -- manuall refresh if need: require("neo-tree.command").execute({ action = "refresh" })
             use_libuv_file_watcher = true,
         },
+        git_status = {
+            window = {
+                mappings = {
+                    -- neo-tree's default here is git_commit_and_push; keep Vim's `gg` (go to the top)
+                    ["gg"] = "none",
+                },
+            },
+        },
         event_handlers = {
             -- add relativenumber to neo-tree buffer
             {
