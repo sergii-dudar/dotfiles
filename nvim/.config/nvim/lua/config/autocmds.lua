@@ -326,8 +326,8 @@ end, { range = true, desc = "Diff the buffer (or the given lines) with pasted co
 -------------------------------------------------------
 ------------- Git review (zdiff panel, Neo-tree) ------
 
--- Same as <leader>zd / <leader>zD and <leader>ge / <leader>gE, with the ref chosen by hand (branch, tag, HEAD~2,
--- …). No argument means uncommitted changes. Completion lists the branches and tags of the cwd repository.
+-- Same as <leader>zd / <leader>zD and the Neo-tree modes C / M, with the ref chosen by hand (branch, tag,
+-- HEAD~2, …). No argument means uncommitted changes. Completion lists the branches and tags of the cwd repository.
 local function complete_git_refs(arglead)
     return require("utils.git-review-util").complete_refs(arglead)
 end

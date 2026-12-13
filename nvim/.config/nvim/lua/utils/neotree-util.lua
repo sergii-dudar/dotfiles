@@ -1,7 +1,14 @@
 -- Neo-tree helpers: context-aware explorer routing and cross-instance shared clipboard.
 --
+-- • Modes: the tree shows one of three views, switched with keys inside the tree (switch_mode): `E` files (the
+--   file tree), `C` uncommitted changes, `M` changes against the default branch (the Git explorer with a base).
+--   The mode is per tab and lives in memory only (what the tree of the tab showed last, see on_after_render), so
+--   every Neovim starts in the file tree; <leader>e / <leader>E open the tree in the current mode
 -- • toggle_context_explorer — route special buffers to their explorer, otherwise reveal them in the
---   Neo-tree source already on screen (file tree, git changes, …)
+--   Neo-tree view of the current mode (file tree, git changes, …)
+-- • toggle_explorer — <leader>E: open the tree of the current mode with focus, or close it
+-- • on_after_render — `after_render` handler: remembers the view of the tab (its mode); a mode switch only says
+--   which mode is on in a notification (Files / Changes (uncommitted) / Changes vs <ref>)
 -- • open_explorer — open a Neo-tree source in the sidebar, revealing the current file; the Git explorer leaves
 --   deleted files out (`config.hide_deleted_in_git_status`)
 -- • toggle_git_explorer — open_explorer bound to the git_status source
@@ -10,9 +17,9 @@
 -- • apply_git_base — set_git_base plus the Git explorer in the sidebar (used by the zdiff panel: a sidebar that is
 --   open switches to the changes view, without taking focus)
 -- • remember_git_base / restore_git_base — snapshot the bases and put them back (used by the zdiff panel)
--- • show_git_base / toggle_git_base — `:NeotreeGitBase [ref]` / <leader>gE: Git explorer comparing against a ref
---   (the toggle flips between uncommitted and the default branch: origin/HEAD, else main/master/…); gitsigns of
---   the files on screen follow
+-- • show_git_base / toggle_git_base — `:NeotreeGitBase [ref]`: Git explorer comparing against a ref (the toggle,
+--   no key since `C` / `M` replaced <leader>gE, flips between uncommitted and the default branch: origin/HEAD,
+--   else main/master/…); gitsigns of the files on screen follow
 -- • on_file_opened — `file_opened` handler: a file opened from the Git explorer lands on its first change and
 --   gets gitsigns' base aligned with the explorer (utils/git-review-util); other sources untouched
 -- • copy_to_shared_clipboard — copy file/dir to shared clipboard
@@ -31,6 +38,24 @@ M.config = {
 --- (`F` in the tree) and kept for the session.
 ---@type "left"|"float"
 M.position = "left"
+
+---@type table<integer, string> per tab page: the source its tree showed last ("filesystem" / "git_status"), set by
+--- on_after_render(); in memory only, so every Neovim starts in the file tree
+local last_source_by_tab = {}
+
+--- Name of a view for the notification on a mode switch.
+---@param source string Neo-tree source
+---@param ref string|nil git ref the trees compare against (nil = uncommitted, Neo-tree's default)
+---@return string|nil nil for a source that is not one of the modes
+local function view_label(source, ref)
+    if source == "filesystem" then
+        return "Files"
+    end
+    if source == "git_status" then
+        return ref and ("Changes vs " .. ref) or "Changes (uncommitted)"
+    end
+    return nil
+end
 
 ---@class NeoTreeExplorerContext
 ---@field bufnr integer
@@ -81,10 +106,11 @@ local function get_folder_for_node(node)
     return vim.fn.fnamemodify(node:get_id(), ":h")
 end
 
---- Return the source of the Neo-tree window currently on screen, if any.
+--- Return the source of the Neo-tree window on screen in the current tab, if any (a tree in another tab has a mode
+--- of its own).
 ---@return string|nil
 local function visible_explorer_source()
-    for _, winid in ipairs(vim.api.nvim_list_wins()) do
+    for _, winid in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
         local bufnr = vim.api.nvim_win_get_buf(winid)
         local ok, source = pcall(vim.api.nvim_buf_get_var, bufnr, "neo_tree_source")
         if ok and source then
@@ -92,6 +118,12 @@ local function visible_explorer_source()
         end
     end
     return nil
+end
+
+--- Source of the current mode in this tab: the tree on screen, else the view the tab showed last, else the file tree.
+---@return string
+local function current_source()
+    return visible_explorer_source() or last_source_by_tab[vim.api.nvim_get_current_tabpage()] or "filesystem"
 end
 
 local EXPLORER_GUARD_ID = "neotree_util_explorer_guard"
@@ -122,16 +154,16 @@ function M.toggle_context_explorer()
         end
     end
 
-    -- Follow the tree already on screen, so this reveals inside the git changes view while it is
-    -- open instead of swapping it back to the file tree. Plain filesystem keeps the original
+    -- Follow the current mode (the tree on screen, else the view this tab showed last), so this reveals inside
+    -- the git changes view instead of swapping it back to the file tree. Plain filesystem keeps the original
     -- `Neotree reveal show`, whose out-of-cwd prompt is the way to jump the tree to another repo.
-    local source = visible_explorer_source()
+    local source = current_source()
     if M.position == "float" then
         -- a float is only useful focused, and pressing the key again (from the float) closes it
-        vim.cmd("Neotree reveal toggle float " .. (source or "filesystem"))
+        vim.cmd("Neotree reveal toggle float " .. source)
         return
     end
-    if source and source ~= "filesystem" then
+    if source ~= "filesystem" then
         M.open_explorer({ source = source, action = "show", toggle = false })
         return
     end
@@ -212,13 +244,13 @@ end
 --- Open a Neo-tree source in the sidebar, revealing the current file when it is part of the cwd.
 --- With `action = "show"` the cursor stays in the current file and a repeated call re-reveals it
 --- (the reveal path forces a re-navigate), so leave `toggle` off for that variant.
----@param opts { source: string?, position: string?, action: string?, toggle: boolean? }?
----       defaults: "filesystem" / M.position / "focus" / true (a float is always focused)
+---@param opts { source: string?, position: string?, action: string?, toggle: boolean?, reveal_file: string? }?
+---       defaults: "filesystem" / M.position / "focus" / true (a float is always focused) / the current file
 function M.open_explorer(opts)
     cancel_explorer_guard()
     patch_show_nodes()
     opts = opts or {}
-    local reveal_file = resolve_reveal_file()
+    local reveal_file = opts.reveal_file or resolve_reveal_file()
     local position = opts.position or M.position
 
     require("neo-tree.command").execute({
@@ -231,24 +263,55 @@ function M.open_explorer(opts)
     })
 end
 
+--- <leader>E: open the tree of the current mode with focus (the file tree at the cwd, like LazyVim's `<leader>fE`),
+--- or close it when it is on screen.
+function M.toggle_explorer()
+    cancel_explorer_guard()
+    patch_show_nodes()
+    local source = current_source()
+    require("neo-tree.command").execute({
+        source = source,
+        position = M.position,
+        toggle = true,
+        dir = source == "filesystem" and vim.uv.cwd() or nil,
+    })
+end
+
+--- Path of the node under the cursor to reveal after the tree moved or changed its view: a file or folder that
+--- exists inside the cwd (Neo-tree prompts to change the cwd for anything outside it), else nil.
+---@param state table Neo-tree state
+---@return string|nil
+local function node_reveal_path(state)
+    -- a key pressed before a new window's first render: the tree still belongs to the buffer of the closed window,
+    -- and get_node() fails to find that buffer's window
+    local ok, node = pcall(function()
+        return state.tree and state.tree:get_node()
+    end)
+    local path = ok and node and node.path or nil
+    if
+        type(path) == "string"
+        and vim.uv.fs_stat(path) ~= nil
+        and require("neo-tree.utils").is_subpath(vim.uv.cwd(), path)
+    then
+        return path
+    end
+    return nil
+end
+
 --- Neo-tree command (`F` in the tree): move the tree between the left sidebar and a float, keeping its source and
 --- the node under the cursor; the choice becomes M.position for the explorers opened later.
 ---@param state table Neo-tree state of the tree the key was pressed in
 function M.toggle_position(state)
     cancel_explorer_guard()
     M.position = state.current_position == "float" and "left" or "float"
-    local node = state.tree and state.tree:get_node()
-    local path = node and node.path
-    local reveal = type(path) == "string"
-        and vim.uv.fs_stat(path) ~= nil
-        and require("neo-tree.utils").is_subpath(vim.uv.cwd(), path)
+    local path = node_reveal_path(state)
     require("neo-tree.ui.renderer").close(state)
     require("neo-tree.command").execute({
         source = state.name,
         action = "focus",
         position = M.position,
-        reveal = reveal,
-        reveal_file = reveal and path or nil,
+        reveal = path ~= nil,
+        reveal_file = path,
     })
 end
 
@@ -273,11 +336,38 @@ local base_names = {}
 --- lookup runs `git rev-parse` every time for these paths and tab_states() is called several times per action
 local root_for_path = {}
 
+--- Worktree root of the tree a Neo-tree state shows (false = not in a repository); a state that has not been
+--- navigated yet will open on the cwd.
+---@param state table
+---@return string|false
+local function state_root(state)
+    local path = state.path or vim.uv.cwd()
+    local root = root_for_path[path]
+    if root == nil then
+        root = require("neo-tree.git").find_worktree_info(path) or false
+        root_for_path[path] = root
+    end
+    return root
+end
+
+--- Git ref a Neo-tree state compares against, by the name it was asked for (see base_names); nil = Neo-tree's
+--- default (plain `git status`).
+---@param state table
+---@return string|nil
+local function state_base_name(state)
+    local root = state_root(state)
+    local stored = root and state.git_base_by_worktree and state.git_base_by_worktree[root]
+    if not stored then
+        return nil
+    end
+    local names = base_names[root]
+    return names and names[stored] or stored
+end
+
 --- Existing Neo-tree states of the current tab, each with its worktree root (no state is created here).
 ---@return {state: table, root: string}[]
 local function tab_states()
     local tabid = vim.api.nvim_get_current_tabpage()
-    local git = require("neo-tree.git")
     local states = {}
     -- `_get_all_states` is a private neo-tree function: without it (renamed/removed upstream) there are simply
     -- no states to report instead of an error in every caller.
@@ -289,13 +379,7 @@ local function tab_states()
     end
     for _, state in ipairs(all_states) do
         if state.tabid == tabid then
-            -- a state that has not been navigated yet will open on the cwd
-            local path = state.path or vim.uv.cwd()
-            local root = root_for_path[path]
-            if root == nil then
-                root = git.find_worktree_info(path) or false
-                root_for_path[path] = root
-            end
+            local root = state_root(state)
             if root then
                 table.insert(states, { state = state, root = root })
             end
@@ -383,14 +467,28 @@ function M.git_base()
         return nil
     end
     for _, entry in ipairs(tab_states()) do
-        local lookup = entry.state.git_base_by_worktree
-        local stored = lookup and lookup[entry.root]
-        if stored then
-            local names = base_names[entry.root]
-            return names and names[stored] or stored
+        local name = state_base_name(entry.state)
+        if name then
+            return name
         end
     end
     return nil
+end
+
+--- Neo-tree `after_render` handler: remember the view of the tab, the mode <leader>e / <leader>E open in (also when
+--- something other than the mode keys changed it: `:Neotree git_status`, the zdiff panel). Sources that are not a
+--- mode (buffers, …) are left alone.
+---@param state table
+function M.on_after_render(state)
+    if type(state) ~= "table" or not state.tabid or not view_label(state.name) then
+        return
+    end
+    local winid = state.winid
+    -- a scan that finishes after another source took the window renders a tree that is not on screen
+    if not winid or not vim.api.nvim_win_is_valid(winid) or vim.api.nvim_win_get_buf(winid) ~= state.bufnr then
+        return
+    end
+    last_source_by_tab[state.tabid] = state.name
 end
 
 --- Write the base for ref (its fork point with HEAD) into every state of this tab without rendering anything.
@@ -439,8 +537,8 @@ function M.set_git_base(ref)
 end
 
 --- Remember the current base of every tree so restore_git_base() can put it back; a snapshot already held is
---- kept (the first caller owns it). toggle_git_base() updates a held snapshot, so an explicit toggle made while
---- the owner (the zdiff panel) is open survives its close.
+--- kept (the first caller owns it). An explicit choice (the mode keys, `:NeotreeGitBase`, see choose_view())
+--- updates a held snapshot, so a choice made while the owner (the zdiff panel) is open survives its close.
 function M.remember_git_base()
     if remembered_git_base or not package.loaded["neo-tree"] then
         return
@@ -489,11 +587,14 @@ local function tab_explorer_source()
     return nil
 end
 
---- A file-tree scan still running when the explorer took the sidebar paints the file tree over it when it
---- finishes (Neo-tree renders into the window a state remembers, also after another source took it). For a
---- few seconds after show_git_base() opened the explorer, hand the sidebar back to it when that happens; any
---- explicit explorer action cancels the watch.
-local function guard_explorer_window()
+--- A scan still running when another source took the sidebar paints its tree over it when it finishes (Neo-tree
+--- renders into the window a state remembers, also after another source took it): the file tree over the
+--- explorer, or a late explorer refresh over the file tree. For a few seconds after show_view() switched the
+--- sidebar, hand it back to the chosen source when that happens; any explicit explorer action cancels the watch.
+---@param source string the source show_view() put on screen
+---@param action string "focus" / "show", as it was opened
+---@param position string|nil as it was opened (nil = M.position)
+local function guard_explorer_window(source, action, position)
     cancel_explorer_guard()
     local events = require("neo-tree.events")
     local deadline = vim.uv.now() + 5000
@@ -504,18 +605,55 @@ local function guard_explorer_window()
         handler = function(state)
             local name = type(state) == "table" and state.name or nil
             -- a deliberate navigate (`:Neotree filesystem`) clears `dirty` before it renders; a scan that was
-            -- already running when show_git_base() marked the tree dirty renders with the flag still set
-            local lost = name ~= nil and name ~= "git_status" and state.dirty == true and tab_explorer_source() == name
+            -- already running when show_view() marked the tree dirty renders with the flag still set
+            local lost = name ~= nil and name ~= source and state.dirty == true and tab_explorer_source() == name
             if lost or vim.uv.now() > deadline then
                 cancel_explorer_guard()
             end
             if lost then
                 vim.schedule(function()
-                    M.toggle_git_explorer({ toggle = false })
+                    M.open_explorer({ source = source, toggle = false, action = action, position = position })
                 end)
             end
         end,
     })
+end
+
+--- Set the base (nil = Neo-tree's default) and put source in the tree: always with `opts.open`, otherwise only
+--- when a tree showing another source is on screen (a closed sidebar stays closed). The tree is focused with
+--- `opts.focus`, shown without taking focus otherwise; `opts.position` / `opts.reveal_file` go to open_explorer().
+---@param source "filesystem"|"git_status"
+---@param base string|nil
+---@param opts { open: boolean, focus: boolean, position: string?, reveal_file: string? }
+local function show_view(source, base, opts)
+    local visible = tab_explorer_source()
+    if visible == source or (visible == nil and not opts.open) then
+        M.set_git_base(base)
+        return
+    end
+    -- The view is about to take the tree. Refreshing now would start an asynchronous scan of the view on screen
+    -- that finishes after the switch and paints it over the new one, so only store the base (the new view's
+    -- first draw uses it; the hidden trees re-navigate with it when shown again).
+    local changed = store_git_base(base)
+    if next(changed) then
+        invalidate_status_cache(changed)
+    end
+    -- the flag also lets guard_explorer_window() recognise a render the user did not ask for
+    for _, entry in ipairs(tab_states()) do
+        entry.state.dirty = true
+    end
+    -- the mode changes now, not when the view has rendered: the Git explorer's first draw waits for `git status`,
+    -- and a tree closed before it renders into no window (on_after_render() skips that)
+    last_source_by_tab[vim.api.nvim_get_current_tabpage()] = source
+    local action = opts.focus and "focus" or "show"
+    M.open_explorer({
+        source = source,
+        toggle = false,
+        action = action,
+        position = opts.position,
+        reveal_file = opts.reveal_file,
+    })
+    guard_explorer_window(source, action, opts.position)
 end
 
 --- Set the base (nil = Neo-tree's default) and put the Git explorer in the sidebar: always with `opts.open`,
@@ -527,37 +665,23 @@ function M.apply_git_base(base, opts)
     if not package.loaded["neo-tree"] then
         return
     end
-    local visible = tab_explorer_source()
-    if visible == "git_status" or (visible == nil and not opts.open) then
-        M.set_git_base(base)
-        return
-    end
-    -- The explorer is about to take the sidebar. Refreshing now would start an asynchronous scan of the file
-    -- tree that finishes after the switch and paints the file tree over the explorer, so only store the base
-    -- (the explorer's first draw uses it; the hidden trees re-navigate with it when shown again).
-    local changed = store_git_base(base)
-    if next(changed) then
-        invalidate_status_cache(changed)
-    end
-    -- the flag also lets guard_explorer_window() recognise a render the user did not ask for
-    for _, entry in ipairs(tab_states()) do
-        entry.state.dirty = true
-    end
-    M.toggle_git_explorer({ toggle = false, action = opts.focus and "focus" or "show" })
-    guard_explorer_window()
+    show_view("git_status", base, opts)
 end
 
---- Show the Git explorer comparing against base (nil = uncommitted changes), with the file buffers on screen
---- getting gitsigns' base aligned right away. `:NeotreeGitBase [ref]`.
----@param base string|nil an existing git ref
-function M.show_git_base(base)
-    require("neo-tree")
+--- An explicit choice of view and base (the mode keys in the tree, `:NeotreeGitBase`): show it, make it what the
+--- zdiff panel leaves behind when it closes, align gitsigns of the files on screen with the base and say which
+--- mode is on.
+---@param source "filesystem"|"git_status"
+---@param base string|nil
+---@param opts { focus: boolean, position: string?, reveal_file: string? }
+local function choose_view(source, base, opts)
     local review = require("utils.git-review-util")
-    if base and not review.ref_exists(vim.uv.cwd(), base) then
-        vim.notify("Neo-tree: unknown git ref " .. base, vim.log.levels.WARN)
-        return
-    end
-    M.apply_git_base(base, { open = true, focus = true })
+    show_view(source, base, {
+        open = true,
+        focus = opts.focus,
+        position = opts.position,
+        reveal_file = opts.reveal_file,
+    })
     if remembered_git_base then
         -- the panel is open: this explicit choice is what it should leave behind when it closes
         for _, entry in ipairs(tab_states()) do
@@ -571,11 +695,25 @@ function M.show_git_base(base)
         -- files opened from the explorer in ref mode got gitsigns' base changed, see on_file_opened()
         review.reset_signs_bases()
     end
-    vim.notify("Neo-tree: " .. (base and ("changes vs " .. base) or "uncommitted changes"))
+    vim.notify("Neo-tree: " .. view_label(source, base))
+end
+
+--- Show the Git explorer comparing against base (nil = uncommitted changes), with the file buffers on screen
+--- getting gitsigns' base aligned right away. `:NeotreeGitBase [ref]`.
+---@param base string|nil an existing git ref
+function M.show_git_base(base)
+    require("neo-tree")
+    local review = require("utils.git-review-util")
+    if base and not review.ref_exists(vim.uv.cwd(), base) then
+        vim.notify("Neo-tree: unknown git ref " .. base, vim.log.levels.WARN)
+        return
+    end
+    choose_view("git_status", base, { focus = true })
 end
 
 --- Flip the trees between uncommitted changes and changes against ref (the repository's default branch when
---- nil, see git-review-util.default_branch), see show_git_base(). Bound to <leader>gE.
+--- nil, see git-review-util.default_branch), see show_git_base(). No key since `C` / `M` in the tree replaced
+--- <leader>gE.
 ---@param ref? string
 function M.toggle_git_base(ref)
     ref = ref or require("utils.git-review-util").default_branch(vim.uv.cwd())
@@ -584,6 +722,58 @@ function M.toggle_git_base(ref)
         return
     end
     M.show_git_base(M.git_base() ~= ref and ref or nil)
+end
+
+--- Neo-tree command behind the mode keys: switch the tree to a mode where it is (a float stays a float, focus stays
+--- in the tree), keeping the node under the cursor when the new view has it. "files" is the file tree, its git
+--- markers back on Neo-tree's default (uncommitted); "changes" the Git explorer of the uncommitted changes;
+--- "branch" the Git explorer against the repository's default branch (from its fork point, like zdiff).
+---@param state table Neo-tree state of the tree the key was pressed in
+---@param mode "files"|"changes"|"branch"
+function M.switch_mode(state, mode)
+    cancel_explorer_guard()
+    local review = require("utils.git-review-util")
+    local cwd = vim.uv.cwd()
+    local base = nil
+    if mode ~= "files" then
+        if not review.toplevel(cwd) then
+            vim.notify("Neo-tree: not a git repository", vim.log.levels.WARN)
+            return
+        end
+        if mode == "branch" then
+            base = review.default_branch(cwd)
+            if not base then
+                vim.notify(
+                    "Neo-tree: no default branch found (origin/HEAD, main, master, develop, trunk)",
+                    vim.log.levels.WARN
+                )
+                return
+            end
+        end
+    end
+    choose_view(mode == "files" and "filesystem" or "git_status", base, {
+        focus = true,
+        position = state.current_position,
+        reveal_file = node_reveal_path(state),
+    })
+end
+
+--- Neo-tree command (`E` in the tree): files mode, see switch_mode().
+---@param state table
+function M.show_files(state)
+    M.switch_mode(state, "files")
+end
+
+--- Neo-tree command (`C` in the tree): uncommitted changes mode, see switch_mode().
+---@param state table
+function M.show_changes(state)
+    M.switch_mode(state, "changes")
+end
+
+--- Neo-tree command (`M` in the tree): changes against the default branch, see switch_mode().
+---@param state table
+function M.show_branch_changes(state)
+    M.switch_mode(state, "branch")
 end
 
 --- Neo-tree `file_opened` handler: a file opened from the Git explorer lands on its first change and gets

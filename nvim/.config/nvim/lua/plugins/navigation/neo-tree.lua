@@ -5,16 +5,12 @@ return {
     -- tag = "3.41.0",
     -- cond = require("utils.project-util").is_multifile_proj,
     keys = {
+        -- Both open the tree in its current mode (files / changes / changes vs default branch), switched with
+        -- E / C / M inside the tree
         { "<leader>e", neotree_util.toggle_context_explorer, desc = "Toggle Context Explorer" },
-        { "<leader>E", "<leader>fE", desc = "Explorer NeoTree (cwd)", remap = true },
-        { "<leader>ge", neotree_util.toggle_git_explorer, desc = "Git Explorer (changes)" },
-        {
-            "<leader>gE",
-            function()
-                neotree_util.toggle_git_base()
-            end,
-            desc = "Git Explorer (toggle changes vs default branch)",
-        },
+        { "<leader>E", neotree_util.toggle_explorer, desc = "Toggle Explorer (current mode)" },
+        -- LazyVim's Git explorer key; the changes views are modes of the tree now
+        { "<leader>ge", false },
     },
     opts = {
         source_selector = {
@@ -26,6 +22,9 @@ return {
             shared_copy_visual = neotree_util.shared_copy_visual,
             shared_paste = neotree_util.shared_paste,
             toggle_position = neotree_util.toggle_position,
+            show_files = neotree_util.show_files,
+            show_changes = neotree_util.show_changes,
+            show_branch_changes = neotree_util.show_branch_changes,
         },
         window = {
             mappings = {
@@ -39,6 +38,11 @@ return {
                 ["s"] = "none",
                 ["|"] = "open_split",
                 ["F"] = { "toggle_position", desc = "Toggle float / left sidebar" },
+                -- Modes of the tree, remembered per tab while Neovim runs (<leader>e / <leader>E open the current one):
+                -- Explorer (files), uncommitted Changes, changes vs Master. `C` was close_node, which `h` also does
+                ["E"] = { "show_files", desc = "Mode: files" },
+                ["C"] = { "show_changes", desc = "Mode: uncommitted changes" },
+                ["M"] = { "show_branch_changes", desc = "Mode: changes vs default branch" },
                 ["Y"] = "shared_copy",
                 ["P"] = "shared_paste",
                 ["c"] = {
@@ -125,6 +129,11 @@ return {
                     -- "both" also applies CursorLineNr (bold, see color-schema.lua)
                     vim.opt_local.cursorlineopt = "both"
                 end,
+            },
+            {
+                event = "after_render",
+                --- Remember the tab's view (its mode) for <leader>e / <leader>E.
+                handler = neotree_util.on_after_render,
             },
             {
                 event = "file_opened",
