@@ -40,7 +40,8 @@ M.config = {
 M.position = "left"
 
 ---@type table<integer, string> per tab page: the source its tree showed last ("filesystem" / "git_status"), set by
---- on_after_render(); in memory only, so every Neovim starts in the file tree
+--- on_after_render() and, at the moment of a switch, by show_view(); in memory only, so every Neovim starts in the
+--- file tree
 local last_source_by_tab = {}
 
 --- Name of a view for the notification on a mode switch.
@@ -250,11 +251,21 @@ function M.open_explorer(opts)
     cancel_explorer_guard()
     patch_show_nodes()
     opts = opts or {}
+    local source = opts.source or "filesystem"
     local reveal_file = opts.reveal_file or resolve_reveal_file()
     local position = opts.position or M.position
+    -- Neo-tree checks the path against the root of the tree it is about to show, not the cwd, and asks to change
+    -- that root for a path outside it (the file tree keeps a root set with `.`: LazyVim turns bind_to_cwd off).
+    -- Keep the root and skip the reveal instead
+    if reveal_file then
+        local root = require("neo-tree.sources.manager").get_state(source).path
+        if root and not require("neo-tree.utils").is_subpath(root, reveal_file) then
+            reveal_file = nil
+        end
+    end
 
     require("neo-tree.command").execute({
-        source = opts.source or "filesystem",
+        source = source,
         action = position == "float" and "focus" or opts.action or "focus",
         position = position,
         toggle = opts.toggle ~= false,
@@ -575,17 +586,10 @@ function M.restore_git_base()
     end
 end
 
---- Source of the Neo-tree window in the current tab, if any (other tabs may show trees of their own).
----@return string|nil
-local function tab_explorer_source()
-    for _, winid in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-        local ok, source = pcall(vim.api.nvim_buf_get_var, vim.api.nvim_win_get_buf(winid), "neo_tree_source")
-        if ok and source then
-            return source
-        end
-    end
-    return nil
-end
+--- Source of the Neo-tree window in the current tab, if any (other tabs may show trees of their own). The same
+--- lookup as visible_explorer_source() since that one looks at the current tab only.
+---@type fun(): string|nil
+local tab_explorer_source = visible_explorer_source
 
 --- A scan still running when another source took the sidebar paints its tree over it when it finishes (Neo-tree
 --- renders into the window a state remembers, also after another source took it): the file tree over the
