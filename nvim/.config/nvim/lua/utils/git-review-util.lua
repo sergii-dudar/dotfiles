@@ -104,13 +104,15 @@ function M.ref_exists(dir, ref)
     return git_in(dir, { "rev-parse", "--verify", "--quiet", ref .. "^{commit}" }) ~= nil
 end
 
---- Branch to review against in the repository containing dir: the branch origin/HEAD points to (its local
---- branch when there is one, the remote ref otherwise), else the first of main, master, develop, trunk that
---- exists; nil when none does.
----@param dir? string defaults to the cwd
+---@type table<string, string> default branch per directory asked, once one was found. The lookup is two to five
+--- git processes (about 20 ms each, more after an idle moment) and `M` in Neo-tree asks on every press; a default
+--- branch renamed or deleted while Neovim runs is picked up after a restart
+local default_branch_for_dir = {}
+
+--- Look the default branch of the repository containing dir up with git, see default_branch().
+---@param dir string
 ---@return string|nil
-function M.default_branch(dir)
-    dir = dir or vim.uv.cwd()
+local function find_default_branch(dir)
     local out = git_in(dir, { "symbolic-ref", "--short", "refs/remotes/origin/HEAD" })
     local remote = out and out[1] ~= "" and out[1] or nil
     if remote then
@@ -126,6 +128,21 @@ function M.default_branch(dir)
         end
     end
     return nil
+end
+
+--- Branch to review against in the repository containing dir: the branch origin/HEAD points to (its local
+--- branch when there is one, the remote ref otherwise), else the first of main, master, develop, trunk that
+--- exists; nil when none does. Remembered per directory once found.
+---@param dir? string defaults to the cwd
+---@return string|nil
+function M.default_branch(dir)
+    dir = dir or vim.uv.cwd()
+    local branch = default_branch_for_dir[dir]
+    if not branch then
+        branch = find_default_branch(dir)
+        default_branch_for_dir[dir] = branch
+    end
+    return branch
 end
 
 --- Fork point of ref and HEAD (the commit zdiff's `<ref>...HEAD` starts from); nil without a common ancestor or

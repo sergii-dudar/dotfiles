@@ -101,5 +101,5 @@
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" },
   "wtf.nvim": { "branch": "main", "commit": "010c779f84a151477f74398c8ead71e42d70b816" },
   "yazi.nvim": { "branch": "main", "commit": "a669e3fd2207483fcd7ded4431a5b1efa8eb55ba" },
-  "zdiff.nvim": { "branch": "main", "commit": "2fed32c25c99be11b743f5c984f482e974d8ecf8" }
+  "zdiff.nvim": { "branch": "main", "commit": "6e2a105d7cc138b25e2907589ad2c5251e608424" }
 }
