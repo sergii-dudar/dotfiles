@@ -13,10 +13,11 @@
 --   deleted files out (`config.hide_deleted_in_git_status`)
 -- • toggle_git_explorer — open_explorer bound to the git_status source
 -- • git_base / set_git_base — read or set the git ref the trees of this tab compare against (what `:Neotree <ref>`
---   does, but from the ref's fork point with HEAD so the list matches zdiff) without opening a closed sidebar
--- • apply_git_base — set_git_base plus the Git explorer in the sidebar (used by the zdiff panel: a sidebar that is
---   open switches to the changes view, without taking focus)
--- • remember_git_base / restore_git_base — snapshot the bases and put them back (used by the zdiff panel)
+--   does, but from the ref's fork point with HEAD: only what the branch changed) without opening a closed sidebar
+-- • apply_git_base — set_git_base plus the Git explorer in the sidebar (a sidebar that is open switches to the
+--   changes view, without taking focus). No caller since the zdiff panel was removed (2026-12-13)
+-- • remember_git_base / restore_git_base — snapshot the bases and put them back, for a view that borrows the trees
+--   for a while. No caller since the zdiff panel was removed (2026-12-13)
 -- • show_git_base / toggle_git_base — `:NeotreeGitBase [ref]`: Git explorer comparing against a ref (the toggle,
 --   no key since `C` / `M` replaced <leader>gE, flips between uncommitted and the default branch: origin/HEAD,
 --   else main/master/…); gitsigns of the files on screen follow
@@ -337,9 +338,9 @@ end
 local remembered_git_base = nil
 
 --- Per worktree root, the ref name behind each commit set_git_base() stored. Neo-tree diffs `git diff <base> HEAD`,
---- i.e. the tip of the ref; zdiff diffs `<ref>...HEAD`, from the fork point. Storing the fork point keeps both
---- lists identical when the ref moved on after branching, and this map gives the name back for display and
---- toggling (also after restore_git_base() puts a stored commit back).
+--- i.e. the tip of the ref: once the ref moved on after branching, that lists files the branch never touched.
+--- Storing the fork point (`<ref>...HEAD`) lists only what the branch changed, and this map gives the name back
+--- for display and toggling (also after restore_git_base() puts a stored commit back).
 ---@type table<string, table<string, string>>
 local base_names = {}
 
@@ -487,7 +488,7 @@ function M.git_base()
 end
 
 --- Neo-tree `after_render` handler: remember the view of the tab, the mode <leader>e / <leader>E open in (also when
---- something other than the mode keys changed it: `:Neotree git_status`, the zdiff panel). Sources that are not a
+--- something other than the mode keys changed it: `:Neotree git_status`). Sources that are not a
 --- mode (buffers, …) are left alone.
 ---@param state table
 function M.on_after_render(state)
@@ -533,9 +534,9 @@ local function store_git_base(ref)
     return changed
 end
 
---- Compare the Neo-tree sources of this tab against a git ref, from its fork point with HEAD (the same range
---- zdiff shows; `git diff <fork point> HEAD` status merged into the tree markers), without opening a closed
---- sidebar. nil goes back to Neo-tree's default. No-op while Neo-tree is not loaded.
+--- Compare the Neo-tree sources of this tab against a git ref, from its fork point with HEAD (the status of
+--- `git diff <fork point> HEAD` merged into the tree markers), without opening a closed sidebar. nil goes back
+--- to Neo-tree's default. No-op while Neo-tree is not loaded.
 ---@param ref string|nil
 function M.set_git_base(ref)
     if not package.loaded["neo-tree"] then
@@ -549,7 +550,7 @@ end
 
 --- Remember the current base of every tree so restore_git_base() can put it back; a snapshot already held is
 --- kept (the first caller owns it). An explicit choice (the mode keys, `:NeotreeGitBase`, see choose_view())
---- updates a held snapshot, so a choice made while the owner (the zdiff panel) is open survives its close.
+--- updates a held snapshot, so a choice made while the owner holds it survives the restore.
 function M.remember_git_base()
     if remembered_git_base or not package.loaded["neo-tree"] then
         return
@@ -672,9 +673,9 @@ function M.apply_git_base(base, opts)
     show_view("git_status", base, opts)
 end
 
---- An explicit choice of view and base (the mode keys in the tree, `:NeotreeGitBase`): show it, make it what the
---- zdiff panel leaves behind when it closes, align gitsigns of the files on screen with the base and say which
---- mode is on.
+--- An explicit choice of view and base (the mode keys in the tree, `:NeotreeGitBase`): show it, make it what a
+--- held snapshot (remember_git_base()) puts back, align gitsigns of the files on screen with the base and say
+--- which mode is on.
 ---@param source "filesystem"|"git_status"
 ---@param base string|nil
 ---@param opts { focus: boolean, position: string?, reveal_file: string? }
@@ -731,7 +732,7 @@ end
 --- Neo-tree command behind the mode keys: switch the tree to a mode where it is (a float stays a float, focus stays
 --- in the tree), keeping the node under the cursor when the new view has it. "files" is the file tree, its git
 --- markers back on Neo-tree's default (uncommitted); "changes" the Git explorer of the uncommitted changes;
---- "branch" the Git explorer against the repository's default branch (from its fork point, like zdiff).
+--- "branch" the Git explorer against the repository's default branch (from its fork point).
 ---@param state table Neo-tree state of the tree the key was pressed in
 ---@param mode "files"|"changes"|"branch"
 function M.switch_mode(state, mode)

@@ -28,7 +28,7 @@ Paths the config resolves on its own need these directories on `PATH`: `~/.local
 | Tool | Used by | brew | pacman |
 | --- | --- | --- | --- |
 | `nvim` ≥ 0.12.3 | the config itself | `neovim` | `neovim` |
-| `git` | lazy.nvim bootstrap (`config/lazy.lua`), gitsigns, zdiff, diffview, `git-review-util` | `git` | `git` |
+| `git` | lazy.nvim bootstrap (`config/lazy.lua`), gitsigns, diffview, `git-review-util` | `git` | `git` |
 | `curl` | Mason downloads, SDKMAN, kulala.nvim (grammar + kulala-core), plantuml server probe (`after/ftplugin/plantuml.lua`) | `curl` | `curl` |
 | `wget` | Java extension installers (`scripts/java/install_*.sh`), Mason fallback | `wget` | `wget` |
 | `unzip` | Mason, `-sources.jar` extraction (`modules/java/dependencies-search`), jdtls bundle MANIFEST read (`jdtls-config.lua`) | `unzip` | `unzip` |

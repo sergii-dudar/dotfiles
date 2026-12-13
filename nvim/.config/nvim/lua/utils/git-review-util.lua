@@ -1,7 +1,7 @@
--- Helpers shared by the review views (zdiff panel, Neo-tree changes view) for a file opened from them.
+-- Helpers of the review view (Neo-tree changes view) for a file opened from it.
 --
--- Both views compare either the working tree against HEAD ("uncommitted", ref = nil) or the branch against a ref
--- the way zdiff does (`<ref>...HEAD`, i.e. from the merge-base), and want the opened file to match that view:
+-- The view compares either the working tree against HEAD ("uncommitted", ref = nil) or the branch against a ref
+-- from the merge-base (`<ref>...HEAD`), and the opened file should match that view:
 --
 -- • default_branch / ref_exists / toplevel / complete_refs — the branch to review against (origin/HEAD, then
 --   main/master/develop/trunk), ref validation, repository root, command-line completion of branches and tags
@@ -145,7 +145,7 @@ function M.default_branch(dir)
     return branch
 end
 
---- Fork point of ref and HEAD (the commit zdiff's `<ref>...HEAD` starts from); nil without a common ancestor or
+--- Fork point of ref and HEAD (the commit `<ref>...HEAD` starts from); nil without a common ancestor or
 --- for an unknown ref.
 ---@param dir string
 ---@param ref string

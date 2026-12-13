@@ -324,17 +324,13 @@ vim.api.nvim_create_user_command("DiffClipboard", function(opts)
 end, { range = true, desc = "Diff the buffer (or the given lines) with pasted content" })
 
 -------------------------------------------------------
-------------- Git review (zdiff panel, Neo-tree) ------
+------------- Git review (Neo-tree) -------------------
 
--- Same as <leader>zd / <leader>zD and the Neo-tree modes C / M, with the ref chosen by hand (branch, tag,
--- HEAD~2, …). No argument means uncommitted changes. Completion lists the branches and tags of the cwd repository.
+-- Same as the Neo-tree modes C / M, with the ref chosen by hand (branch, tag, HEAD~2, …). No argument means
+-- uncommitted changes. Completion lists the branches and tags of the cwd repository.
 local function complete_git_refs(arglead)
     return require("utils.git-review-util").complete_refs(arglead)
 end
-
-vim.api.nvim_create_user_command("ZdiffPanel", function(opts)
-    require("utils.zdiff-util").open(opts.args ~= "" and opts.args or nil)
-end, { nargs = "?", complete = complete_git_refs, desc = "zdiff panel against a git ref (none = uncommitted)" })
 
 vim.api.nvim_create_user_command(
     "NeotreeGitBase",
