@@ -538,7 +538,7 @@ local function project_location(location_file)
     if not uri:match("^file:") then
         return nil
     end
-    local path = vim.uri_decode((uri:gsub("^file:/*", "/")))
+    local path = vim.uri.decode((uri:gsub("^file:/*", "/")))
     return (path:gsub("/+$", ""))
 end
 

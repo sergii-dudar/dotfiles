@@ -5,7 +5,7 @@ local goft = { "go" }
 ---@param rhs function
 ---@param desc string
 local function go_keymap(bufnr, lhs, rhs, desc)
-    vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc })
+    vim.keymap.set("n", lhs, rhs, { buf = bufnr, desc = desc })
 end
 
 local wk_augroup = vim.api.nvim_create_augroup("go_config_which_key", { clear = true })

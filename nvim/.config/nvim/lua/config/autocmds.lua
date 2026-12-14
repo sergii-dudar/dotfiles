@@ -27,7 +27,7 @@ vim.api.nvim_create_autocmd("TermOpen", {
     pattern = "*",
     callback = function(args)
         -- Make the terminal leave insert mode and close with q
-        vim.keymap.set("n", "q", "<cmd>bd!<CR>", { buffer = true })
+        vim.keymap.set("n", "q", "<cmd>bd!<CR>", { buf = 0 })
     end,
 })
 
@@ -38,7 +38,7 @@ autocmd("TextYankPost", {
     pattern = "*",
     callback = function()
         -- vim.hl.on_yank({ higroup = "YankHighlight", timeout = 300 })
-        vim.hl.on_yank({ timeout = 300 })
+        vim.hl.hl_op({ timeout = 300 })
     end,
 })
 

@@ -93,7 +93,7 @@ function M.update(bufnr)
     -- nvim-jdtls' update_project_config() sends the deprecated singular `java/projectConfigurationUpdate` as an
     -- LSP *request*, but the server implements it as a @JsonNotification -> newer lsp4j throws "Local endpoint
     -- returned null from its request method". Send the non-deprecated plural method as a notification.
-    client:notify("java/projectConfigurationsUpdate", { identifiers = { { uri = vim.uri_from_bufnr(bufnr) } } })
+    client:notify("java/projectConfigurationsUpdate", { identifiers = { { uri = vim.uri.from_buf(bufnr) } } })
     local deps = package.loaded["modules.java.dependencies-search"]
     if type(deps) == "table" and type(deps.reset) == "function" then
         deps.reset()

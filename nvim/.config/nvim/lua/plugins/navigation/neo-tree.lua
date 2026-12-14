@@ -153,7 +153,7 @@ return {
                 --- Keep rename inputs open when leaving insert mode with Esc, and go to normal mode.
                 ---@param args { bufnr: integer }
                 handler = function(args)
-                    vim.keymap.set("i", "<esc>", vim.cmd.stopinsert, { noremap = true, buffer = args.bufnr })
+                    vim.keymap.set("i", "<esc>", vim.cmd.stopinsert, { noremap = true, buf = args.bufnr })
                 end,
             },
             -- automatically toggle file preview, not working if neotree opened, need manually toggle, but works great

@@ -24,4 +24,4 @@ directory / package rename, two siblings leaving one package for different targe
 sub-package move, and a batch mixing a directory move with an unrelated file move.
 
 Fixtures live under `$TMPDIR/java-refactor-tests/<scenario>` and are left in place for inspection.
-The module log is `~/.local/state/nvim/java-refactor.log`.
+The module log is `~/.local/state/nvim/logs/java-refactor.log`.

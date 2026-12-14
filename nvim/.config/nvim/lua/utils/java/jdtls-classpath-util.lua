@@ -228,7 +228,7 @@ local function get_jdtls_classpath_of_all_modules(bufnr)
     local successful_modules = 0
 
     for _, project_uri in ipairs(project_uris) do
-        local project_path = vim.uri_to_fname(project_uri)
+        local project_path = vim.uri.to_fname(project_uri)
         log.debug("Getting classpath for module:", project_path)
 
         local module_has_classpath = false
@@ -361,7 +361,7 @@ function M.get_classpath_for_main_method_table(opts)
     -- Get current file URI.
     -- java.project.getClasspaths is keyed on a file that BELONGS to a project. A
     -- jdt:// (library) buffer or an unnamed buffer has no project-owning URI —
-    -- vim.uri_from_fname would also mangle a jdt:// name into a bogus file:// URI —
+    -- vim.uri.from_fname would also mangle a jdt:// name into a bogus file:// URI —
     -- so fall back to a real source file that identifies the right project.
     local function is_real_java(p)
         return p ~= "" and not p:match("^%w[%w+.-]*://") and p:match("%.java$") ~= nil and vim.fn.filereadable(p) == 1
@@ -370,7 +370,7 @@ function M.get_classpath_for_main_method_table(opts)
     local file_path = vim.api.nvim_buf_get_name(bufnr)
     local file_uri
     if file_path ~= "" and not file_path:match("^%w[%w+.-]*://") and vim.fn.filereadable(file_path) == 1 then
-        file_uri = vim.uri_from_fname(file_path)
+        file_uri = vim.uri.from_fname(file_path)
     else
         -- Resolve a representative project file. Order matters for multi-module repos:
         -- we want a file in the module the user actually came from, so getClasspaths
@@ -425,7 +425,7 @@ function M.get_classpath_for_main_method_table(opts)
             return nil
         end
         file_path = candidate
-        file_uri = vim.uri_from_fname(candidate)
+        file_uri = vim.uri.from_fname(candidate)
     end
 
     -- Use provided scope or auto-detect from file path
@@ -505,7 +505,7 @@ function M.get_all_project_modules(bufnr)
     for _, uri in ipairs(project_uris) do
         -- Only include file: URIs (skip jdt:// virtual projects)
         if uri:match("^file:") then
-            local path = vim.uri_to_fname(uri):gsub("/$", "")
+            local path = vim.uri.to_fname(uri):gsub("/$", "")
             local name = vim.fn.fnamemodify(path, ":t")
             table.insert(modules, { uri = uri, path = path, name = name })
         end

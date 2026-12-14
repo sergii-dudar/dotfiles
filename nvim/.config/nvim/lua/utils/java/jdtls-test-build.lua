@@ -136,7 +136,7 @@ local function project_roots(client)
         request(client, "workspace/executeCommand", { command = "java.project.getAll" }, M.config.projects_timeout_ms)
     if not err and type(uris) == "table" then
         for _, uri in ipairs(uris) do
-            local path = vim.uri_to_fname(uri):gsub("/$", "")
+            local path = vim.uri.to_fname(uri):gsub("/$", "")
             table.insert(roots, path)
         end
     end

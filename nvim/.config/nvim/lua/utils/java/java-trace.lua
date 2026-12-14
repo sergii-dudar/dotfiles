@@ -96,7 +96,7 @@ end
 ---@param line integer 1-based line from the stack trace
 ---@return integer|nil bufnr, integer lnum
 local function resolve_uri_to_buf(uri, line)
-    local bufnr = vim.uri_to_bufnr(uri)
+    local bufnr = vim.uri.to_buf(uri)
     if not vim.api.nvim_buf_is_loaded(bufnr) then
         pcall(vim.fn.bufload, bufnr)
     end
@@ -207,7 +207,7 @@ local parse_java_stack_trace = function(trace, result_callback)
                         jdt_item.bufnr = bufnr
                     else
                         -- Couldn't load (no jdtls / fetch failed): fall back to the resolved path.
-                        jdt_item.filename = vim.uri_to_fname(jdt_sym_loc_item.location.uri)
+                        jdt_item.filename = vim.uri.to_fname(jdt_sym_loc_item.location.uri)
                     end
                     table.insert(all_result_items, jdt_item)
                 else

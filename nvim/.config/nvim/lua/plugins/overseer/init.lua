@@ -124,12 +124,12 @@ return {
                 pattern = { "OverseerList", "OverseerOutput" },
                 -- pattern = { "OverseerOutput" },
                 callback = function(event)
-                    -- vim.keymap.set("n", "q", "<cmd>OverseerClose<cr>", { buffer = event.buf, silent = true })
+                    -- vim.keymap.set("n", "q", "<cmd>OverseerClose<cr>", { buf = event.buf, silent = true })
                     vim.keymap.set("n", "q", function()
                         vim.cmd("OverseerClose")
                         window_util.restore_position()
                         -- require("utils.buffer-util").focus_right_if_neotree()
-                    end, { buffer = event.buf, silent = true })
+                    end, { buf = event.buf, silent = true })
 
                     -- apply log-highlight.nvim to output buffer
                     -- vim.cmd("source " .. LazyVim.get_plugin_path("log-highlight.nvim") .. "/syntax/log.vim")

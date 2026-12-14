@@ -157,7 +157,7 @@ When renaming a root package in either `src/main/java/` or `src/test/java/`:
 
 ## Logging
 
-Logs are written to `~/.local/state/nvim/java-refactor.log`. Contains detailed information
+Logs are written to `~/.local/state/nvim/logs/java-refactor.log`. Contains detailed information
 about every step of the refactoring pipeline. Useful for debugging unexpected behavior.
 
 ## Tests

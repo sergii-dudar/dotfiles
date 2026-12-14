@@ -54,7 +54,7 @@ local function definitions(buf)
                 else
                     dest = text:gsub("^<", ""):gsub(">$", "")
                     if dest:find("^file://") then
-                        dest = vim.uri_to_fname(dest)
+                        dest = vim.uri.to_fname(dest)
                     end
                 end
             end

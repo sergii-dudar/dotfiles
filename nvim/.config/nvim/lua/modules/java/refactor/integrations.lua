@@ -118,7 +118,7 @@ function M.setup_fyler_autocmd()
         callback = function(ev)
             vim.api.nvim_create_autocmd({ "BufUnload" }, {
                 group = group,
-                buffer = ev.buf,
+                buf = ev.buf,
                 callback = function()
                     local java_refactor = require("modules.java.refactor")
                     -- Nothing to do (non-Java project, or fyler closed without a rename): stay silent

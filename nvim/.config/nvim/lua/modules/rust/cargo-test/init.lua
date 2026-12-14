@@ -168,7 +168,7 @@ local function lsp_runnables(pos)
     if not client then
         return nil
     end
-    local uri = vim.uri_from_bufnr(0)
+    local uri = vim.uri.from_buf(0)
     local params = {
         textDocument = { uri = uri },
         position = pos,

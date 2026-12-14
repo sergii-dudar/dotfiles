@@ -67,7 +67,7 @@ function M.start(file)
         return nil, "live-preview.nvim could not start its server"
     end
     local urlpath = rel or vim.fs.basename(file)
-    local url = ("http://%s:%d/%s"):format(config.config.address, config.config.port, vim.uri_encode(urlpath))
+    local url = ("http://%s:%d/%s"):format(config.config.address, config.config.port, vim.uri.encode(urlpath))
     utils.open_browser(url, config.config.browser)
     return url
 end

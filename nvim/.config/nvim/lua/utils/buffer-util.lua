@@ -97,7 +97,7 @@ function M.open_scratch_split(bufnr, opts)
     vim.api.nvim_win_set_buf(split_win, bufnr)
 
     local line_count = vim.api.nvim_buf_line_count(bufnr)
-    vim.api.nvim_win_set_height(split_win, math.min(line_count + 1, max_height))
+    vim.api.nvim_win_resize(split_win, -1, math.min(line_count + 1, max_height))
 
     vim.wo[split_win].wrap = true
     vim.keymap.set("n", "q", function()
@@ -105,7 +105,7 @@ function M.open_scratch_split(bufnr, opts)
             vim.api.nvim_win_close(split_win, true)
         end
         window_util.restore_position()
-    end, { buffer = bufnr, silent = true })
+    end, { buf = bufnr, silent = true })
 end
 
 return M

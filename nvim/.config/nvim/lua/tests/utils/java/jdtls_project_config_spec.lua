@@ -59,7 +59,7 @@ describe("utils.java.jdtls-project-config", function()
         vim.fs.basename = function(path)
             return path:match("([^/]+)$") or path
         end
-        vim.uri_from_bufnr = function(bufnr)
+        vim.uri.from_buf = function(bufnr)
             return "file://" .. names[bufnr]
         end
         helper.stub_module("utils.lsp-util", {

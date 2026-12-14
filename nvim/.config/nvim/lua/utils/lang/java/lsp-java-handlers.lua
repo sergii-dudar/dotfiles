@@ -34,7 +34,7 @@ function M.setup()
         -- end
 
         -- jdtls publishes an empty diagnostics list for every file of the project after a build. For a file that
-        -- has no buffer, handling it would create a hidden buffer (`vim.uri_to_bufnr` below and in the original
+        -- has no buffer, handling it would create a hidden buffer (`vim.uri.to_buf` below and in the original
         -- handler), read the file from disk (vim.lsp.diagnostic reads unloaded buffers to convert positions) and
         -- fire DiagnosticChanged, only to record "nothing". Measured 2026-12-09 on one service: 199 buffers and
         -- 407 file reads per start without this check, 22 buffers with it. A file that got diagnostics earlier
@@ -44,7 +44,7 @@ function M.setup()
             and result.uri
             and result.diagnostics
             and #result.diagnostics == 0
-            and vim.fn.bufexists(vim.uri_to_fname(result.uri)) == 0
+            and vim.fn.bufexists(vim.uri.to_fname(result.uri)) == 0
         then
             return
         end
@@ -65,7 +65,7 @@ function M.setup()
                 end
             end
             result.diagnostics = filtered
-            local bufnr = vim.uri_to_bufnr(result.uri)
+            local bufnr = vim.uri.to_buf(result.uri)
             if vim.bo[bufnr].filetype ~= "java" then
                 ---@diagnostic disable-next-line: redundant-parameter
                 return original_publish(err, result, ctx, config)

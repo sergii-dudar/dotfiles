@@ -51,7 +51,7 @@ local function forget_on_unload(buf)
     end
     for _, event in ipairs({ "BufUnload", "BufWipeout" }) do
         ids[#ids + 1] = vim.api.nvim_create_autocmd(event, {
-            buffer = buf,
+            buf = buf,
             desc = "git review: forget this buffer's gitsigns base",
             callback = forget,
         })

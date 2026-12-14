@@ -25,7 +25,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
                 local map = vim.fn.maparg("K", "n", false, true)
                 -- the default is an anonymous wrapper, recognisable only by its description
                 if map.buffer == 1 and map.desc == "vim.lsp.buf.hover()" then
-                    pcall(vim.keymap.del, "n", "K", { buffer = ev.buf })
+                    pcall(vim.keymap.del, "n", "K", { buf = ev.buf })
                 end
             end)
         end)

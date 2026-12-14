@@ -35,7 +35,7 @@ local function send_validate(client, st, bufnr)
         return false
     end
     st.validated[bufnr] = st.edits
-    client:notify("java/validateDocument", { textDocument = { uri = vim.uri_from_bufnr(bufnr) } })
+    client:notify("java/validateDocument", { textDocument = { uri = vim.uri.from_buf(bufnr) } })
     return true
 end
 
@@ -93,7 +93,7 @@ function M.setup(client, bufnr)
     })
     vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "TextChangedP" }, {
         group = group,
-        buffer = bufnr,
+        buf = bufnr,
         desc = "jdtls: count an edit; the changed buffer is validated by the server itself",
         callback = function()
             st.edits = st.edits + 1
@@ -102,7 +102,7 @@ function M.setup(client, bufnr)
     })
     vim.api.nvim_create_autocmd("BufEnter", {
         group = group,
-        buffer = bufnr,
+        buf = bufnr,
         desc = "jdtls: re-validate a buffer that other edits may have invalidated",
         callback = function()
             if st.validated[bufnr] ~= st.edits then
@@ -112,7 +112,7 @@ function M.setup(client, bufnr)
     })
     vim.api.nvim_create_autocmd("BufWritePost", {
         group = group,
-        buffer = bufnr,
+        buf = bufnr,
         desc = "jdtls: after a save re-validate the other open buffers",
         callback = function()
             if not st.timer then
@@ -130,7 +130,7 @@ function M.setup(client, bufnr)
     })
     vim.api.nvim_create_autocmd({ "BufWipeout", "LspDetach" }, {
         group = group,
-        buffer = bufnr,
+        buf = bufnr,
         desc = "jdtls: stop tracking the buffer",
         callback = function(args)
             if args.event == "LspDetach" and type(args.data) == "table" and args.data.client_id ~= client.id then

@@ -13,7 +13,7 @@ M.defaults = {
     -- Java server process.
     java_cmd = "java",
     log_level = vim.log.levels.WARN,
-    log_file = "~/.local/state/nvim/mapstruct-source-server.log",
+    log_file = vim.fn.stdpath("log") .. "/mapstruct-source-server.log",
 
     -- IPC lifecycle. The JVM binds its socket in roughly 200-300 ms on a warm cache (over a
     -- second on a cold one), so the client polls for the socket file from the start and

@@ -10,7 +10,7 @@ end, { desc = "Forse HLS to restart fully and reload current buffer", nargs = "*
 
 --[[ vim.api.nvim_create_user_command("HlsForceCheck", function()
     vim.lsp.buf_request(0, "textDocument/diagnostic", {
-        textDocument = { uri = vim.uri_from_bufnr(0) },
+        textDocument = { uri = vim.uri.from_buf(0) },
     }, function(_, result, ctx, _)
         if result then
             vim.lsp.diagnostic.on_publish_diagnostics(_, result, ctx)

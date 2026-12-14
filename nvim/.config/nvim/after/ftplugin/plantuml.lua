@@ -61,5 +61,5 @@ vim.api.nvim_create_user_command("PlantumlOpenSvg", function()
 end, { desc = "Open current PlantUML diagram as a standalone SVG in a new browser tab" })
 
 -- stylua: ignore
-vim.keymap.set("n", "<leader>ru", "<cmd>PlantumlOpenSvg<CR>", { buffer = true, desc = "PlantUML: open diagram as standalone SVG tab" })
-vim.keymap.set("n", "<leader>rr", "<cmd>PlantumlRun<CR>", { buffer = true, desc = "Run plantuml" })
+vim.keymap.set("n", "<leader>ru", "<cmd>PlantumlOpenSvg<CR>", { buf = 0, desc = "PlantUML: open diagram as standalone SVG tab" })
+vim.keymap.set("n", "<leader>rr", "<cmd>PlantumlRun<CR>", { buf = 0, desc = "Run plantuml" })

@@ -95,7 +95,7 @@ local function candidate_impl_uri(uri)
         local type_name = uri:match("([%w_%$]+)%.class") or uri:match("([%w_%$]+)%.java")
         return type_name ~= nil and type_name:match("Impl$") ~= nil
     end
-    return vim.uri_to_fname(uri):match("Impl%.java$") ~= nil
+    return vim.uri.to_fname(uri):match("Impl%.java$") ~= nil
 end
 
 --- Whether a loaded `*Impl` buffer looks annotation-processor-generated. Signals:
@@ -113,7 +113,7 @@ local function qualifies_as_generated_impl(bufnr, uri)
     if vim.startswith(uri, "jdt://") then
         return true
     end
-    local file = vim.uri_to_fname(uri)
+    local file = vim.uri.to_fname(uri)
     if file:find("/target/generated%-sources/") or file:find("/build/generated/") then
         return true
     end
@@ -643,7 +643,7 @@ function M.find_references(opts)
         end
 
         for _, impl_uri in ipairs(impl_uris) do
-            local mbuf = vim.uri_to_bufnr(impl_uri)
+            local mbuf = vim.uri.to_buf(impl_uri)
             vim.fn.bufload(mbuf)
             local pos = qualifies_as_generated_impl(mbuf, impl_uri) and mapper_impl_supertype_pos(mbuf) or nil
 
@@ -674,13 +674,13 @@ function M.find_references(opts)
                     vim.schedule(function()
                         local iface = first_location(def_result)
                         if iface then
-                            local ibuf = vim.uri_to_bufnr(iface.uri)
+                            local ibuf = vim.uri.to_buf(iface.uri)
                             vim.fn.bufload(ibuf)
                             if declares_mapper(ibuf) then
                                 log.debug("impl", impl_uri, "-> @Mapper", iface.uri)
                                 local ok, mappings = pcall(reference_resolver.mappings_for_sinks, ibuf, sinks, names)
                                 if ok and mappings then
-                                    local iface_file = vim.uri_to_fname(iface.uri)
+                                    local iface_file = vim.uri.to_fname(iface.uri)
                                     for _, mp in ipairs(mappings) do
                                         local dedup_key = iface.uri .. ":" .. mp.lnum
                                         if not seen_mapping[dedup_key] then

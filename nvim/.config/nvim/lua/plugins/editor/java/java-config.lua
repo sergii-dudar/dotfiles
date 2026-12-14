@@ -1,4 +1,3 @@
-local home = os.getenv("HOME")
 -- local jdtlsc_util = require("utils.java.jdtls-config-util")
 local java_util = require("utils.java.java-common")
 -- local notify_title = { title = "Spring Boot Tools LS" }
@@ -205,7 +204,7 @@ return {
             local util = require("spring_boot.util")
             return {
                 ls_path = vim.fn.glob("$MASON/share/vscode-spring-boot-tools/*.jar"),
-                log_file = home .. "/.local/state/nvim/spring-boot-ls.log",
+                log_file = vim.fn.stdpath("log") .. "/spring-boot-ls.log",
                 -- Start the LS only in workspaces that look like Spring Boot projects: reads
                 -- pom.xml / build.gradle(.kts) (submodules too, breadth-first, max depth 3 / 50 files)
                 -- and looks for `spring-boot` / `springframework.boot`. Runs after the cwd + file-name

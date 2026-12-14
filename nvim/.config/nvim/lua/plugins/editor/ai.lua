@@ -143,7 +143,7 @@ return {
                             if prev_win and vim.api.nvim_win_is_valid(prev_win) then
                                 vim.api.nvim_set_current_win(prev_win)
                             end
-                        end, { buffer = bufnr, desc = "Close wtf.nvim popup" })
+                        end, { buf = bufnr, desc = "Close wtf.nvim popup" })
                     end
                 end,
             },

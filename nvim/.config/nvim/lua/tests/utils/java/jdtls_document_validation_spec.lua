@@ -7,7 +7,7 @@ describe("utils.java.jdtls-document-validation", function()
     --- Fire every autocmd callback registered for `event` on `bufnr`.
     local function fire(event, bufnr, data)
         for _, au in ipairs(autocmds) do
-            if au.buffer == bufnr and vim.tbl_contains(au.events, event) then
+            if au.buf == bufnr and vim.tbl_contains(au.events, event) then
                 au.callback({ event = event, buf = bufnr, data = data })
             end
         end
@@ -65,7 +65,7 @@ describe("utils.java.jdtls-document-validation", function()
         vim.api.nvim_create_autocmd = function(events, opts)
             table.insert(autocmds, {
                 events = type(events) == "table" and events or { events },
-                buffer = opts.buffer,
+                buf = opts.buf,
                 group = opts.group,
                 callback = opts.callback,
             })
@@ -76,7 +76,7 @@ describe("utils.java.jdtls-document-validation", function()
         vim.lsp.buf_is_attached = function(bufnr, client_id)
             return client_id == 7 and bufnr ~= 98
         end
-        vim.uri_from_bufnr = function(bufnr)
+        vim.uri.from_buf = function(bufnr)
             return "file:///repo/B" .. bufnr .. ".java"
         end
         vim.uv = {

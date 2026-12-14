@@ -315,7 +315,7 @@ local function project_roots_from_uris(projects)
     local roots = {}
     for _, uri in ipairs(projects or {}) do
         if type(uri) == "string" and uri:sub(1, 7) == "file://" then
-            local ok, path = pcall(vim.uri_to_fname, uri)
+            local ok, path = pcall(vim.uri.to_fname, uri)
             if ok and type(path) == "string" then
                 path = path:gsub("/+$", "")
                 local stat = vim.uv.fs_stat(path)
@@ -614,7 +614,7 @@ function M.find_refresh_reason(client, opts, callback)
         request_projects(client, opts.bufnr, function(projects)
             if not projects then
                 -- cannot enumerate the projects: fall back to the root itself
-                projects = root and { vim.uri_from_fname(root) } or {}
+                projects = root and { vim.uri.from_fname(root) } or {}
             end
             verify_roots(projects)
         end)

@@ -1165,12 +1165,12 @@ local function action_show_help()
         if vim.api.nvim_win_is_valid(help_win) then
             vim.api.nvim_win_close(help_win, true)
         end
-    end, { buffer = help_buf, silent = true, nowait = true })
+    end, { buf = help_buf, silent = true, nowait = true })
 end
 
 local function setup_keymaps(buf)
     local function map(lhs, fn, desc)
-        vim.keymap.set("n", lhs, fn, { buffer = buf, silent = true, nowait = true, desc = desc })
+        vim.keymap.set("n", lhs, fn, { buf = buf, silent = true, nowait = true, desc = desc })
     end
 
     map("<CR>", action_goto, "Go to test source")
@@ -1250,7 +1250,7 @@ function M.open(snapshot, from)
     state.winid = vim.api.nvim_get_current_win()
     vim.api.nvim_win_set_buf(state.winid, state.bufnr)
     session_width = session_width or config.width
-    vim.api.nvim_win_set_width(state.winid, session_width)
+    vim.api.nvim_win_resize(state.winid, session_width, -1)
 
     vim.wo[state.winid].number = false
     vim.wo[state.winid].relativenumber = false
@@ -1290,7 +1290,7 @@ function M.open(snapshot, from)
                 end
                 local width = vim.api.nvim_win_get_width(state.winid)
                 if width ~= session_width then
-                    pcall(vim.api.nvim_win_set_width, state.winid, session_width)
+                    pcall(vim.api.nvim_win_resize, state.winid, session_width, -1)
                     log.debug(
                         ("tree view width %d -> %d after %s"):format(
                             width,
@@ -1332,7 +1332,7 @@ function M.open(snapshot, from)
     setup_keymaps(state.bufnr)
 
     vim.api.nvim_create_autocmd("BufWipeout", {
-        buffer = state.bufnr,
+        buf = state.bufnr,
         once = true,
         callback = function()
             pcall(vim.api.nvim_clear_autocmds, { group = fix_width_group })

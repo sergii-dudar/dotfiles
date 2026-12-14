@@ -144,7 +144,7 @@ end
 
 --- Open a file in the editor.
 function M.edit_file(url)
-    local path = vim.uri_to_fname(url)
+    local path = vim.uri.to_fname(url)
     vim.cmd.edit(vim.fn.fnameescape(path))
 end
 

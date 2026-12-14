@@ -128,7 +128,7 @@ local function map_close(bufs, tab, selection_buf)
     for _, buf in ipairs(bufs) do
         vim.keymap.set("n", "q", function()
             close_diff_tab(tab, selection_buf)
-        end, { buffer = buf, nowait = true, silent = true, desc = "Close clipboard diff" })
+        end, { buf = buf, nowait = true, silent = true, desc = "Close clipboard diff" })
     end
 end
 
@@ -195,7 +195,7 @@ function M.diff_with_clipboard()
     map_close({ clipboard_buf }, tab)
     -- closing only the clipboard side (:q) must not leave the buffer window in diff mode
     vim.api.nvim_create_autocmd("BufWipeout", {
-        buffer = clipboard_buf,
+        buf = clipboard_buf,
         once = true,
         callback = function()
             vim.schedule(function()
@@ -302,13 +302,13 @@ function M.diff_selection_with_clipboard(first, last)
         last = vim.api.nvim_buf_set_extmark(source, selection_ns, last - 1, 0, { right_gravity = false }),
     }
     vim.api.nvim_create_autocmd("BufWriteCmd", {
-        buffer = selection_buf,
+        buf = selection_buf,
         callback = function()
             write_selection_back(state)
         end,
     })
     vim.api.nvim_create_autocmd("BufWipeout", {
-        buffer = selection_buf,
+        buf = selection_buf,
         once = true,
         callback = function()
             if vim.api.nvim_buf_is_valid(source) then

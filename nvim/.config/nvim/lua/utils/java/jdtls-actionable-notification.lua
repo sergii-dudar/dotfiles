@@ -135,7 +135,7 @@ function M.run_command(client_id, command)
         )
         return
     end
-    local bufnr = vim.lsp.get_buffers_by_client_id(client.id)[1]
+    local bufnr = next(client.attached_buffers or {})
     local ctx = { client_id = client.id, bufnr = bufnr }
     local fn = (client.commands or {})[command.command] or vim.lsp.commands[command.command]
     if fn then

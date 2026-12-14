@@ -107,8 +107,8 @@ function M.hunks(old_lines, new_lines, name)
     local new_text = table.concat(new_lines, "\n") .. "\n"
     local ctx = M.config.context
     local header = ("--- a/%s\n+++ b/%s\n"):format(name, name)
-    local unified = vim.diff(old_text, new_text, { result_type = "unified", ctxlen = ctx }) --[[@as string]]
-    local groups = vim.diff(old_text, new_text, { result_type = "indices" }) --[[@as integer[][] ]]
+    local unified = vim.text.diff(old_text, new_text, { result_type = "unified", ctxlen = ctx }) --[[@as string]]
+    local groups = vim.text.diff(old_text, new_text, { result_type = "indices" }) --[[@as integer[][] ]]
     local hunks = {} ---@type JdtlsCleanupHunk[]
     for _, group in ipairs(groups) do
         local start_a, count_a, start_b, count_b = group[1], group[2], group[3], group[4]
@@ -161,7 +161,7 @@ function M.request(bufnr, cb)
     if not client then
         return cb(nil, "jdtls is not attached to this buffer")
     end
-    local uri = vim.uri_from_bufnr(bufnr)
+    local uri = vim.uri.from_buf(bufnr)
     local changedtick = vim.api.nvim_buf_get_changedtick(bufnr)
     local ok = client:request("java/cleanup", { uri = uri }, function(err, result)
         if err then

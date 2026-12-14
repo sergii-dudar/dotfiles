@@ -35,7 +35,7 @@ function M.entry_path(uri)
         return nil
     end
     local path = uri:sub(#JAR_ENTRY_PREFIX + 1):match("^[^?]*")
-    return vim.uri_decode(path)
+    return vim.uri.decode(path)
 end
 
 ---Return how long nvim-jdtls waits for the content of a `jdt://` buffer.

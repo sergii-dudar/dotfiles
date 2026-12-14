@@ -496,9 +496,11 @@ function M.reset_vim()
     vim_test_double.notify = function(message, level)
         table.insert(state.notifications, { message = message, level = level })
     end
-    vim_test_double.uri_to_fname = function(url)
-        return tostring(url):gsub("^file://", "")
-    end
+    vim_test_double.uri = {
+        to_fname = function(url)
+            return tostring(url):gsub("^file://", "")
+        end,
+    }
 
     vim_test_double.fn = {
         argv = function()
@@ -737,8 +739,8 @@ function M.reset_vim()
         nvim_win_set_cursor = function(_, cursor)
             state.cursor = cursor
         end,
-        nvim_win_set_height = function(win, height)
-            state.window_height = { win = win, height = height }
+        nvim_win_resize = function(win, width, height)
+            state.window_resize = { win = win, width = width, height = height }
         end,
     }
 

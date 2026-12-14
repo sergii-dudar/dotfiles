@@ -143,7 +143,7 @@ end
 --- Add a buffer-local close keymap for the opened cheat sheet.
 ---@param bufnr integer
 local function configure_cheat_sheet_close_key(bufnr)
-    vim.keymap.set("n", "q", ("<cmd>bdelete! %d<cr>"):format(bufnr), { buffer = bufnr, desc = "Close" })
+    vim.keymap.set("n", "q", ("<cmd>bdelete! %d<cr>"):format(bufnr), { buf = bufnr, desc = "Close" })
 end
 
 --- Open the personal Vim cheat sheet in a split.

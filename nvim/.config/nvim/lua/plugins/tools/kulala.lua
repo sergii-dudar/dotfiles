@@ -156,7 +156,7 @@ return {
                 on_attach = function(_, bufnr)
                     vim.schedule(function()
                         -- remove mapping to pick my default mapping in keymaps.lua
-                        pcall(vim.keymap.del, "n", "K", { buffer = bufnr })
+                        pcall(vim.keymap.del, "n", "K", { buf = bufnr })
                     end)
                 end,
             },

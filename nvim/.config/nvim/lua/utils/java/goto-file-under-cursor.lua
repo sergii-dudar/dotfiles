@@ -119,7 +119,7 @@ local function ensure_loaded_attached(uri, jdtls_id)
     if not uri:match("^file:") then
         return nil -- jdt:// / jar contents are out of scope for path resolution
     end
-    local path = vim.uri_to_fname(uri)
+    local path = vim.uri.to_fname(uri)
     local bufnr = vim.fn.bufadd(path)
     vim.fn.bufload(bufnr)
     if not vim.lsp.buf_is_attached(bufnr, jdtls_id) then
@@ -141,7 +141,7 @@ local function follow_definition(bufnr, anchor, visited)
     end
 
     local params = {
-        textDocument = { uri = vim.uri_from_bufnr(bufnr) },
+        textDocument = { uri = vim.uri.from_buf(bufnr) },
         position = lsp_position(bufnr, anchor, client.offset_encoding),
     }
 

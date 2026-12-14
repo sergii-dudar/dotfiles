@@ -12,7 +12,7 @@ end
 ---@param rhs function
 ---@param desc string
 local function cargo_keymap(bufnr, lhs, rhs, desc)
-    vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc })
+    vim.keymap.set("n", lhs, rhs, { buf = bufnr, desc = desc })
 end
 
 local wk_augroup = vim.api.nvim_create_augroup("rust_config_which_key", { clear = true })
@@ -104,7 +104,7 @@ return {
                 vim.keymap.set("n", "<leader>cc", function()
                     local action_names = require("utils.lang.rust.lsp-rust").code_action_auto_resolve_match_names
                     require("utils.lsp-util").code_action.resolve_context(action_names)
-                end, { buffer = bufnr, desc = "Context Apply First Code Action [rust-analyzer]" })
+                end, { buf = bufnr, desc = "Context Apply First Code Action [rust-analyzer]" })
             end
             return opts
         end, ]]

@@ -30,7 +30,7 @@ describe("utils.java.jdtls-jar-entry", function()
         alternate = ALT
         detected = { ["schema.xsd/ack/Ack.xsd"] = "xsd" }
 
-        vim.uri_decode = function(text)
+        vim.uri.decode = function(text)
             return (
                 text:gsub("%%(%x%x)", function(hex)
                     return string.char(tonumber(hex, 16))

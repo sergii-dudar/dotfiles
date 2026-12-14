@@ -287,7 +287,7 @@ local function show_in_wrapped_float(lines)
             if vim.api.nvim_win_is_valid(win) then
                 vim.api.nvim_win_close(win, true)
             end
-        end, { buffer = buf, nowait = true, silent = true })
+        end, { buf = buf, nowait = true, silent = true })
     end
 end
 

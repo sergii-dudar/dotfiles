@@ -80,6 +80,7 @@ describe("utils.java.jdtls-actionable-notification", function()
                 },
             },
             config = {},
+            attached_buffers = { [3] = "java" },
             notify = function(_, method, params)
                 table.insert(sent, { method = method, params = params })
                 return true
@@ -99,9 +100,6 @@ describe("utils.java.jdtls-actionable-notification", function()
             if id == client.id then
                 return client
             end
-        end
-        vim.lsp.get_buffers_by_client_id = function()
-            return { 3 }
         end
         vim.fn.mode = function()
             return "n"

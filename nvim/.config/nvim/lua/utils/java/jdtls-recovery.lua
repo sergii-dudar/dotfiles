@@ -460,11 +460,7 @@ local function request_stop_jdtls_clients()
     clear_jdtls_diagnostics(clients)
     for _, client in ipairs(clients) do
         local ok, err = pcall(function()
-            if client.stop then
-                client:stop(RESTART_SHUTDOWN_TIMEOUT_MS)
-            else
-                vim.lsp.stop_client(client.id, RESTART_SHUTDOWN_TIMEOUT_MS)
-            end
+            client:stop(RESTART_SHUTDOWN_TIMEOUT_MS)
         end)
         if not ok then
             logger.fmt_warn("failed to stop client %s: %s", tostring(client.id), tostring(err))
@@ -1503,7 +1499,7 @@ local function probe_buffer(client, buf, done)
         done(true)
         return
     end
-    local uri = vim.uri_from_bufnr(buf)
+    local uri = vim.uri.from_buf(buf)
     local responded = false
     local ok, req_id = client:request("textDocument/foldingRange", {
         textDocument = { uri = uri },
@@ -1555,7 +1551,7 @@ end
 local function probe_spring_boot_client(client, buf, done)
     local responded = false
     local ok, req_id = client:request("textDocument/hover", {
-        textDocument = { uri = vim.uri_from_bufnr(buf) },
+        textDocument = { uri = vim.uri.from_buf(buf) },
         position = { line = 0, character = 0 },
     }, function()
         if responded then
@@ -1594,7 +1590,7 @@ end
 local function restart_spring_boot(reason)
     local clients = lsp_util.get_clients_by_name("spring-boot")
     for _, client in ipairs(clients) do
-        pcall(vim.lsp.stop_client, client.id, true)
+        pcall(client.stop, client, true)
     end
 
     vim.defer_fn(function()
@@ -2443,7 +2439,7 @@ function M.setup(attach_fn, opts)
         for _, c in ipairs(all) do
             local cap = c.server_capabilities or {}
             local cp = cap.completionProvider
-            local bufs = vim.lsp.get_buffers_by_client_id(c.id)
+            local bufs = vim.tbl_keys(c.attached_buffers or {})
             table.insert(
                 lines,
                 string.format(

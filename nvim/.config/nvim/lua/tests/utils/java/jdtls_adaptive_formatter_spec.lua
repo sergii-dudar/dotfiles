@@ -84,8 +84,8 @@ describe("utils.java.jdtls-adaptive-formatter", function()
         vim.fn.getpos = function()
             return { 0, 1, 1, 0 }
         end
-        vim.lsp.util.character_offset = function(_, _, character)
-            return character
+        vim.str_utfindex = function(_, _, index)
+            return index
         end
         vim.lsp.util.get_effective_tabstop = function()
             return 4

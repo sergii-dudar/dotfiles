@@ -513,7 +513,7 @@ local function open_class_member(class_fqn, simple_name, member_name, opts, pref
 
         if opts.is_open_as_floating_win then
             local uri = class_result.location.uri or class_result.location.targetUri
-            local bufnr = vim.uri_to_bufnr(uri)
+            local bufnr = vim.uri.to_buf(uri)
             vim.fn.bufload(bufnr)
             require("goto-preview.lib").open_floating_win(bufnr, { 1, 0 })
         else

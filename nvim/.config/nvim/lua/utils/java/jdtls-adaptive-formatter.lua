@@ -996,9 +996,10 @@ end
 ---@param encoding string
 ---@return lsp.Position
 local function to_lsp_position(bufnr, position, encoding)
+    local line = vim.api.nvim_buf_get_lines(bufnr, position.line, position.line + 1, false)[1] or ""
     return {
         line = position.line,
-        character = vim.lsp.util.character_offset(bufnr, position.line, position.character, encoding),
+        character = vim.str_utfindex(line, encoding, position.character, false),
     }
 end
 
