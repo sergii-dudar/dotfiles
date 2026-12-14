@@ -2,7 +2,8 @@
 -- Built in: `Q` toggles a cursor (then only the primary moves), `{Visual}Q` a cursor per line, `zq{motion}` cursors
 -- at every target (`zq*` = each match of the word), `gQ` restores, `g<C-a>` counter, `<C-LeftMouse>` toggles at the
 -- click. The native clear (`CTRL-L`) is tmux navigation here and `q=` cannot work because `q` is <Nop>, so `<Esc>`
--- below covers both.
+-- below covers both. Native `]C` / `[C` (jump to the next/prev cursor) are left unmapped on purpose: not part of the
+-- workflow, and in treesitter buffers LazyVim's "Next/Prev Class End" keys hide them anyway.
 -- The multicursor.nvim setup this replaced is kept in `lua/plugins/archive/multicursor.lua`.
 
 local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
@@ -25,28 +26,12 @@ local function add_cursor_line(dir)
     vim.bo.follow = true
 end
 
---- `]C` / `[C` that keep the primary's spot as a cursor, so they rotate through the cursors (the native ones drop it).
----@param key "]C"|"[C"
-local function jump_cursor(key)
-    if has_cursors() then
-        local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-        vim.api.nvim_buf_set_extmark(0, mc_ns, row - 1, col, {})
-    end
-    vim.cmd("normal! " .. key)
-end
-
 vim.keymap.set("n", "<M-m>", function()
     add_cursor_line(1)
 end, { desc = "Multicursor: add cursor below" })
 vim.keymap.set("n", "<M-b>", function()
     add_cursor_line(-1)
 end, { desc = "Multicursor: add cursor above" })
-vim.keymap.set("n", "]C", function()
-    jump_cursor("]C")
-end, { desc = "Multicursor: next cursor" })
-vim.keymap.set("n", "[C", function()
-    jump_cursor("[C")
-end, { desc = "Multicursor: prev cursor" })
 
 -- Clear highlights on search when pressing <Esc> in normal mode. With multicursors: after `Q` (only the primary
 -- moves) the first press makes motions follow again; otherwise it clears the cursors (`gQ` brings them back).
