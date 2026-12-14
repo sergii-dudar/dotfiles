@@ -6,8 +6,8 @@ local map = LazyVim.safe_keymap_set
 local file_external_formatter = require("utils.file-external-formatter")
 local keymap_actions = require("utils.keymap-actions")
 
---Clear highlights on search when pressing <Esc> in normal mode
-vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+-- Native multicursor keys; also owns `<Esc>` (clears the search highlight and the cursors)
+require("native.multicursor")
 
 -- Quick diff conflict resolution
 -- vim.keymap.set("n", "<leader>d1", ":diffget 1<CR>", { desc = "get from left [LOCAL]" }) -- get from left [LOCAL]
