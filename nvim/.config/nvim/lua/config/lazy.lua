@@ -126,6 +126,12 @@ require("lazy").setup({
         version = false, -- always use the latest git commit
         -- version = "*", -- try installing the latest stable version for plugins that support semver
     },
+    -- Own plugins: a spec with `dev = true` loads from `<path>/<repo name>` (no git pull, not in lazy-lock.json).
+    -- Without that folder (another machine) lazy clones the plugin from GitHub instead.
+    dev = {
+        path = "~/tools/nvim.projects",
+        fallback = true,
+    },
     --install = { colorscheme = { "tokyonight", "habamax" } },
     checker = {
         -- off: every start ran a synchronous fast_check (190-280 ms) plus one `git log` spawn per plugin
