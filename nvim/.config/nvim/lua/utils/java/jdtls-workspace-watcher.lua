@@ -731,7 +731,7 @@ function M.setup(client, bufnr)
             pcall(classpath_util.clear_cache)
         end
 
-        local mapstruct_context = package.loaded["modules.java.mapstruct.context"]
+        local mapstruct_context = package.loaded["mapstruct.context"]
         if mapstruct_context and mapstruct_context.clear_all_caches then
             pcall(mapstruct_context.clear_all_caches)
         end

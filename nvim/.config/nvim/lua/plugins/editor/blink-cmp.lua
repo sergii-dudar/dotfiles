@@ -30,6 +30,33 @@ return {
         opts = {},
     },
     {
+        -- Own plugin: MapStruct `@Mapping` path completion (the `mapstruct` blink provider below), path
+        -- goto and the MapStruct-aware `gr` (utils/lang/java/lsp-java.lua), method types for the
+        -- diagnostics-resolver. Not in plugins/editor/java: blink asks for the source in every `java` buffer,
+        -- also outside a Java project. lazy loads it at the first require("mapstruct...") and then calls
+        -- require("mapstruct").setup(opts).
+        "sergii-dudar/mapstruct.nvim",
+        dev = true,
+        lazy = true,
+        dependencies = { "sergii-dudar/reef.nvim" },
+        opts = {
+            -- Defaults: mapstruct.nvim lua/mapstruct/config.lua.
+            --
+            -- Keep this at WARN. The level is forwarded to the out-of-process Java
+            -- server via -Dmapstruct.log.level, and at DEBUG the server dumps its
+            -- entire project classpath (~334 lines) on *every* explore_path request.
+            -- Neovim then mirrors all of that server stdout to disk on its event loop
+            -- (server.lua on_stdout -> log.debug -> io.open/write/close per line),
+            -- which starves the socket-read/response callbacks and makes completion
+            -- feel slow even though the server answers in ~10ms. WARN silences the
+            -- per-request firehose on both sides. Raise to DEBUG only when actively
+            -- troubleshooting the MapStruct engine.
+            log_level = vim.log.levels.WARN,
+            -- `gr` picker: the same layout as the standard lsp_references picker (plugins/snacks/configs).
+            picker_layout = "custom_vertical",
+        },
+    },
+    {
         "saghen/blink.cmp",
         enabled = true,
         dependencies = {
@@ -258,7 +285,8 @@ return {
                     -- },
                     mapstruct = {
                         name = "mapstruct",
-                        module = "modules.blink.mapstruct-source",
+                        -- mapstruct.nvim (own plugin, spec above); its options are in that spec's `opts`.
+                        module = "mapstruct.blink",
                         -- The source is IPC-backed (out-of-process Java server) and its context
                         -- resolution warms caches off the main loop, so it answers late relative
                         -- to the keystroke that triggered it. Declaring it async makes blink emit
@@ -266,22 +294,8 @@ return {
                         -- front — otherwise a response that arrives after the context id has moved
                         -- on (e.g. you keep typing past the `.`) is silently dropped and the
                         -- `󰦗 Loading...` menu strands forever. This is only safe now that the
-                        -- resolver no longer blocks the main loop (see modules/java/mapstruct/context.lua).
+                        -- resolver no longer blocks the main loop (see mapstruct.nvim lua/mapstruct/context.lua).
                         async = true,
-                        opts = {
-                            -- Shared defaults live in modules.java.mapstruct.config.
-                            --
-                            -- Keep this at WARN. The level is forwarded to the out-of-process Java
-                            -- server via -Dmapstruct.log.level, and at DEBUG the server dumps its
-                            -- entire project classpath (~334 lines) on *every* explore_path request.
-                            -- Neovim then mirrors all of that server stdout to disk on its event loop
-                            -- (server.lua on_stdout -> log.debug -> io.open/write/close per line),
-                            -- which starves the socket-read/response callbacks and makes completion
-                            -- feel slow even though the server answers in ~10ms. WARN silences the
-                            -- per-request firehose on both sides. Raise to DEBUG only when actively
-                            -- troubleshooting the MapStruct engine.
-                            log_level = vim.log.levels.WARN,
-                        },
                     },
                 },
                 per_filetype = {

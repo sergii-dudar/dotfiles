@@ -1,7 +1,7 @@
 --- Resolve generated MapStruct method types from the owning mapper method and property paths.
 
 local java_import_resolver = require("modules.java.diagnostics-resolver.java-import-resolver")
-local mapstruct = require("modules.java.mapstruct")
+local mapstruct = require("mapstruct")
 local mapstruct_reference = require("modules.java.diagnostics-resolver.mapstruct-diagnostic-reference")
 
 local M = {}

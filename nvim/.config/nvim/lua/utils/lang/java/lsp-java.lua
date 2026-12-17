@@ -42,7 +42,7 @@ local function mapstruct_path_handler(opts)
 
             -- Delegate the mapper/builder file check to the module so jdtls library
             -- buffers (jdt:// URIs, which end in ".class") are recognized too.
-            local mapstruct = require("modules.java.mapstruct")
+            local mapstruct = require("mapstruct")
             if not mapstruct.is_mapper_file(ctx.bufnr) then
                 return false
             end
@@ -74,7 +74,7 @@ local function mapstruct_references_handler()
                 return false
             end
 
-            require("modules.java.mapstruct.reference_finder").find_references({
+            require("mapstruct.reference_finder").find_references({
                 bufnr = ctx.bufnr,
                 row = ctx.row,
                 col = ctx.col,

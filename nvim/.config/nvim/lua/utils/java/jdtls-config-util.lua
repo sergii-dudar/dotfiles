@@ -443,7 +443,7 @@ M.jdtls_settings = {
         -- Kept on `all` nevertheless: on `projectOnly` workspace/symbol finds no library class
         -- (dependency-search opens, stack traces, the workspace-symbols picker: "Class not found").
         -- `gr` in a project file switches to `projectOnly` for its own requests and restores `all`
-        -- (modules/java/mapstruct/reference_finder.lua); `gr` in library code searches on `all`.
+        -- (mapstruct.nvim lua/mapstruct/reference_finder.lua); `gr` in library code searches on `all`.
         search = { scope = "all" }, -- all | main | projectOnly
     },
 }
