@@ -42,6 +42,9 @@ return {
         opts = {
             -- Defaults: mapstruct.nvim lua/mapstruct/config.lua.
             --
+            -- Required, no default in the plugin: the server jar (scripts/java/install_mapstruct_path_explorer_server.sh).
+            jar_path = "~/tools/java-extensions/mapstruct/mapstruct-path-explorer-repo/target/mapstruct-path-explorer.jar",
+            --
             -- Keep this at WARN. The level is forwarded to the out-of-process Java
             -- server via -Dmapstruct.log.level, and at DEBUG the server dumps its
             -- entire project classpath (~334 lines) on *every* explore_path request.
@@ -54,6 +57,9 @@ return {
             log_level = vim.log.levels.WARN,
             -- `gr` picker: the same layout as the standard lsp_references picker (plugins/snacks/configs).
             picker_layout = "custom_vertical",
+            -- Class names of the files where MapStruct completion, path goto and the MapStruct `gr` work
+            -- (Lua patterns, unanchored). The plugin default is { "Mapper" }; "Builder" adds builder classes.
+            mapper_file_patterns = { "Mapper", "Builder" },
         },
     },
     {
