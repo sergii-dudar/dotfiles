@@ -13,8 +13,8 @@
 -- We synthesize a stable test ID as: `<binary_id>::<module_path>#<fn_name>`
 -- (or `<binary_id>#<fn_name>` if test is at root of the binary).
 
-local xml = require("lib.xml")
-local file = require("lib.file")
+local xml = require("reef.xml")
+local file = require("reef.file")
 local log = require("reef.log").new({
     name = "test-report-rust-xml",
     filename = "test-report.log",

@@ -1,7 +1,6 @@
 -- JDTLS workspace/symbol operations: open classes, parse jdt:// links, find implementations.
 --
 -- • jdt_load_workspace_symbol_sync_nio — resolve symbol FQN via workspace/symbol (nio async)
--- • jdt_open_class — open a class by name and optionally jump to line
 -- • parse_jdt_link — decode an encoded jdt:// URI to class + line
 -- • extract_and_open_first_jdt_link — open first jdt link from text
 -- • extract_and_open_all_jdt_link — open all jdt links from text
@@ -164,42 +163,14 @@ function M.jdt_load_workspace_symbol_sync_nio(symbol)
     return result
 end
 
--- lua require("utils.java.jdtls-util").jdt_open_class("OperationCodeType")
--- lua require("utils.java.jdtls-util").jdt_open_class("TestInitiationParams")
--- lua require("utils.java.jdtls-util").jdt_open_class("TestTransferDirection")
--- lua require("utils.java.jdtls-util").jdt_open_class("AccountBalancesArrayResponse")
+-- lua require("reef.java.jdtls").jdt_open_class("OperationCodeType")
+-- lua require("reef.java.jdtls").jdt_open_class("TestInitiationParams")
+-- lua require("reef.java.jdtls").jdt_open_class("TestTransferDirection")
+-- lua require("reef.java.jdtls").jdt_open_class("AccountBalancesArrayResponse")
 
--- jdt_load_unique_class_list and jdt_load_unique_class moved to reef.nvim (`reef.java.jdtls`), the shared
--- library of this config and the own plugins.
+-- jdt_load_unique_class_list, jdt_load_unique_class and jdt_open_class moved to reef.nvim (`reef.java.jdtls`), the
+-- shared library of this config and the own plugins.
 local reef_jdtls = require("reef.java.jdtls")
-
---- Open a class with JDTLS and optionally jump to a line.
-function M.jdt_open_class(class_name, line_number)
-    if not class_name or class_name == "" then
-        vim.notify("Please provide a class name.", vim.log.levels.WARN)
-        return
-    end
-    line_number = line_number or 0
-
-    -- vim.lsp.buf_request(0, "workspace/symbol", { query = class_name }, function(err, result, _, _)
-    reef_jdtls.jdt_load_unique_class(class_name, function(result)
-        -- Open the file and jump to the position
-        vim.lsp.util.show_document(result.location, "utf-8", { focus = true })
-
-        -- Open the file (JDTLS handles the jdt:// URI automatically)
-        -- local uri = target.location.uri or target.uri
-        -- require("jdtls").open_classfile(uri)
-
-        -- Jump to line number if provided
-        if line_number and line_number ~= "" then
-            local line = tonumber(line_number)
-            vim.defer_fn(function()
-                pcall(vim.api.nvim_win_set_cursor, 0, { line, 0 })
-                vim.cmd("normal! zz") -- Center the screen
-            end, 10)
-        end
-    end)
-end
 
 --- Parse an encoded jdt:// link into class and line data.
 function M.parse_jdt_link(encoded_jdt_link)
@@ -247,7 +218,7 @@ function M.extract_and_open_first_jdt_link(line)
         return
     end
     vim.cmd("wincmd k | l")
-    M.jdt_open_class(extracted.class_name, extracted.line_number)
+    reef_jdtls.jdt_open_class(extracted.class_name, extracted.line_number)
 end
 
 --- Extract and open all jdt links from text.
@@ -259,7 +230,7 @@ function M.extract_and_open_all_jdt_link(line)
     end
     vim.cmd("wincmd k | l")
     for _, value in ipairs(extracted) do
-        M.jdt_open_class(value.class_name, value.line_number)
+        reef_jdtls.jdt_open_class(value.class_name, value.line_number)
     end
 end
 

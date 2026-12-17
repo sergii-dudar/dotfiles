@@ -4,8 +4,7 @@ local M = {}
 
 ---@return table<string, string>
 function M.get_envs()
-    local java_util = require("utils.java.java-common")
-    local module_path = java_util.get_buffer_project_path()
+    local module_path = require("reef.java.common").get_buffer_project_path()
     if not module_path then
         return {}
     end
@@ -97,7 +96,7 @@ end
 
 function M.get_test_report_dir()
     local java_util = require("utils.java.java-common")
-    return java_util.get_build_layout(java_util.get_buffer_project_path()).report_dir
+    return java_util.get_build_layout(require("reef.java.common").get_buffer_project_path()).report_dir
 end
 
 -- Test types whose target is the method under the cursor. Only these require the
@@ -114,7 +113,7 @@ local function is_test_file_context()
     local java_ts = require("reef.java.ts")
     -- src/test path is the strongest signal; treesitter annotations cover the
     -- (rare) test class kept outside a test source root.
-    return require("utils.java.java-common").is_test_file() or java_ts.class_has_test_methods()
+    return require("reef.java.common").is_test_file() or java_ts.class_has_test_methods()
 end
 
 --- Decide whether the current Java method can be run through the test runner.

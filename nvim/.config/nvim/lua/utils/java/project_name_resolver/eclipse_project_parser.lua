@@ -11,12 +11,12 @@ local M = {}
 ---@return string|nil
 function M.get_project_name(project_dir)
     local project_path = project_dir .. "/.project"
-    local content = require("lib.file").read_file(project_path)
+    local content = require("reef.file").read_file(project_path)
     if not content then
         return nil
     end
 
-    local ok, root = pcall(require("lib.xml").parse, content)
+    local ok, root = pcall(require("reef.xml").parse, content)
     if not ok or not root or type(root.projectDescription) ~= "table" then
         return nil
     end

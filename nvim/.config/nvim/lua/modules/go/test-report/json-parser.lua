@@ -20,7 +20,7 @@
 --   each `Parent/sub` event under its parent test as an additional invocation
 --   (matches the parametrized-aggregation behavior used for Rust).
 
-local file = require("lib.file")
+local file = require("reef.file")
 local log = require("reef.log").new({
     name = "test-report-go-json",
     filename = "test-report.log",

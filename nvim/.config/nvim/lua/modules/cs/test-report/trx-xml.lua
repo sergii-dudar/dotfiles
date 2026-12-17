@@ -1,7 +1,7 @@
 -- Parses `dotnet test` TRX (Visual Studio TeamTest) XML reports into TestResult
 -- structures consumed by modules.common.test-report.
 --
--- TRX shape (namespace-stripped by lib.xml):
+-- TRX shape (namespace-stripped by reef.xml):
 --   TestRun.TestDefinitions.UnitTest[]   -> { _attr.id, TestMethod._attr.className/name }
 --   TestRun.Results.UnitTestResult[]     -> { _attr.testId/testName/outcome/duration,
 --                                             Output.ErrorInfo.Message/StackTrace }
@@ -10,8 +10,8 @@
 -- stable test id `<className>#<method>`. Parametrized cases (several results sharing
 -- the same className.method) are aggregated into multiple invocations of one test.
 
-local xml = require("lib.xml")
-local file = require("lib.file")
+local xml = require("reef.xml")
+local file = require("reef.file")
 local log = require("reef.log").new({
     name = "test-report-cs-trx",
     filename = "test-report.log",

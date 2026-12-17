@@ -1,4 +1,5 @@
 local java_util = require("utils.java.java-common")
+local reef_java_common = require("reef.java.common")
 local junit_xml = require("modules.java.test-report.junit-xml")
 local log = require("reef.log").new({
     name = "test-report-java",
@@ -341,7 +342,7 @@ end
 
 ---@return string
 function M.get_test_report_dir()
-    return java_util.get_build_layout(java_util.get_buffer_project_path()).report_dir
+    return java_util.get_build_layout(reef_java_common.get_buffer_project_path()).report_dir
 end
 
 return M

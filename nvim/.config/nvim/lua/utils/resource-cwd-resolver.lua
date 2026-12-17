@@ -49,7 +49,7 @@ end
 
 -- Java resolver: detect Maven/Gradle module layout and return resource dirs.
 M.register("java", function(bufnr)
-    local java_common = require("utils.java.java-common")
+    local java_common = require("reef.java.common")
     local module_root = java_common.get_buffer_project_path(bufnr)
     if not module_root then
         return nil

@@ -1,5 +1,5 @@
-local xml = require("lib.xml")
-local file = require("lib.file")
+local xml = require("reef.xml")
+local file = require("reef.file")
 local log = require("reef.log").new({
     name = "test-report-xml",
     filename = "test-report.log",
@@ -243,9 +243,9 @@ end
 
 --- Recover the assertion message from a stacktrace string. Used when the
 --- `<failure message="...">` attribute is absent or empty (some engines only set
---- `type`). Historically it also covered lib.xml mangling raw `>` inside attribute
+--- `type`). Historically it also covered reef.xml mangling raw `>` inside attribute
 --- values (JUnit Jupiter's `message="expected: &lt;2> but was: &lt;1>"`); that
---- parser bug is fixed (lib/xml/parser.lua `_ATTRERR1`), so this is now a safety
+--- parser bug is fixed (reef.nvim lua/reef/xml/parser.lua `_ATTRERR1`), so this is now a safety
 --- net only. The stacktrace's first exception line
 --- (`<FQCN>(Error|Exception|Throwable): <msg>`) is reliable either way.
 ---@param stacktrace string

@@ -26,7 +26,7 @@
 -- aggregated test (a `test.each` block expands to many assertions that all
 -- share the same source line -> a single test with N invocations).
 
-local file_lib = require("lib.file")
+local file_lib = require("reef.file")
 local log = require("reef.log").new({
     name = "test-report-js-json",
     filename = "test-report.log",

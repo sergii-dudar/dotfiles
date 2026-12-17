@@ -98,7 +98,7 @@ M.client_commands = {
             -- as a request (lsp4j then returns an error); the plural notification is what <leader>jdu sends too
             client:notify("java/projectConfigurationsUpdate", { identifiers = { { uri = uri } } })
             logger.fmt_info("project configuration update requested for %s (%s)", uri, mode)
-            local deps = package.loaded["modules.java.dependencies-search"]
+            local deps = package.loaded["deps-explorer"]
             if type(deps) == "table" and type(deps.reset) == "function" then
                 deps.reset()
             end

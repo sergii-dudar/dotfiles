@@ -69,15 +69,15 @@ return {
         "folke/snacks.nvim",
         -- stylua: ignore
         keys = {
-            -- { "<leader>b,", function() LazyVim.pick("files", { root = false, cwd = require("utils.java.java-common").get_buffer_project_path() }) end, desc = "Find File (Root of buffer)" },
-            -- { "<leader>b/", function() LazyVim.pick("live_grep", { root = false, cwd = require("utils.java.java-common").get_buffer_project_path() }) end, desc = "Grep (Root of buffer)" },
+            -- { "<leader>b,", function() LazyVim.pick("files", { root = false, cwd = require("reef.java.common").get_buffer_project_path() }) end, desc = "Find File (Root of buffer)" },
+            -- { "<leader>b/", function() LazyVim.pick("live_grep", { root = false, cwd = require("reef.java.common").get_buffer_project_path() }) end, desc = "Grep (Root of buffer)" },
             { "<leader>b,", function()
-                local path = require("utils.java.java-common").get_buffer_project_path()
+                local path = require("reef.java.common").get_buffer_project_path()
                 local name = vim.fn.fnamemodify(path, ":t:r")
                 Snacks.picker.files({ cwd = path, title = "Files in: " .. name })
             end, desc = "Find File (Root of buffer)" },
             { "<leader>b/", function()
-                local path = require("utils.java.java-common").get_buffer_project_path()
+                local path = require("reef.java.common").get_buffer_project_path()
                 local name = vim.fn.fnamemodify(path, ":t:r")
                 Snacks.picker.grep({ cwd = path, title = "Grep in: " .. name })
             end, desc = "Grep (Root of buffer)" },
@@ -148,14 +148,14 @@ return {
             end, desc = "JDTLS Update Config [module of current buf / pom.xml]" },
             { "<leader>jdU", function()
                 require("jdtls").update_projects_config({ select_mode = "all" })
-                require("modules.java.dependencies-search").reset()
+                require("deps-explorer").reset()
             end, desc = "JDTLS Update Config [all modules]" },
             -- In case of misalignments of the workspace, e.g., if you wipe the local Maven cache (“~/.m2/repository”) when restarting 
             -- an already opened project, you get errors due to unresolved dependencies, you can run “:JdtWipeDataAndRestart”
             -- which will resolve the Maven dependencies from scratch
             { "<leader>jdf", ":JdtWipeDataAndRestart<CR>", desc = "JDTLS Wipe Data and [F]ull Restart" },
             { "<leader>jdg", function()
-                local path = java_util.get_buffer_project_path()
+                local path = require("reef.java.common").get_buffer_project_path()
                 local dir = java_util.get_build_layout(path).generated_annotations_dir
                 vim.fn.delete(dir, "rf")
                 vim.notify("Cleared: " .. dir)
@@ -166,13 +166,13 @@ return {
             { "<leader>tg", function() require("jdtls.tests"):generate() end, desc = "[G]enerate Tests (jdtls)", },
             { "<leader>tj", function() require("jdtls.tests").goto_subjects() end, desc = "[J]ump to tests (jdtls)", },
             -- Proj Dependency Search: 
-            { "<leader>j,", function() require("modules.java.dependencies-search").find_files() end, desc = "Find File in Dependencies", },
-            { "<leader>j/", function() require("modules.java.dependencies-search").grep() end, desc = "Grep in Dependencies", },
-            { "<leader>jw", function() require("modules.java.dependencies-search").grep_word() end, desc = "Grep Word (cword) in Dependencies", },
-            { "<leader>je", function() require("modules.java.dependencies-search").explore() end, desc = "Explore Dependency (jar)" },
+            { "<leader>j,", function() require("deps-explorer").find_files() end, desc = "Find File in Dependencies", },
+            { "<leader>j/", function() require("deps-explorer").grep() end, desc = "Grep in Dependencies", },
+            { "<leader>jw", function() require("deps-explorer").grep_word() end, desc = "Grep Word (cword) in Dependencies", },
+            { "<leader>je", function() require("deps-explorer").explore() end, desc = "Explore Dependency (jar)" },
             { "<leader>jj", goto_java_context_under_cursor, desc = "Spring property goto/grep / FQN / file" },
-            { "<leader>ji", function() require("modules.java.static-import-explorer").quick_import() end, desc = "Static Import Quick" },
-            { "<leader>jI", function() require("modules.java.static-import-explorer").find() end, desc = "Static Import Search" },
+            { "<leader>ji", function() require("deps-explorer").quick_import() end, desc = "Static Import Quick" },
+            { "<leader>jI", function() require("deps-explorer").find_import() end, desc = "Static Import Search" },
         },
         opts = {
             --[[jdtls = {

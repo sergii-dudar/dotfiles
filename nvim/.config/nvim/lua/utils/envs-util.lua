@@ -10,7 +10,7 @@ local M = {}
 ---@param env_file string - path to env file
 ---@return table<string, string>
 function M.load_env_file(env_file)
-    local content = require("lib.file").read_file(env_file)
+    local content = require("reef.file").read_file(env_file)
     if not content then
         return {}
     end

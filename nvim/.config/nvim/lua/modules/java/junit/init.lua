@@ -1,4 +1,5 @@
 local java_util = require("utils.java.java-common")
+local reef_java_common = require("reef.java.common")
 local java_ts = require("reef.java.ts")
 local javap_util = require("utils.java.javap-util")
 local jdtls_util = require("utils.java.jdtls-util")
@@ -140,7 +141,7 @@ local PICK_CANCELLED = "Test run cancelled: no implementation selected"
 -- Each resolver returns the JUnit selector, or nil plus an optional abort reason.
 local test_selector_resolver = {
     [task.test_type.ALL_TESTS] = function()
-        local module_path = java_util.get_buffer_project_path()
+        local module_path = reef_java_common.get_buffer_project_path()
         local test_classes = module_test_classes(module_path)
         return "--scan-class-path=" .. test_classes
     end,
@@ -187,7 +188,7 @@ local test_selector_resolver = {
             return nil
         end
 
-        local module_path = java_util.get_buffer_project_path()
+        local module_path = reef_java_common.get_buffer_project_path()
         local test_classes = module_test_classes(module_path)
         local current_test_method_fsignature =
             javap_util.resolve_parametrized_method_signature(current_test_method.fsignature, test_classes)
@@ -229,7 +230,7 @@ local test_selector_resolver = {
             return nil
         end
         state.parametrized_test_num = num - 1
-        local module_path = java_util.get_buffer_project_path()
+        local module_path = reef_java_common.get_buffer_project_path()
         local test_classes = module_test_classes(module_path)
         current_test_method_fqn =
             javap_util.resolve_parametrized_method_signature(current_test_method_fqn, test_classes)
@@ -401,7 +402,7 @@ function build_junit_tests_cmd(context)
                 vim.notify("Could not resolve test classpath from jdtls (not ready?)", vim.log.levels.WARN)
                 return { cmd = { "echo", "Could not resolve test classpath from jdtls" } }
             end
-            local module_path = java_util.get_buffer_project_path(task.last_test.bufnr)
+            local module_path = reef_java_common.get_buffer_project_path(task.last_test.bufnr)
             if not module_path then
                 vim.notify("Could not resolve module for last test buffer", vim.log.levels.WARN)
                 return { cmd = { "echo", "Could not resolve module for last test buffer" } }
@@ -442,7 +443,7 @@ function build_junit_tests_cmd(context)
         vim.notify("Could not resolve test classpath from jdtls (not ready?)", vim.log.levels.WARN)
         return { cmd = { "echo", "Could not resolve test classpath from jdtls" } }
     end
-    local module_path = java_util.get_buffer_project_path()
+    local module_path = reef_java_common.get_buffer_project_path()
     if not module_path then
         vim.notify("Could not resolve the module of the current buffer", vim.log.levels.WARN)
         return { cmd = { "echo", "Could not resolve the module of the current buffer" } }

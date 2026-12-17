@@ -19,7 +19,7 @@ local M = {}
 
 local jdtls_util = require("utils.java.jdtls-util")
 local lsp_util = require("reef.lsp")
-local java_common = require("utils.java.java-common")
+local java_common = require("reef.java.common")
 
 local MAX_DEPTH = 12
 

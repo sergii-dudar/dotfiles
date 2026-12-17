@@ -7,9 +7,10 @@ local log = logging.new({ name = "module_resolver", filename = "project_name_res
 log.set_level(vim.log.levels.DEBUG)
 
 local eclipse_project_parser = require("utils.java.project_name_resolver.eclipse_project_parser")
-local pom_parser = require("utils.java.project_name_resolver.pom_parser")
+local pom_parser = require("reef.java.pom")
 local gradle_parser = require("utils.java.project_name_resolver.gradle_parser")
 local java_common = require("utils.java.java-common")
+local reef_java_common = require("reef.java.common")
 
 local M = {}
 
@@ -31,9 +32,9 @@ end
 --- @return string The resolved project name
 function M.resolve_project_name(module_dir, project_type)
     -- print(require("utils.java.project_name_resolver").resolve_project_name())
-    -- print(require("utils.java.java-common").get_buffer_project_path())
+    -- print(require("reef.java.common").get_buffer_project_path())
 
-    module_dir = module_dir or java_common.get_buffer_project_path()
+    module_dir = module_dir or reef_java_common.get_buffer_project_path()
     if not module_dir then
         -- Buffer outside of any project (dependency source, scratch file, etc.): the debugged project is the cwd one
         module_dir = vim.fn.getcwd()

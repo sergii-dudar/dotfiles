@@ -3,7 +3,7 @@
 
 local M = {}
 
-local java_common = require("utils.java.java-common")
+local java_common = require("reef.java.common")
 local uv = vim.uv or vim.loop
 
 local CONFIGURATION_PROPERTIES_FQN = "org.springframework.boot.context.properties.ConfigurationProperties"

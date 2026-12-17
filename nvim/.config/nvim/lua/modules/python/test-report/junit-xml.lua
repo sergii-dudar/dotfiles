@@ -22,8 +22,8 @@
 -- Parametrized tests share a base name; `name` carries the `[param-id]`
 -- suffix. We strip it and aggregate invocations.
 
-local xml = require("lib.xml")
-local file = require("lib.file")
+local xml = require("reef.xml")
+local file = require("reef.file")
 local log = require("reef.log").new({
     name = "test-report-python-xml",
     filename = "test-report.log",

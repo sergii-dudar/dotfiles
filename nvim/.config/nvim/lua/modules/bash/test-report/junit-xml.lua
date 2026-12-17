@@ -19,8 +19,8 @@
 -- aggregate into a single TestResult with one invocation per occurrence
 -- (mirrors the Java parameterized path).
 
-local xml = require("lib.xml")
-local file = require("lib.file")
+local xml = require("reef.xml")
+local file = require("reef.file")
 local log = require("reef.log").new({
     name = "test-report-bash-xml",
     filename = "test-report.log",

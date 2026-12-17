@@ -14,7 +14,6 @@ local M = {}
 local stacktrace_ns = vim.api.nvim_create_namespace("StackTraceNs")
 local common = require("reef.util")
 local java_util = require("utils.java.java-common")
-local jdtls_util = require("utils.java.jdtls-util")
 local reef_jdtls = require("reef.java.jdtls")
 local lsp_util = require("reef.lsp")
 
@@ -329,7 +328,7 @@ function M.parse_trace_under_cursor_and_open_in_buffer()
             if not vim.lsp.buf_is_attached(current_buf_id, jdtls_client_id) then
                 vim.lsp.buf_attach_client(current_buf_id, jdtls_client_id)
             end
-            jdtls_util.jdt_open_class(parsed.class_path, parsed.class_line_number)
+            reef_jdtls.jdt_open_class(parsed.class_path, parsed.class_line_number)
         else
             vim.notify(string.format("⚠️ JDTLS is not running to open %s", parsed.class_path))
         end

@@ -202,7 +202,7 @@ end
 --- Apply the configured Java code-action priority list with static-import fallback.
 local resolve_first = function(list_actions)
     request_and_apply_first(list_actions, function()
-        require("modules.java.static-import-explorer").quick_import()
+        require("deps-explorer").quick_import()
     end)
 end
 
