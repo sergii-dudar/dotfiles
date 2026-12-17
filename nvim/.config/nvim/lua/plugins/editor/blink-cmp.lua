@@ -57,6 +57,9 @@ return {
             log_level = vim.log.levels.WARN,
             -- `gr` picker: the same layout as the standard lsp_references picker (plugins/snacks/configs).
             picker_layout = "custom_vertical",
+            -- Plain `gr` in a project file searches with jdtls `java.search.scope` = projectOnly (~1 s); the
+            -- configured `all` (utils/java/jdtls-config-util.lua) parses every attached library source (minutes).
+            project_search_scope = "projectOnly",
             -- Class names of the files where MapStruct completion, path goto and the MapStruct `gr` work
             -- (Lua patterns, unanchored). The plugin default is { "Mapper" }; "Builder" adds builder classes.
             mapper_file_patterns = { "Mapper", "Builder" },
