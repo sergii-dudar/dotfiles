@@ -199,14 +199,14 @@ return {
             -- render_modes = true,
             -- -- No rendering at all in normal mode (raw markdown everywhere)
             -- render_modes = { "c", "t" }, -- plugin default is { "n", "c", "t" }
-            anti_conceal = {
-                disabled_modes = { "n", "c" },
-            },
+            -- anti_conceal = {
+            --     disabled_modes = { "n", "c" },
+            -- },
             -- Anti-conceal only covers the plugin's own marks; the treesitter conceals (`**`, link
             -- URLs, code fences) of the cursor line are revealed by 'concealcursor', empty by default.
-            win_options = {
-                concealcursor = { rendered = "nc" },
-            },
+            -- win_options = {
+            --     concealcursor = { rendered = "nc" },
+            -- },
             -- A table wider than the window is drawn with wrapped cells as virtual lines (pipe_table.wrap,
             -- on by default); a virtual line cannot hold the cursor, so the plugin always shows the
             -- cursor row of such a table raw. `wrap = false` keeps that row rendered, but every row then
