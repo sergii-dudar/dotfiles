@@ -31,8 +31,8 @@ return {
     },
     {
         -- Own plugin: MapStruct `@Mapping` path completion (the `mapstruct` blink provider below), path
-        -- goto and the MapStruct-aware `gr` (utils/lang/java/lsp-java.lua), method types for the
-        -- diagnostics-resolver. Not in plugins/editor/java: blink asks for the source in every `java` buffer,
+        -- goto and the MapStruct-aware `gr` (utils/lang/java/lsp-java.lua), method types for
+        -- diagnostics-resolver.nvim. Not in plugins/editor/java: blink asks for the source in every `java` buffer,
         -- also outside a Java project. lazy loads it at the first require("mapstruct...") and then calls
         -- require("mapstruct").setup(opts).
         "sergii-dudar/mapstruct.nvim",
