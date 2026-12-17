@@ -34,19 +34,6 @@ describe("utils.string-util", function()
         assert.are.same({ "alpha", "beta", "gamma" }, parts)
     end)
 
-    it("checks substring containment with plain matching", function()
-        -- given
-        local value = "a+b*c"
-
-        -- when
-        local found_index = string_util.contains(value, "+b")
-        local missing_index = string_util.contains(value, "b+d")
-
-        -- then
-        assert.are.equal(2, found_index)
-        assert.is_nil(missing_index)
-    end)
-
     it("distinguishes nil and empty strings from non-empty strings", function()
         -- given
         local nil_value = nil

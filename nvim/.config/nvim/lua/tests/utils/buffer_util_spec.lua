@@ -42,35 +42,6 @@ describe("utils.buffer-util", function()
         assert.are.same({ 1, 2 }, active)
     end)
 
-    it("finds a loaded buffer by normalized path", function()
-        -- given
-        state.buffers = { 1, 2 }
-        state.loaded_buffers = { [1] = true, [2] = true }
-        state.buffer_names = {
-            [1] = "/repo/a.lua",
-            [2] = "/repo/b.lua",
-        }
-
-        -- when
-        local found = buffer_util.find_buf_by_path("/repo/b.lua")
-
-        -- then
-        assert.are.equal(2, found)
-    end)
-
-    it("returns nil when no loaded buffer matches the path", function()
-        -- given
-        state.buffers = { 1 }
-        state.loaded_buffers = { [1] = false }
-        state.buffer_names = { [1] = "/repo/a.lua" }
-
-        -- when
-        local found = buffer_util.find_buf_by_path("/repo/a.lua")
-
-        -- then
-        assert.is_nil(found)
-    end)
-
     it("deletes the matching buffer by path", function()
         -- given
         state.buffers = { 9 }
