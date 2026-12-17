@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.test-report.junit-xml", function()
     local junit_xml
@@ -23,7 +23,7 @@ describe("modules.java.test-report.junit-xml", function()
         end
         file_content = "<testsuite/>"
 
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
         helper.stub_module("lib.file", {
@@ -43,7 +43,7 @@ describe("modules.java.test-report.junit-xml", function()
     after_each(function()
         helper.clear_stub_modules({
             "modules.java.test-report.junit-xml",
-            "utils.logging-util",
+            "reef.log",
             "lib.file",
             "lib.xml",
         })

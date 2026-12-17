@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("utils.java.jdtls-util", function()
     local jdtls_util
@@ -7,11 +7,13 @@ describe("utils.java.jdtls-util", function()
         helper.reset_vim()
         helper.stub_module(
             "nio",
-            { lsp = {
-                get_clients = function()
-                    return {}
-                end,
-            } }
+            {
+                lsp = {
+                    get_clients = function()
+                        return {}
+                    end,
+                },
+            }
         )
         helper.stub_module("utils.java.java-common", {
             abbreviated_package_matches = function()

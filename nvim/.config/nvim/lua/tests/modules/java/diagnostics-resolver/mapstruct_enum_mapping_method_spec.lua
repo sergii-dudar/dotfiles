@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.diagnostics-resolver.mapstruct-enum-mapping-method", function()
     local resolver
@@ -58,7 +58,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-enum-mapping-method", func
     before_each(function()
         _, state = helper.reset_vim()
         path_requests = {}
-        helper.stub_module("modules.java.mapstruct", {
+        helper.stub_module("mapstruct", {
             get_method_types = function(_, callback)
                 callback({
                     sources = { { name = "request", type = "ua.model.ChargeCalculationRequest" } },
@@ -109,7 +109,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-enum-mapping-method", func
             "modules.java.diagnostics-resolver.java-import-resolver",
             "modules.java.diagnostics-resolver.mapstruct-enum-mapping-method",
             "modules.java.diagnostics-resolver.mapstruct-method-type-resolver",
-            "modules.java.mapstruct",
+            "mapstruct",
         })
     end)
 

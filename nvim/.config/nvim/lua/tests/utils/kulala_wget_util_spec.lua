@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("utils.kulala-wget-util", function()
     local kulala_util

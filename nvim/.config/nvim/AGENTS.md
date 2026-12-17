@@ -18,7 +18,7 @@ Custom language features live in `lua/modules/<lang>/`, with shared test-report 
 
 ## Coding Style & Naming Conventions
 
-Lua uses StyLua with 4-space indentation, Unix line endings, 120 columns, and double quotes preferred where StyLua can choose. Prefer small modules that return a table named `M`. Name files and directories in lowercase kebab case, for example `test-report/`, `lsp-java.lua`, and `java-ts-util.lua`.
+Lua uses StyLua with 4-space indentation, Unix line endings, 120 columns, and double quotes preferred where StyLua can choose. Prefer small modules that return a table named `M`. Name files and directories in lowercase kebab case, for example `test-report/`, `lsp-java.lua`, and `jdtls-util.lua`.
 
 Keep primary-language configuration isolated behind `utils.lang.lang-project` checks. Do not import Java-only or Rust-only editor config globally. Preserve intentional archived, commented, or currently-unused code unless the task explicitly asks for removal.
 

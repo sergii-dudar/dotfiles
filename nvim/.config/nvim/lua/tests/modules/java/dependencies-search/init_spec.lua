@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.dependencies-search", function()
     local dep_search
@@ -8,9 +8,9 @@ describe("modules.java.dependencies-search", function()
         helper.reset_vim()
         cache_cleared = false
 
-        helper.stub_module("utils.java.jdtls-classpath-util", {})
+        helper.stub_module("reef.java.classpath", {})
         helper.stub_module("modules.java.dependencies-search.jarentry", {})
-        helper.stub_module("utils.ui.spinner", {
+        helper.stub_module("reef.ui.spinner", {
             start = function() end,
             stop = function() end,
         })
@@ -28,8 +28,8 @@ describe("modules.java.dependencies-search", function()
             "modules.java.dependencies-search",
             "modules.java.dependencies-search.jarentry",
             "modules.java.static-import-explorer.util",
-            "utils.java.jdtls-classpath-util",
-            "utils.ui.spinner",
+            "reef.java.classpath",
+            "reef.ui.spinner",
         })
     end)
 
@@ -73,7 +73,7 @@ describe("modules.java.dependencies-search", function()
 
     it("reports a missing jdtls classpath through on_fail without calling on_done", function()
         -- given
-        package.loaded["utils.java.jdtls-classpath-util"].get_classpath_for_main_method_table = function()
+        package.loaded["reef.java.classpath"].get_classpath_for_main_method_table = function()
             return nil
         end
         local done, failed = false, false

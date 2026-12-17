@@ -74,9 +74,8 @@ LazyVim extras are configured in `lua/config/lazy.lua` (not in `lazyvim.json`).
 
 Custom feature implementations. Java has the deepest tooling, but per-language test/run modules and a shared test-report core live here too:
 
-- `modules/blink/mapstruct-source/` — Custom blink.cmp completion source for MapStruct `@Mapping` annotations. Only activates for `*Mapper.java` files.
 - `modules/java/junit/` — JUnit test runner using `junit-platform-console-standalone`. Supports test types: ALL_TESTS, FILE_TESTS, CURRENT_TEST, CURRENT_PARAMETRIZED_NUM_TEST, ALL_DIR_TESTS. Resolves parametrized test signatures via `javap`.
-- `modules/java/mapstruct/` — Spawns an isolated Java IPC server (`mapstruct-path-explorer.jar`) for exploring field paths, types, and enum values in MapStruct mappers.
+- MapStruct `@Mapping` completion (blink.cmp source `mapstruct.blink`), path goto and the MapStruct-aware `gr` are the own plugin **mapstruct.nvim** (`~/tools/nvim.projects/mapstruct.nvim`, spec and options in `lua/plugins/editor/blink-cmp.lua`). It spawns an isolated Java IPC server (`mapstruct-path-explorer.jar`) for exploring field paths, types, and enum values, only in files whose class name matches `mapper_file_patterns`.
 - `modules/java/refactor/` — Auto-fixes imports (`import-fixer.lua`) and sibling references (`sibling-usage-fixer.lua`) after file renames.
 - `modules/java/test-report/` — Java adapter: parses JUnit XML into diagnostics/signs/marks; registers with the generic core below.
 - `modules/common/test-report/` — **generic, filetype-agnostic test-report core** (parse → signs / diagnostics / output panel / tree); language adapters register with it.
@@ -88,9 +87,9 @@ Shared helper libraries following the `local M = {} ... return M` module pattern
 
 - `global-util.lua` — Defines `_G.global` namespace (e.g., `dotfiles_path()`)
 - `constants.lua` — Shared constants + per-language tables (`M.java`, `M.rust`, `M.go`, …)
-- `common-util.lua`, `string-util.lua`, `list-util.lua` — General-purpose helpers
-- `logging-util.lua` — Configurable logging with file output
-- `lsp-util.lua` — LSP client lookup (`get_client_by_name` / `get_clients_by_name`) + generic code-action helpers
+- `string-util.lua`, `list-util.lua` — General-purpose helpers
+- `lsp-util.lua` — generic code-action helpers
+- Shared helpers of the config and the own plugins live in **reef.nvim** (`~/tools/nvim.projects/reef.nvim`): `reef.log` (logging with file output), `reef.util` (former `common-util`), `reef.lsp` (LSP client lookup `get_client_by_name` / `get_clients_by_name`), `reef.state`, `reef.list`, `reef.string`, `reef.ui.spinner`, `reef.snacks.picker`, `reef.java.*`. Require them directly
 - `nio-util.lua` — Async wrappers using nvim-nio
 - `cache-util.lua` — Caching mechanism
 - `envs-util.lua` — Environment variable loading

@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.diagnostics-resolver.mapstruct-mapping-method", function()
     local resolver
@@ -64,7 +64,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-mapping-method", function(
         _, state = helper.reset_vim()
         path_requests = {}
         generic_types = false
-        helper.stub_module("modules.java.mapstruct", {
+        helper.stub_module("mapstruct", {
             get_method_types = function(_, callback)
                 callback({
                     sources = { { name = "source", type = "example.Source" } },
@@ -118,7 +118,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-mapping-method", function(
             "modules.java.diagnostics-resolver.java-import-resolver",
             "modules.java.diagnostics-resolver.mapstruct-method-type-resolver",
             "modules.java.diagnostics-resolver.mapstruct-mapping-method",
-            "modules.java.mapstruct",
+            "mapstruct",
         })
     end)
 

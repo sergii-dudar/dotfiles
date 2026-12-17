@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("utils.java.jdtls-actionable-notification", function()
     local M
@@ -50,7 +50,7 @@ describe("utils.java.jdtls-actionable-notification", function()
     before_each(function()
         helper.reset_vim()
         logged = {}
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = function()
                 local function record(level)
                     return function(fmt, ...)
@@ -126,7 +126,7 @@ describe("utils.java.jdtls-actionable-notification", function()
 
     after_each(function()
         M._reset()
-        helper.clear_stub_modules({ "utils.logging-util", "utils.java.jdtls-actionable-notification" })
+        helper.clear_stub_modules({ "reef.log", "utils.java.jdtls-actionable-notification" })
     end)
 
     it("shows the message with the command titles as choices", function()

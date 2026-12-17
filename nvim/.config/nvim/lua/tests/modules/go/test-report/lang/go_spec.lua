@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.go.test-report.lang.go", function()
     local go_lang
@@ -29,7 +29,7 @@ describe("modules.go.test-report.lang.go", function()
         helper.reset_vim()
         original_popen = io.popen
 
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
         helper.stub_module("modules.go.test-report.json-parser", {
@@ -48,7 +48,7 @@ describe("modules.go.test-report.lang.go", function()
         helper.clear_stub_modules({
             "modules.go.test-report.lang.go",
             "modules.go.test-report.json-parser",
-            "utils.logging-util",
+            "reef.log",
         })
     end)
 

@@ -54,7 +54,7 @@ process_registerd_changes()         — Main orchestration (init.lua)
 ### Dependencies
 
 External: `rg` (ripgrep), `fd`, `gsed`/`sed` (GNU sed), `find`
-Internal: `utils/{common,string,buffer,list,logging}-util`, `utils/ui/spinner`, `utils/global-util`
+Internal: `utils/{string,buffer,list}-util`, `utils/global-util`; reef.nvim: `reef.util` (former `common-util`), `reef.log`, `reef.ui.spinner`
 
 ---
 

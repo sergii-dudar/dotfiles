@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 local tmp_dir = helper.tmp_dir
 
 describe("utils.java.java-common", function()
@@ -61,31 +61,6 @@ describe("utils.java.java-common", function()
         assert.are.equal(2, #parsed)
         assert.are.equal("/repo/A.java", parsed[1].file)
         assert.are.equal("/repo/B.java", parsed[2].file)
-    end)
-
-    it("matches abbreviated package segments against full package names", function()
-        -- given
-        local abbreviated = "r.c.p"
-        local full = "reactor.core.publisher"
-
-        -- when
-        local matches = java_common.abbreviated_package_matches(abbreviated, full)
-        local too_long = java_common.abbreviated_package_matches("r.c.p.extra", full)
-
-        -- then
-        assert.is_true(matches)
-        assert.is_false(too_long)
-    end)
-
-    it("builds wildcard JDTLS queries from abbreviated class paths", function()
-        -- given
-        local class_path = "r.c.p.FluxFilterFuseable$Inner"
-
-        -- when
-        local query = java_common.build_abbreviated_query(class_path)
-
-        -- then
-        assert.are.equal("r*.c*.p*.FluxFilterFuseable", query)
     end)
 
     it("resolves class files directly or with abbreviated package fallback", function()

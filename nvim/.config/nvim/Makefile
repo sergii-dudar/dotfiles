@@ -79,10 +79,6 @@ test-json-normalize: ## Run utils/json/normalize_spec.lua.
 test-java-tostring-parser: ## Run utils/java/java_tostring_parser_spec.lua.
 	$(BUSTED_BASE) $(TEST_ROOT)/utils/java/java_tostring_parser_spec.lua
 
-.PHONY: test-logging-util
-test-logging-util: ## Run utils/logging_util_spec.lua.
-	$(BUSTED_BASE) $(TEST_ROOT)/utils/logging_util_spec.lua
-
 # -----------------------------------------------------------------------------
 # Output formats
 # -----------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.test-report.lang.java", function()
     local java_lang
@@ -34,7 +34,7 @@ describe("modules.java.test-report.lang.java", function()
             end,
         }
 
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
         helper.stub_module("utils.java.java-common", java_common)
@@ -89,7 +89,7 @@ describe("modules.java.test-report.lang.java", function()
             "modules.java.test-report.lang.java",
             "modules.java.test-report.junit-xml",
             "utils.java.java-common",
-            "utils.logging-util",
+            "reef.log",
         })
     end)
 

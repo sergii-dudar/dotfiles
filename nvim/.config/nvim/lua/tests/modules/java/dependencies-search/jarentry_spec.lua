@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.dependencies-search.jarentry", function()
     local jarentry
@@ -11,7 +11,7 @@ describe("modules.java.dependencies-search.jarentry", function()
         jdtls_client = { config = { root_dir = "/repo/payments-service" } }
         artifact_id = "payments-service"
 
-        helper.stub_module("utils.lsp-util", {
+        helper.stub_module("reef.lsp", {
             get_client_by_name = function(name)
                 if name == "jdtls" then
                     return jdtls_client
@@ -33,7 +33,7 @@ describe("modules.java.dependencies-search.jarentry", function()
         helper.clear_stub_modules({
             "modules.java.dependencies-search.jarentry",
             "utils.java.project_name_resolver.pom_parser",
-            "utils.lsp-util",
+            "reef.lsp",
         })
     end)
 

@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.diagnostics-resolver.mapstruct-nested-properties-mapping-method", function()
     local resolver
@@ -71,7 +71,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-nested-properties-mapping-
         vim.schedule = function(callback)
             callback()
         end
-        helper.stub_module("modules.java.mapstruct", {
+        helper.stub_module("mapstruct", {
             get_method_types = function(_, callback)
                 callback({
                     sources = { { name = "transfer", type = "example.CardTransferInitiation" } },
@@ -127,7 +127,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-nested-properties-mapping-
             "modules.java.diagnostics-resolver.mapstruct-nested-properties-mapping-method",
             "modules.java.diagnostics-resolver.mapstruct-nested-target-mappings",
             "modules.java.diagnostics-resolver.mapstruct-unmapped-target",
-            "modules.java.mapstruct",
+            "mapstruct",
             "utils.nio-util",
         })
     end)

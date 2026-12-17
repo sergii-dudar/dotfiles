@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.rust.cargo-test", function()
     local cargo_test
@@ -63,7 +63,7 @@ describe("modules.rust.cargo-test", function()
                 callback()
             end,
         })
-        helper.stub_module("utils.lsp-util", {
+        helper.stub_module("reef.lsp", {
             get_client_by_name = function()
                 return nil
             end,
@@ -78,7 +78,7 @@ describe("modules.rust.cargo-test", function()
         _G.task = old_task
         helper.clear_stub_modules({
             "modules.rust.cargo-test",
-            "utils.lsp-util",
+            "reef.lsp",
             "utils.nio-util",
         })
     end)

@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.rust.test-report.nextest-xml", function()
     local nextest_xml
@@ -23,7 +23,7 @@ describe("modules.rust.test-report.nextest-xml", function()
         end
         file_content = "<testsuites/>"
 
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
         helper.stub_module("lib.file", {
@@ -43,7 +43,7 @@ describe("modules.rust.test-report.nextest-xml", function()
     after_each(function()
         helper.clear_stub_modules({
             "modules.rust.test-report.nextest-xml",
-            "utils.logging-util",
+            "reef.log",
             "lib.file",
             "lib.xml",
         })

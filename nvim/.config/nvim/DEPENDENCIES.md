@@ -70,7 +70,7 @@ Paths the config resolves on its own need these directories on `PATH`: `~/.local
 | `~/tools/java-extensions/junit/junit-platform-console-standalone.jar` | JUnit runner (`modules/java/junit`) | `scripts/java/install_junit_console_launcher.sh` |
 | `~/tools/java-extensions/jmockit/jmockit.jar` | JMockit `-javaagent` for JUnit runs | `scripts/java/install_jmockit_agent.sh` |
 | `~/tools/java-extensions/decompiler/fernflower.jar` | class-file decompile preview | `scripts/java/install_fernflower_decompiler.sh` |
-| `~/tools/java-extensions/mapstruct/mapstruct-path-explorer-repo/target/mapstruct-path-explorer.jar` | MapStruct `@Mapping` completion server (`modules/java/mapstruct`) | `scripts/java/install_mapstruct_path_explorer_server.sh` |
+| `~/tools/java-extensions/mapstruct/mapstruct-path-explorer-repo/target/mapstruct-path-explorer.jar` | MapStruct `@Mapping` completion server (mapstruct.nvim, `jar_path` in `plugins/editor/blink-cmp.lua`) | `scripts/java/install_mapstruct_path_explorer_server.sh` |
 | `~/tools/java-extensions/lemminx/{lemminx-ls,lemminx-maven}/*.jar` | lemminx + lemminx-maven for `pom.xml` (`editor/lsp-lemminx-maven.lua`) | `scripts/java/lemminx-maven-ls/load_and_build_all.sh` |
 | `byte-buddy-agent` in `~/.m2/repository` | JUnit runner agent (latest version found) | any Maven build that pulls Mockito |
 
@@ -127,6 +127,9 @@ Nothing to do here beyond `core`: these appear on first start.
   `opts.kulala_core.path` at the binary. The steps are in the comment at the top of `kulala.lua`.
 - **Graphics terminal** for snacks.image: kitty or ghostty (`snacks/configs/image-terminal.lua`).
 - **HTML runner** opens the file in a browser (`simple-runners.lua`, falls back to Brave on macOS).
+- **Own plugins** (`reef.nvim`, `mapstruct.nvim`, `islands-colorscheme.nvim`): local clones in
+  `~/tools/nvim.projects` are optional. Without them lazy.nvim clones the GitHub repos (lazy `dev.fallback`), and
+  `config/lazy.lua` clones `reef.nvim` itself before lazy starts.
 
 ## Not required (commented out / archived)
 

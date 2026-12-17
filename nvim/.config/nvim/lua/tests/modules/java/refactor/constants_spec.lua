@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.refactor.constants", function()
     local constants
@@ -21,7 +21,7 @@ describe("modules.java.refactor.constants", function()
             return build_files[path] and 1 or 0
         end
 
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
         constants = helper.reload("modules.java.refactor.constants")
@@ -30,7 +30,7 @@ describe("modules.java.refactor.constants", function()
     after_each(function()
         helper.clear_stub_modules({
             "modules.java.refactor.constants",
-            "utils.logging-util",
+            "reef.log",
         })
     end)
 

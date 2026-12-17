@@ -71,9 +71,9 @@ per-language picture.
   output buffer (`find_edit_win()` opens files in a normal editing window)
 - `lua/utils/java/java-common.lua` — `get_buffer_project_path`, class/path helpers,
   test-file detection
-- `lua/utils/java/java-ts-util.lua` — treesitter helpers (class name, method signature)
-- `lua/utils/java/jdtls-util.lua`, `jdtls-classpath-util.lua` — jdtls helpers + classpath
-- `lua/utils/lsp-util.lua` — LSP client lookup (`get_client_by_name` / `get_client_id_by_name`)
+- `reef.java.ts` (reef.nvim) — treesitter helpers (class name, method signature)
+- `lua/utils/java/jdtls-util.lua` — jdtls helpers; `reef.java.classpath` (reef.nvim) — classpath
+- `reef.lsp` (reef.nvim) — LSP client lookup (`get_client_by_name` / `get_client_id_by_name`)
 - `lua/lib/xml/` — vendored xml2lua-based XML parser
 
 ### Architecture Flow

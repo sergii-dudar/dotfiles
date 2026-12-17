@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.junit", function()
     local junit
@@ -54,7 +54,7 @@ describe("modules.java.junit", function()
                 }
             end,
         })
-        helper.stub_module("utils.java.java-ts-util", {
+        helper.stub_module("reef.java.ts", {
             get_class_package = function()
                 return "com.acme"
             end,
@@ -92,7 +92,7 @@ describe("modules.java.junit", function()
                 return items[1]
             end,
         })
-        helper.stub_module("utils.java.jdtls-classpath-util", {
+        helper.stub_module("reef.java.classpath", {
             get_classpath_for_main_method = function(opts)
                 assert.are.equal("test", opts.scope)
                 return "/repo/module/target/test-classes:/repo/module/target/classes"
@@ -110,11 +110,11 @@ describe("modules.java.junit", function()
         helper.clear_stub_modules({
             "modules.java.junit",
             "utils.java.java-common",
-            "utils.java.java-ts-util",
+            "reef.java.ts",
             "utils.java.javap-util",
             "utils.java.jdtls-util",
             "utils.nio-util",
-            "utils.java.jdtls-classpath-util",
+            "reef.java.classpath",
         })
     end)
 
@@ -215,7 +215,7 @@ describe("modules.java.junit", function()
 
     it("returns an echo command when jdtls cannot provide a test classpath", function()
         -- given
-        require("utils.java.jdtls-classpath-util").get_classpath_for_main_method = function()
+        require("reef.java.classpath").get_classpath_for_main_method = function()
             return nil
         end
         local context = { test_type = task.test_type.ALL_TESTS }

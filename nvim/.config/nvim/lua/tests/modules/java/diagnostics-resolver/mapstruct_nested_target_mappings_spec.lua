@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.diagnostics-resolver.mapstruct-nested-target-mappings", function()
     local module

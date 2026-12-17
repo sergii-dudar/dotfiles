@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("utils.java.project_name_resolver", function()
     local resolver
@@ -8,7 +8,7 @@ describe("utils.java.project_name_resolver", function()
     local java_common
 
     local function stub_logger()
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = function()
                 return {
                     set_level = function() end,
@@ -58,7 +58,7 @@ describe("utils.java.project_name_resolver", function()
 
     after_each(function()
         helper.clear_stub_modules({
-            "utils.logging-util",
+            "reef.log",
             "utils.java.project_name_resolver",
             "utils.java.project_name_resolver.eclipse_project_parser",
             "utils.java.project_name_resolver.pom_parser",

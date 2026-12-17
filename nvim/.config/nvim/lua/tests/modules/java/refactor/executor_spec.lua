@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.refactor.executor", function()
     local executor
@@ -18,13 +18,13 @@ describe("modules.java.refactor.executor", function()
         helper.reset_vim()
         original_os_execute = os.execute
 
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
-        helper.stub_module("utils.common-util", {
+        helper.stub_module("reef.util", {
             close_window_if_exists = function() end,
         })
-        helper.stub_module("utils.ui.spinner", {
+        helper.stub_module("reef.ui.spinner", {
             start = function() end,
             stop = function() end,
         })
@@ -37,9 +37,9 @@ describe("modules.java.refactor.executor", function()
         helper.clear_stub_modules({
             "modules.java.refactor.executor",
             "modules.java.refactor.constants",
-            "utils.common-util",
-            "utils.logging-util",
-            "utils.ui.spinner",
+            "reef.util",
+            "reef.log",
+            "reef.ui.spinner",
         })
     end)
 

@@ -17,8 +17,8 @@ vim.opt.rtp:prepend(lazypath)
 -- Own plugins live in this folder (see `dev` below).
 local dev_path = vim.fn.expand("~/tools/nvim.projects")
 
--- reef.nvim: the shared library of this config and the own plugins. The `utils.*` wrappers require it,
--- and some spec files load those while lazy reads the specs, before lazy puts any plugin on the rtp. So
+-- reef.nvim: the shared library of this config and the own plugins. Some spec files require it while
+-- lazy reads the specs, before lazy puts any plugin on the rtp. So
 -- it is put on the rtp here, like lazy.nvim itself: the local clone in `dev_path`, else a GitHub clone
 -- in lazy's plugin folder. `performance.rtp.paths` keeps it there through lazy's rtp reset, and the
 -- `reef.nvim` spec (`dev = true`, same folders) lets `:Lazy update` update that clone.

@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.refactor.canonical", function()
     local canonical
@@ -15,7 +15,7 @@ describe("modules.java.refactor.canonical", function()
 
     before_each(function()
         helper.reset_vim()
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
         helper.reload("modules.java.refactor.constants")
@@ -26,7 +26,7 @@ describe("modules.java.refactor.canonical", function()
         helper.clear_stub_modules({
             "modules.java.refactor.canonical",
             "modules.java.refactor.constants",
-            "utils.logging-util",
+            "reef.log",
         })
     end)
 

@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("utils.java.jdtls-project-config", function()
     local M
@@ -62,7 +62,7 @@ describe("utils.java.jdtls-project-config", function()
         vim.uri.from_buf = function(bufnr)
             return "file://" .. names[bufnr]
         end
-        helper.stub_module("utils.lsp-util", {
+        helper.stub_module("reef.lsp", {
             get_client_by_name = function(_, opts)
                 return opts and attached[opts.bufnr] or nil
             end,
@@ -80,7 +80,7 @@ describe("utils.java.jdtls-project-config", function()
 
     after_each(function()
         package.loaded["modules.java.dependencies-search"] = nil
-        helper.clear_stub_modules({ "utils.lsp-util", "utils.java.jdtls-project-config" })
+        helper.clear_stub_modules({ "reef.lsp", "utils.java.jdtls-project-config" })
     end)
 
     it("recognises Maven and Gradle build files", function()

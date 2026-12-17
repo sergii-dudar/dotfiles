@@ -104,8 +104,9 @@ After changing these constants in a running Neovim session, restart Neovim or re
 
 ## Dependencies
 
-- `utils.java.jdtls-classpath-util` — classpath from JDTLS
+- `reef.java.classpath` (reef.nvim) — classpath from JDTLS
+- `reef.lsp` (reef.nvim) — jdtls client lookup
 - `utils.java.java-common` — `file_to_fqcn()`
 - `utils.java.jdtls-util` — `jdt_open_class()`
-- `utils.ui.spinner` — loading spinner
+- `reef.ui.spinner` (reef.nvim) — loading spinner
 - `Snacks.picker` — files, grep, explorer pickers

@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.diagnostics-resolver.mapstruct-parameter-mapping-method", function()
     local resolver
@@ -61,7 +61,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-parameter-mapping-method",
     before_each(function()
         _, state = helper.reset_vim()
         path_requests = {}
-        helper.stub_module("modules.java.mapstruct", {
+        helper.stub_module("mapstruct", {
             get_method_types = function(_, callback)
                 callback({
                     sources = {
@@ -108,7 +108,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-parameter-mapping-method",
             "modules.java.diagnostics-resolver.java-context",
             "modules.java.diagnostics-resolver.java-import-resolver",
             "modules.java.diagnostics-resolver.mapstruct-parameter-mapping-method",
-            "modules.java.mapstruct",
+            "mapstruct",
         })
     end)
 
@@ -224,7 +224,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-parameter-mapping-method",
             .. '"Set<TransferDto> initiatedTransfers". '
             .. "Consider to declare/implement a mapping method: "
             .. '"Set<TransferDto> map(CardTransferInitiation value)"'
-        helper.stub_module("modules.java.mapstruct", {
+        helper.stub_module("mapstruct", {
             get_method_types = function(_, callback)
                 callback({
                     sources = { { name = "initiation", type = "ua.model.transfer.CardTransferInitiation" } },

@@ -1,9 +1,35 @@
 -- dependent on https://github.com/nvim-lua/plenary.nvim
+-- The fake `vim` (reef.spec_helper) and the reef.* modules come from reef.nvim: $REEF_PATH, else
+-- ~/tools/nvim.projects/reef.nvim, else the lazy.nvim folder.
+local function reef_path()
+    local env = os.getenv("REEF_PATH")
+    if env and env ~= "" then
+        return env
+    end
+    local home = os.getenv("HOME") or ""
+    for _, dir in ipairs({ home .. "/tools/nvim.projects/reef.nvim", home .. "/.local/share/nvim/lazy/reef.nvim" }) do
+        local file = io.open(dir .. "/tests/reef/spec_helper.lua", "r")
+        if file then
+            file:close()
+            return dir
+        end
+    end
+    error("reef.nvim not found: set REEF_PATH")
+end
+
+local reef = reef_path()
+
 return {
     _all = {
         ROOT = { "." },
         pattern = "_spec",
-        lpath = "?.lua;?/init.lua;../?.lua;../?/init.lua;../../?.lua;../../?/init.lua;lua/?.lua;lua/?/init.lua",
+        lpath = "?.lua;?/init.lua;../?.lua;../?/init.lua;../../?.lua;../../?/init.lua;lua/?.lua;lua/?/init.lua;"
+            .. reef
+            .. "/lua/?.lua;"
+            .. reef
+            .. "/lua/?/init.lua;"
+            .. reef
+            .. "/tests/?.lua",
         coverage = false,
         verbose = false,
     },

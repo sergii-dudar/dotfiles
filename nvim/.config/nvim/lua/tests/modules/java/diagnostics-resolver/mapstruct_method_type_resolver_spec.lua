@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.diagnostics-resolver.mapstruct-method-type-resolver", function()
     local resolver
@@ -12,7 +12,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-method-type-resolver", fun
         target_result = { className = "long", simpleName = "long", packageName = "java.lang" }
         generic_source = false
 
-        helper.stub_module("modules.java.mapstruct", {
+        helper.stub_module("mapstruct", {
             get_method_types = function(_, callback)
                 callback({
                     sources = {
@@ -52,7 +52,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-method-type-resolver", fun
         helper.clear_stub_modules({
             "modules.java.diagnostics-resolver.java-import-resolver",
             "modules.java.diagnostics-resolver.mapstruct-method-type-resolver",
-            "modules.java.mapstruct",
+            "mapstruct",
         })
     end)
 
@@ -226,7 +226,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-method-type-resolver", fun
 
     it("resolves a forged nested-target source through the shared source paths", function()
         -- given
-        require("modules.java.mapstruct").resolve_path_type = function(params, callback)
+        require("mapstruct").resolve_path_type = function(params, callback)
             path_requests[#path_requests + 1] = vim.deepcopy(params)
             if params.sources[1].name == "$target" then
                 callback(target_result)

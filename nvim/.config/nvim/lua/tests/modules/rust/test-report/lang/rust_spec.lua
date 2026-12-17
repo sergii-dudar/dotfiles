@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.rust.test-report.lang.rust", function()
     local rust_lang
@@ -29,7 +29,7 @@ describe("modules.rust.test-report.lang.rust", function()
         helper.reset_vim()
         original_popen = io.popen
 
-        helper.stub_module("utils.logging-util", {
+        helper.stub_module("reef.log", {
             new = logger,
         })
         helper.stub_module("modules.rust.test-report.nextest-xml", {
@@ -48,7 +48,7 @@ describe("modules.rust.test-report.lang.rust", function()
         helper.clear_stub_modules({
             "modules.rust.test-report.lang.rust",
             "modules.rust.test-report.nextest-xml",
-            "utils.logging-util",
+            "reef.log",
         })
     end)
 

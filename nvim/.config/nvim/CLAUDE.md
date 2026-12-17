@@ -65,11 +65,12 @@ share a `<lang>/test-report/` adapter that conforms to the same `LangAdapter`
 contract used by `modules/common/test-report` (parses test result XML/JSON,
 emits diagnostics + signs into the buffer, opens Trouble view).
 
-- `java/mapstruct/` — MapStruct `@Mapping` path completion engine. Runs an
-  out-of-process Java server (`mapstruct-path-explorer.jar`) over a Unix
-  socket and explores type hierarchies. Exposed as a blink.cmp source via
-  `modules/blink/mapstruct-source/` (the source is the thin adapter; the
-  engine lives here)
+- MapStruct `@Mapping` path completion, path goto and the MapStruct-aware `gr` are the own
+  plugin **mapstruct.nvim** (module `mapstruct`, blink source `mapstruct.blink`; see "Own
+  plugins" below). It runs an out-of-process Java server (`mapstruct-path-explorer.jar`) over
+  a Unix socket. Its lazy spec and options are in `plugins/editor/blink-cmp.lua`; the config
+  calls it from `utils/lang/java/lsp-java.lua` (gd/gr), `modules/java/diagnostics-resolver`
+  and `utils/java/jdtls-workspace-watcher.lua` (cache reset, only when already loaded)
 - `java/junit/` — Custom JUnit test runner: builds
   `junit-platform-console-standalone` commands with classpath from JDTLS,
   supports single test/file/package/parametrized iterations, integrates
@@ -94,7 +95,9 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   that mentions a common name: minutes per search, and one Jetty source crashes JDT. So
   plain `gr` in a file of the project (real file under the jdtls root) runs with
   `projectOnly` (project main + test sources, no libraries; ~1 s) for that one search:
-  `reference_finder.find_references` switches the live setting via
+  `mapstruct.reference_finder.find_references` (mapstruct.nvim option
+  `project_search_scope = "projectOnly"`, set in the spec in `blink-cmp.lua`; the plugin
+  default `false` never switches) switches the live setting via
   `workspace/didChangeConfiguration` right before its requests and restores `all` explicitly
   when they have answered. `gr` in library code (jdt:// class file, file outside the root)
   stays on `all`. `gR` / `gM` (java-config.lua) force `all` / `main` (`main` = libraries but
@@ -116,8 +119,6 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   `rules.lua` (e.g. `*.util` → `util`, `*.service` → `component` with `@Service`,
   `*Test` → `test`). Whole-file templates live under the `java-template` LuaSnip
   filetype so they stay out of normal completion
-- `blink/mapstruct-source/` — blink.cmp source adapter for the
-  `java/mapstruct` engine
 
 ### Utilities (`lua/utils/`)
 
@@ -128,27 +129,30 @@ helpers), `tests/` (test-runner utilities), `ui/` (UI helpers), `linter/`, `json
 `archive/`. Top-level files include:
 
 - `project-util.lua` — Multi-file project detection (controls Neo-tree/session auto-open)
-- `lsp-util.lua` — LSP client lookup (`get_client_by_name` / `get_clients_by_name`) + code-action helpers (apply by title, toggle between action pairs)
+- `lsp-util.lua` — code-action helpers (apply by title, toggle between action pairs); the LSP client lookup (`get_client_by_name` / `get_clients_by_name`) is `reef.lsp`
 - `dap-util.lua` — DAP helpers (clipboard copy of evaluated values, etc.)
-- `logging-util.lua`, `cache-util.lua`, `nio-util.lua` — infrastructure
-- `persistent-state-util.lua` — tiny persistent key/value store: `get(key, default)`,
-  `set(key, value)`, `toggle(key, default)` over one flat JSON object in
-  `persistant.state.json` at the config root (`vim.fn.json_encode`/`json_decode`; `get` reads
-  once into a cached table, `set` re-reads the file, changes the key, rewrites it whole and
-  refreshes the cache). Keys are dotted and prefixed with the
-  owning language/area, e.g. `java.references.show_tests` (the `gr` picker's <C-t> toggle)
+- `cache-util.lua`, `nio-util.lua` — infrastructure (the file logger is `reef.log`)
+- `persistent-state-util.lua` — the config's persistent key/value store: a `reef.state` store
+  (`get(key, default)`, `set(key, value)`, `toggle(key, default)`) over one flat JSON object in
+  `persistant.state.json` at the config root (`get` reads once into a cached table, `set`
+  re-reads the file, changes the key, rewrites it whole and refreshes the cache). Keys are
+  dotted and prefixed with the owning language/area, e.g. `test-report.open_tree_view_on_finish`.
+  mapstruct.nvim keeps its own store (`stdpath("state")/mapstruct.nvim.json`, the `gr` picker's
+  <C-t> toggle)
 - `resource-cwd-resolver.lua` — resolve resources relative to project root
-- `indent-util.lua`, `buffer-util.lua`, `common-util.lua`, `string-util.lua`,
-  `list-util.lua`, `diff-util.lua`, `envs-util.lua`, `neotree-util.lua` — general
+- `indent-util.lua`, `buffer-util.lua`, `string-util.lua`,
+  `list-util.lua`, `diff-util.lua`, `envs-util.lua`, `neotree-util.lua` — general (the
+  former `common-util.lua` is `reef.util`)
 - `global-util.lua` — sets `_G.global` (loaded from `init.lua`)
 - `decode-util.lua` — `<leader>Cjb` (visual): decode the selection as a JWT (header, payload, `iat`/`nbf`/`exp` in UTC + relative, signature; JWE header only) or as base64 (JSON pretty-printed, text, binary as xxd hex dump) into a bottom scratch split closed with `q`. Lenient input: quotes, `Bearer `, URL-safe alphabet, missing padding, line wraps
 - `constants.lua` — shared constants
 
 Java helpers under `utils/java/`:
 
-- `java-common.lua` — Java project detection (`is_java_project()`), class-to-path resolution, project type (Maven/Gradle), Java binary paths (SDKMAN)
-- `jdtls-util.lua` — JDTLS-specific: JDT link extraction/navigation, hover markdown link conversion, find implementations
-- `jdtls-classpath-util.lua` — Get classpath from running JDTLS instance
+- `java-common.lua` — Java project detection (`is_java_project()`), class-to-path resolution, project type (Maven/Gradle), Java binary paths (SDKMAN); the abbreviated-package search (`c.e.s.MyClass`) is `reef.java.common`
+- `jdtls-util.lua` — JDTLS-specific: JDT link extraction/navigation, hover markdown link conversion, find implementations; "find a class by name and open it" (`jdt_load_unique_class[_list]`) is `reef.java.jdtls`
+- The jdtls classpath (former `jdtls-classpath-util.lua`) is `reef.java.classpath`, the Java Treesitter queries
+  (former `java-ts-util.lua`) are `reef.java.ts`
 - `jdtls-config-util.lua` — the `java.*` settings table; `settings_for_root(root_dir)` hands each client a copy
   with only the Maven/Gradle importer of the build tool present at the root (no Buildship on Maven roots)
 - `jdtls-config.lua` passes the per-root settings both as `settings` and as `init_options.settings`: delivered only via
@@ -242,7 +246,6 @@ Java helpers under `utils/java/`:
   Classes still go through nvim-jdtls. Followers: `jdtls-recovery.lua` does not re-attach jdtls to jar entries,
   and the `jdt://` route of `neotree-util.lua` no longer asks for filetype `java`. Spec:
   `lua/tests/utils/java/jdtls_jar_entry_spec.lua`
-- `java-ts-util.lua` — Treesitter queries for Java (class name, method signature, package)
 - `java-trace.lua` — Parse Java stack traces to quickfix list, highlight traces in buffers
 - `maven-util.lua`, `maven-compile.lua` — Maven build integration
 - `javap-util.lua` — Resolve parametrized method signatures via `javap`
@@ -266,6 +269,23 @@ Language registry layer under `utils/lang/`:
 ### Libraries (`lua/lib/`)
 
 Pure utility code: XML parser, file operations, memoization.
+
+### Own plugins (`~/tools/nvim.projects`)
+
+- `config/lazy.lua` sets `dev = { path = "~/tools/nvim.projects", fallback = true }`: a spec with `dev = true`
+  loads the local clone, else the GitHub repo. Local plugins get no git tasks and no `lazy-lock.json` line.
+- `reef.nvim` — shared library of this config and the own plugins: `reef.log`, `reef.state`, `reef.util`,
+  `reef.lsp`, `reef.list`, `reef.string`, `reef.ui.spinner`, `reef.snacks.picker`,
+  `reef.java.{classpath,ts,jdtls,common}`. Require `reef.*` directly (there are no `utils.*` wrappers).
+  `config/lazy.lua` puts it on the runtimepath before `require("lazy").setup()` (local clone, else a clone in
+  the lazy folder; also in `performance.rtp.paths`), because some spec files require it while lazy reads the specs.
+  It is also a normal `dev = true` spec, so `:Lazy update` updates the fallback clone
+- `mapstruct.nvim` — MapStruct completion, path goto and `gr` (spec in `plugins/editor/blink-cmp.lua`)
+- `islands-colorscheme.nvim` — the `islands-dark` theme (`plugins/ui/color-schema.lua`)
+- Tests: each repo runs `busted` from its root (here: `make test`). The fake `vim` is reef.nvim
+  `tests/reef/spec_helper.lua` (`require("reef.spec_helper")`); every `.busted` (also `lua/tests/.busted`)
+  finds reef through `$REEF_PATH`, else `~/tools/nvim.projects/reef.nvim`, else the lazy folder. Specs of code that
+  moved to a plugin live in that plugin's repo
 
 ### Per-project LSP overrides
 

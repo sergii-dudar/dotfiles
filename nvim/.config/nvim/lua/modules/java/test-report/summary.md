@@ -390,8 +390,8 @@ keymap / tree-view rerun
 5. **Nerd-font icons** are codepoints via `nr2char`; don't paste glyph literals.
 6. **`_G.task`** (`plugins/overseer/init.lua`) holds the `test_type` enum used by reruns.
 7. StyLua: `~/.local/share/nvim/mason/packages/stylua/stylua` with the repo `stylua.toml`.
-8. **`utils.ui.spinner` animates per notification id** (default id `"spinner"` for callers
+8. **`reef.ui.spinner` (reef.nvim) animates per notification id** (default id `"spinner"` for callers
    that pass none); `stop`/`cancel` only touch their own id, so the test-report spinner and
    e.g. the MapStruct server spinner never stop or hijack each other.
-9. **`utils.logging-util` rotates a log file above 2 MB** to `<file>.1` when a logger is
+9. **`reef.log` (reef.nvim) rotates a log file above 2 MB** to `<file>.1` when a logger is
    created; four loggers share `test-report.log` at DEBUG.

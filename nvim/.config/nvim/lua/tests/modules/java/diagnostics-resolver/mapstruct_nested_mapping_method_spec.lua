@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("modules.java.diagnostics-resolver.mapstruct-nested-mapping-method", function()
     local resolver
@@ -163,7 +163,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-nested-mapping-method", fu
         vim.schedule = function(callback)
             callback()
         end
-        helper.stub_module("modules.java.mapstruct", {
+        helper.stub_module("mapstruct", {
             get_method_types = function(_, callback)
                 callback({
                     sources = { { name = "request", type = "example.ChargeCalculationRequest" } },
@@ -213,7 +213,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-nested-mapping-method", fu
             "modules.java.diagnostics-resolver.mapstruct-nested-mapping-method",
             "modules.java.diagnostics-resolver.mapstruct-nested-target-mappings",
             "modules.java.diagnostics-resolver.mapstruct-unmapped-target",
-            "modules.java.mapstruct",
+            "mapstruct",
             "utils.nio-util",
         })
     end)
@@ -625,7 +625,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-nested-mapping-method", fu
 
     it("moves nested target annotations into the generated mapping method", function()
         -- given
-        require("modules.java.mapstruct").resolve_path_type = function(params, callback)
+        require("mapstruct").resolve_path_type = function(params, callback)
             path_requests[#path_requests + 1] = vim.deepcopy(params)
             local path = params.path_expression
             if params.sources[1].name == "$target" then
@@ -722,7 +722,7 @@ describe("modules.java.diagnostics-resolver.mapstruct-nested-mapping-method", fu
 
     it("resolves the owning method's own source when the diagnostic names its last segment", function()
         -- given
-        require("modules.java.mapstruct").resolve_path_type = function(params, callback)
+        require("mapstruct").resolve_path_type = function(params, callback)
             path_requests[#path_requests + 1] = vim.deepcopy(params)
             if params.sources[1].name == "$target" then
                 callback({ className = "api.Account", simpleName = "Account", packageName = "api" })

@@ -88,7 +88,7 @@ Some of my configurations (terminals etc) are using wallpapers that can be found
 [16]: idea/.ideavimrc
 [17]: nvim/.config/nvim/lua/modules/java/refactor
 [18]: nvim/.config/nvim/lua/modules/java/junit
-[19]: nvim/.config/nvim/lua/modules/java/mapstruct
+[19]: https://github.com/sergii-dudar/mapstruct.nvim
 [20]: nvim/.config/nvim/lua/utils
 [21]: https://www.programmingfonts.org/#cascadia-code
 [22]: https://www.programmingfonts.org/#hack

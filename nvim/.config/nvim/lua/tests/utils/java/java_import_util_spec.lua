@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("utils.java.java-import-util", function()
     local import_util
@@ -12,7 +12,7 @@ describe("utils.java.java-import-util", function()
         declared_type_names = {}
         declared_member_names = { methods = {}, fields = {} }
         root_class = nil
-        helper.stub_module("utils.java.java-ts-util", {
+        helper.stub_module("reef.java.ts", {
             --- Return the Java type names configured for the current test.
             declared_type_names = function()
                 return declared_type_names
@@ -30,7 +30,7 @@ describe("utils.java.java-import-util", function()
     end)
 
     after_each(function()
-        helper.clear_stub_modules("utils.java.java-ts-util")
+        helper.clear_stub_modules("reef.java.ts")
     end)
 
     it("detects regular imports for a class name", function()

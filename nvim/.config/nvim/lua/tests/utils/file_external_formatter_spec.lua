@@ -1,4 +1,4 @@
-local helper = require("tests.utils.spec_helper")
+local helper = require("reef.spec_helper")
 
 describe("utils.file-external-formatter", function()
     local mason_prettierd = "/tmp/nvim-test-data/mason/bin/prettierd"
