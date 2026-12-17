@@ -86,7 +86,7 @@ Some of my configurations (terminals etc) are using wallpapers that can be found
 [14]: fastfetch/.config/fastfetch
 [15]: nvim/.config/nvim
 [16]: idea/.ideavimrc
-[17]: nvim/.config/nvim/lua/modules/java/refactor
+[17]: https://github.com/sergii-dudar/java-refactor-resolver.nvim
 [18]: nvim/.config/nvim/lua/modules/java/junit
 [19]: https://github.com/sergii-dudar/mapstruct.nvim
 [20]: nvim/.config/nvim/lua/utils

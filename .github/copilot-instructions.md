@@ -76,7 +76,7 @@ Custom feature implementations. Java has the deepest tooling, but per-language t
 
 - `modules/java/junit/` — JUnit test runner using `junit-platform-console-standalone`. Supports test types: ALL_TESTS, FILE_TESTS, CURRENT_TEST, CURRENT_PARAMETRIZED_NUM_TEST, ALL_DIR_TESTS. Resolves parametrized test signatures via `javap`.
 - MapStruct `@Mapping` completion (blink.cmp source `mapstruct.blink`), path goto and the MapStruct-aware `gr` are the own plugin **mapstruct.nvim** (`~/tools/nvim.projects/mapstruct.nvim`, spec and options in `lua/plugins/editor/blink-cmp.lua`). It spawns an isolated Java IPC server (`mapstruct-path-explorer.jar`) for exploring field paths, types, and enum values, only in files whose class name matches `mapper_file_patterns`.
-- `modules/java/refactor/` — Auto-fixes imports (`import-fixer.lua`) and sibling references (`sibling-usage-fixer.lua`) after file renames.
+- The auto-fix of imports (`import-fixer.lua`) and sibling references (`sibling-usage-fixer.lua`) after Java file renames and moves is the own plugin **java-refactor-resolver.nvim** (`~/tools/nvim.projects/java-refactor-resolver.nvim`, module `java-refactor-resolver`, spec in `lua/plugins/editor/java-refactor-resolver.lua`). The config calls `java-refactor-resolver.integrations` only in Java projects (the plugin has no project check).
 - `modules/java/test-report/` — Java adapter: parses JUnit XML into diagnostics/signs/marks; registers with the generic core below.
 - `modules/common/test-report/` — **generic, filetype-agnostic test-report core** (parse → signs / diagnostics / output panel / tree); language adapters register with it.
 - `modules/<lang>/` — per-language test runners + report adapters: `rust/` (cargo-nextest), `go/` (`go test -json`), `python/` (pytest), `bash/` (bashunit), `lua/` (busted), `cs/`, `js/`.
@@ -89,7 +89,7 @@ Shared helper libraries following the `local M = {} ... return M` module pattern
 - `constants.lua` — Shared constants + per-language tables (`M.java`, `M.rust`, `M.go`, …)
 - `string-util.lua`, `list-util.lua` — General-purpose helpers
 - `lsp-util.lua` — generic code-action helpers
-- Shared helpers of the config and the own plugins live in **reef.nvim** (`~/tools/nvim.projects/reef.nvim`): `reef.log` (logging with file output), `reef.util` (former `common-util`), `reef.lsp` (LSP client lookup `get_client_by_name` / `get_clients_by_name`), `reef.state`, `reef.list`, `reef.string`, `reef.ui.spinner`, `reef.snacks.picker`, `reef.java.*`. Require them directly
+- Shared helpers of the config and the own plugins live in **reef.nvim** (`~/tools/nvim.projects/reef.nvim`): `reef.log` (logging with file output), `reef.util` (former `common-util`), `reef.lsp` (LSP client lookup `get_client_by_name` / `get_clients_by_name`), `reef.state`, `reef.buffer`, `reef.list`, `reef.string`, `reef.ui.spinner`, `reef.snacks.picker`, `reef.java.*`. Require them directly
 - `nio-util.lua` — Async wrappers using nvim-nio
 - `cache-util.lua` — Caching mechanism
 - `envs-util.lua` — Environment variable loading

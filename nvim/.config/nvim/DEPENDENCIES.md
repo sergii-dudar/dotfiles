@@ -35,7 +35,7 @@ Paths the config resolves on its own need these directories on `PATH`: `~/.local
 | `zip`, `tar`, `gzip` | SDKMAN, Mason archives | `zip` (tar/gzip ship with macOS) | `zip tar gzip` |
 | `rg` (ripgrep) | Snacks pickers, grug-far, Java refactor, static-import explorer | `ripgrep` | `ripgrep` |
 | `fd` | Snacks pickers, find-dir picker, Java refactor (`buffer-manager`, `mirror-sync`) | `fd` | `fd` |
-| `gsed` (GNU sed, macOS only) | Java refactor in-place rewrites (`modules/java/refactor/constants.lua`); BSD sed is incompatible | `gnu-sed` | (`sed` is GNU) |
+| `gsed` (GNU sed, macOS only) | Java refactor in-place rewrites (java-refactor-resolver.nvim, `lua/java-refactor-resolver/constants.lua`); BSD sed is incompatible | `gnu-sed` | (`sed` is GNU) |
 | `cc`, `make` | treesitter parsers, kulala.nvim tree-sitter grammar | Xcode Command Line Tools | `base-devel` |
 | `node`, `npm` | Mason npm packages (bash-ls, prettier, …), `swagger-preview.nvim` build (`npm i`) | `node` | `nodejs npm` |
 | `python3` | Mason pip packages (beautysh, sqlfluff, …), `scripts/java/gradle-language-server-stdio` | `python` | `python` |

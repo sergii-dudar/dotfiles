@@ -78,8 +78,13 @@ emits diagnostics + signs into the buffer, opens Trouble view).
 - `java/test-report/` — JUnit XML report parser, writes diagnostics + signs,
   auto-opens Trouble (`junit_diagnostics`), tree sidebar, scratch
   stdout/stderr/stacktrace split
-- `java/refactor/` — Batch fixer for moved/renamed Java files & packages
-  (ripgrep + GNU sed; `import-fixer`, `sibling-usage-fixer`)
+- The batch fixer for moved/renamed Java files & packages (ripgrep + GNU sed; `import-fixer`,
+  `sibling-usage-fixer`) is the own plugin **java-refactor-resolver.nvim** (module `java-refactor-resolver`;
+  see "Own plugins" below). Spec: `plugins/editor/java-refactor-resolver.lua` (not in `plugins/editor/java`,
+  see its comment). The plugin has no project check: the config calls `java-refactor-resolver.integrations`
+  only in Java projects — `config/autocmds.lua` (fyler autocmd), `plugins/navigation/fyler-nvim.lua`
+  (`on_rename` hook; other projects get the `Snacks.rename` LSP rename), `plugins/editor/java/jdtls-config.lua`
+  (`setup()`: neo-tree, oil.nvim, fyler.nvim) and `<leader>cR` in `java-config.lua`
 - `java/dependencies-search/` — Search/browse dependency source code via
   Snacks picker. Extracts `-sources.jar` in `~/.m2/repository/`, provides
   files/grep/explorer pickers with jdtls-aware file opening. Keymaps:
@@ -142,7 +147,8 @@ helpers), `tests/` (test-runner utilities), `ui/` (UI helpers), `linter/`, `json
 - `resource-cwd-resolver.lua` — resolve resources relative to project root
 - `indent-util.lua`, `buffer-util.lua`, `string-util.lua`,
   `list-util.lua`, `diff-util.lua`, `envs-util.lua`, `neotree-util.lua` — general (the
-  former `common-util.lua` is `reef.util`)
+  former `common-util.lua` is `reef.util`; `string-util.contains` is `reef.string`, `buffer-util.find_buf_by_path`
+  is `reef.buffer`)
 - `global-util.lua` — sets `_G.global` (loaded from `init.lua`)
 - `decode-util.lua` — `<leader>Cjb` (visual): decode the selection as a JWT (header, payload, `iat`/`nbf`/`exp` in UTC + relative, signature; JWE header only) or as base64 (JSON pretty-printed, text, binary as xxd hex dump) into a bottom scratch split closed with `q`. Lenient input: quotes, `Bearer `, URL-safe alphabet, missing padding, line wraps
 - `constants.lua` — shared constants
@@ -275,12 +281,15 @@ Pure utility code: XML parser, file operations, memoization.
 - `config/lazy.lua` sets `dev = { path = "~/tools/nvim.projects", fallback = true }`: a spec with `dev = true`
   loads the local clone, else the GitHub repo. Local plugins get no git tasks and no `lazy-lock.json` line.
 - `reef.nvim` — shared library of this config and the own plugins: `reef.log`, `reef.state`, `reef.util`,
-  `reef.lsp`, `reef.list`, `reef.string`, `reef.ui.spinner`, `reef.snacks.picker`,
+  `reef.buffer`, `reef.lsp`, `reef.list`, `reef.string`, `reef.ui.spinner`, `reef.snacks.picker`,
   `reef.java.{classpath,ts,jdtls,common}`. Require `reef.*` directly (there are no `utils.*` wrappers).
   `config/lazy.lua` puts it on the runtimepath before `require("lazy").setup()` (local clone, else a clone in
   the lazy folder; also in `performance.rtp.paths`), because some spec files require it while lazy reads the specs.
   It is also a normal `dev = true` spec, so `:Lazy update` updates the fallback clone
 - `mapstruct.nvim` — MapStruct completion, path goto and `gr` (spec in `plugins/editor/blink-cmp.lua`)
+- `java-refactor-resolver.nvim` — fixes packages, imports and usages after Java files or packages move
+  (spec in `plugins/editor/java-refactor-resolver.lua`). Its regression suite: `tests/regression/runall.sh` in
+  the plugin repo
 - `islands-colorscheme.nvim` — the `islands-dark` theme (`plugins/ui/color-schema.lua`)
 - Tests: each repo runs `busted` from its root (here: `make test`). The fake `vim` is reef.nvim
   `tests/reef/spec_helper.lua` (`require("reef.spec_helper")`); every `.busted` (also `lua/tests/.busted`)
