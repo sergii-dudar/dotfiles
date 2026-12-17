@@ -69,8 +69,9 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   plugin **mapstruct.nvim** (module `mapstruct`, blink source `mapstruct.blink`; see "Own
   plugins" below). It runs an out-of-process Java server (`mapstruct-path-explorer.jar`) over
   a Unix socket. Its lazy spec and options are in `plugins/editor/blink-cmp.lua`; the config
-  calls it from `utils/lang/java/lsp-java.lua` (gd/gr), `modules/java/diagnostics-resolver`
-  and `utils/java/jdtls-workspace-watcher.lua` (cache reset, only when already loaded)
+  calls it from `utils/lang/java/lsp-java.lua` (gd/gr) and `utils/java/jdtls-workspace-watcher.lua`
+  (cache reset, only when already loaded); diagnostics-resolver.nvim asks it for the types of
+  its MapStruct fixes
 - `java/junit/` — Custom JUnit test runner: builds
   `junit-platform-console-standalone` commands with classpath from JDTLS,
   supports single test/file/package/parametrized iterations, integrates
@@ -85,6 +86,11 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   only in Java projects — `config/autocmds.lua` (fyler autocmd), `plugins/navigation/fyler-nvim.lua`
   (`on_rename` hook; other projects get the `Snacks.rename` LSP rename), `plugins/editor/java/jdtls-config.lua`
   (`setup()`: neo-tree, oil.nvim, fyler.nvim) and `<leader>cR` in `java-config.lua`
+- The fix of the diagnostic at the cursor (`<leader>cj`: MapStruct diagnostics, jdtls clean-up hints) is the own
+  plugin **diagnostics-resolver.nvim** (module `diagnostics-resolver`; see "Own plugins" below). Its core is
+  language-agnostic: language modules (`lang/<filetype>/`, today Java with the MapStruct fixes) load by filetype.
+  Spec: `plugins/editor/diagnostics-resolver.lua` (not in `plugins/editor/java`); its `config` registers the jdtls
+  clean-up hints of `utils/java/jdtls-cleanup.lua`. `<leader>cj` is a jdtls key in `java-config.lua`
 - `java/dependencies-search/` — Search/browse dependency source code via
   Snacks picker. Extracts `-sources.jar` in `~/.m2/repository/`, provides
   files/grep/explorer pickers with jdtls-aware file opening. Keymaps:
@@ -136,7 +142,8 @@ helpers), `tests/` (test-runner utilities), `ui/` (UI helpers), `linter/`, `json
 - `project-util.lua` — Multi-file project detection (controls Neo-tree/session auto-open)
 - `lsp-util.lua` — code-action helpers (apply by title, toggle between action pairs); the LSP client lookup (`get_client_by_name` / `get_clients_by_name`) is `reef.lsp`
 - `dap-util.lua` — DAP helpers (clipboard copy of evaluated values, etc.)
-- `cache-util.lua`, `nio-util.lua` — infrastructure (the file logger is `reef.log`)
+- `cache-util.lua`, `nio-util.lua` — infrastructure (the file logger is `reef.log`; `nio-util.multi_select` is
+  `nio.wrap` around `reef.snacks.picker.multi_select`)
 - `persistent-state-util.lua` — the config's persistent key/value store: a `reef.state` store
   (`get(key, default)`, `set(key, value)`, `toggle(key, default)`) over one flat JSON object in
   `persistant.state.json` at the config root (`get` reads once into a cached table, `set`
@@ -225,9 +232,9 @@ Java helpers under `utils/java/`:
   `<CR>` applies the current or `<Tab>`-marked hunks, the ALL row everything), `:JavaCleanup!` / `<leader>jcU`
   applies directly. On save it publishes one HINT diagnostic per hunk (`java-cleanup` namespace, message
   `Clean-up: → <first new line>`) plus a notification (`:JavaCleanupHintsToggle`, `:JavaCleanupNotifyToggle`);
-  `<leader>cj` on a hint applies that hunk through `modules/java/diagnostics-resolver` (registered on the
-  `^Clean%-up: ` message pattern, re-requests before applying so a stale hint is never used). jdtls returns one
-  merged edit, so clean-up names per hunk are not available; which clean-ups take part is the
+  `<leader>cj` on a hint applies that hunk through diagnostics-resolver.nvim (`plugins/editor/diagnostics-resolver.lua`
+  registers it on the `^Clean%-up: ` message pattern, re-requests before applying so a stale hint is never used).
+  jdtls returns one merged edit, so clean-up names per hunk are not available; which clean-ups take part is the
   `java.cleanup.actions` list. `setup(opts)` in `java-config.lua` overrides `M.config`
   (`{ notify_on_save = false, hints_on_save = false }` keeps only the picker); dropping the call and the two
   `<leader>jc[uU]` keys removes the feature
@@ -290,6 +297,8 @@ Pure utility code: XML parser, file operations, memoization.
 - `java-refactor-resolver.nvim` — fixes packages, imports and usages after Java files or packages move
   (spec in `plugins/editor/java-refactor-resolver.lua`). Its regression suite: `tests/regression/runall.sh` in
   the plugin repo
+- `diagnostics-resolver.nvim` — fixes the diagnostic at the cursor (`<leader>cj`): a language-agnostic core and
+  language modules `lang/<filetype>/` (Java: the MapStruct fixes); spec in `plugins/editor/diagnostics-resolver.lua`
 - `islands-colorscheme.nvim` — the `islands-dark` theme (`plugins/ui/color-schema.lua`)
 - Tests: each repo runs `busted` from its root (here: `make test`). The fake `vim` is reef.nvim
   `tests/reef/spec_helper.lua` (`require("reef.spec_helper")`); every `.busted` (also `lua/tests/.busted`)
