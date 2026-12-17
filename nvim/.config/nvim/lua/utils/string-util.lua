@@ -2,11 +2,10 @@
 --
 -- • starts_with — check if string starts with prefix
 -- • split — split string by delimiter
--- • contains — substring check
 -- • is_not_empty — nil/empty guard
 -- • any_eq — check if string equals any in a list
 --
--- split_by_last_dot moved to reef.nvim (`reef.string`), the shared library of this config and
+-- split_by_last_dot and contains moved to reef.nvim (`reef.string`), the shared library of this config and
 -- the own plugins.
 
 local M = {}
@@ -19,11 +18,6 @@ end
 --- Split a string by a delimiter.
 function M.split(str, delimiter)
     return vim.split(str, delimiter, { plain = true })
-end
-
---- Check whether a string contains a substring.
-function M.contains(str, substr)
-    return string.find(str, substr, 1, true)
 end
 
 --- Check whether a string is not nil or empty.

@@ -19,6 +19,7 @@ local M = {}
 -- local class_name, line_number = arg:match("([^:]+):?(%d*)")
 local list_util = require("utils.list-util")
 local reef_list = require("reef.list")
+local reef_string = require("reef.string")
 local util = require("reef.util")
 local lsp_util = require("reef.lsp")
 local string_util = require("utils.string-util")
@@ -678,11 +679,11 @@ function M.convert_markdown_links_to_references(markdown_text)
         return markdown_text
     end
     if
-        not string_util.contains(markdown_text, "jdt://") --[[ and not string_util.contains(markdown_text, "file://") ]]
+        not reef_string.contains(markdown_text, "jdt://") --[[ and not reef_string.contains(markdown_text, "file://") ]]
     then
         return markdown_text
     end
-    if string_util.contains(markdown_text, "[0]: ") then
+    if reef_string.contains(markdown_text, "[0]: ") then
         -- can be already converted (cached as in case blink.cmp documentation)
         return markdown_text
     end

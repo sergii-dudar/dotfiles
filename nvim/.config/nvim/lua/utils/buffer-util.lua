@@ -1,13 +1,15 @@
 -- Buffer management utilities: list active buffers, open/close/focus by path.
 --
 -- • get_active_ls_buffers — list loaded work-filetype buffers (like :ls)
--- • find_buf_by_path — find buffer number by file path
 -- • close_buffer_by_path — close a buffer matching a path
 -- • open_buffer_by_path — open or focus a buffer by path
 -- • focus_right_if_neotree — move focus right when neo-tree is active
 -- • open_scratch_split — open a scratch split buffer with given content
+--
+-- find_buf_by_path moved to reef.nvim (`reef.buffer`), the shared library of this config and the own plugins.
 
 local window_util = require("utils.nvim.window-util")
+local reef_buffer = require("reef.buffer")
 local M = {}
 
 local work_buffer_types = {
@@ -36,24 +38,9 @@ function M.get_active_ls_buffers()
     return active_buffers
 end
 
----@return integer|nil
-function M.find_buf_by_path(path)
-    path = vim.fn.fnamemodify(path, ":p")
-    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.api.nvim_buf_is_loaded(buf) then
-            local name = vim.api.nvim_buf_get_name(buf)
-            if name ~= "" and vim.fn.fnamemodify(name, ":p") == path then
-                return buf
-            end
-        end
-    end
-
-    return nil
-end
-
 --- Close the buffer matching the given path.
 function M.close_buffer_by_path(path)
-    local buf = M.find_buf_by_path(path)
+    local buf = reef_buffer.find_buf_by_path(path)
     if buf then
         vim.api.nvim_buf_delete(buf, { force = false })
         return true

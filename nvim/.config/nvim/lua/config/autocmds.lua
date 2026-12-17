@@ -262,7 +262,7 @@ vim.api.nvim_create_autocmd("BufWinEnter", {
 
 -- Fyler.nvim: process registered Java refactoring changes on buffer close
 if require("utils.java.java-common").is_java_project() then
-    require("modules.java.refactor.integrations").setup_fyler_autocmd()
+    require("java-refactor-resolver.integrations").setup_fyler_autocmd()
 end
 
 -------------------------------------------------------

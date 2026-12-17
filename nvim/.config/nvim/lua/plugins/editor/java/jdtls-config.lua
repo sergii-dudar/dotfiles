@@ -412,7 +412,7 @@ return {
             bundles = dedupe_bundles(bundles)
 
             -- Java refactor file manager integrations (neo-tree, oil.nvim, snacks rename)
-            require("modules.java.refactor.integrations").setup()
+            require("java-refactor-resolver.integrations").setup()
 
             opts.is_config_updated = false
             opts.on_attach = function(args)

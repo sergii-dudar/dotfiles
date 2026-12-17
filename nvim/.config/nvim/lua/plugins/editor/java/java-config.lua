@@ -92,7 +92,7 @@ return {
                     -- stylua: ignore
                     keys = {
                         { "<leader>cI", function() require("utils.java.java-import-util").import_class_and_replace() end,  desc = "[I]mport fqn class package and apply simple name" },
-                        { "<leader>cR", function() require("modules.java.refactor.integrations").snacks_rename_current() end, desc = "Rename File (Java)" },
+                        { "<leader>cR", function() require("java-refactor-resolver.integrations").snacks_rename_current() end, desc = "Rename File (Java)" },
                         -- { "<leader>ci", function() require("utils.lsp-util").code_action.apply("Add all missing imports") end, desc = "Add all missing imports [jdtls]", }),
                         { "<leader>ce", function() require("utils.lsp-util").code_action.toggle("Change body expression to block", "Change body block to expression") end, desc = "Toggle method body block/expressionn [jdtls]" },
                         { "<leader>ci", function() require("utils.lang.java.lsp-java").resolve_imports() end, desc = "Resolve imports [jdtls]" },

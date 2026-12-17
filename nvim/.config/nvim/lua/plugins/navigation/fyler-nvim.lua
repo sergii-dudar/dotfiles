@@ -30,7 +30,13 @@ return {
         -- Event hooks for custom behavior (on_highlight, on_delete, on_rename)
         hooks = {
             on_rename = function(src, dst)
-                require("modules.java.refactor.integrations").fyler_on_rename(src, dst)
+                -- Java project: java-refactor-resolver.nvim registers the move and fixes packages/imports when
+                -- fyler closes (its BufUnload autocmd). Other projects: LSP file rename through Snacks.
+                if require("utils.java.java-common").is_java_project() then
+                    require("java-refactor-resolver.integrations").fyler_on_rename(src, dst)
+                else
+                    Snacks.rename.on_rename_file(src, dst)
+                end
             end,
         },
         -- Whether to skip confirmation for "simple" mutations. A simple mutation
