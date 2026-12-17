@@ -3,8 +3,8 @@
 
 local config = require("modules.java.mapstruct.config")
 local ipc_client = require("modules.java.mapstruct.ipc_client")
-local classpath_util = require("utils.java.jdtls-classpath-util")
-local logging_util = require("utils.logging-util")
+local classpath_util = require("reef.java.classpath")
+local logging_util = require("reef.log")
 local log = logging_util.new({ name = "MapStruct.Server", filename = "mapstruct-source.log" })
 
 local M = {}

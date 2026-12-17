@@ -6,9 +6,9 @@
 
 require("modules.common.test-report.types")
 local registry = require("modules.common.test-report.registry")
-local spinner = require("utils.ui.spinner")
+local spinner = require("reef.ui.spinner")
 local nio = require("nio")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

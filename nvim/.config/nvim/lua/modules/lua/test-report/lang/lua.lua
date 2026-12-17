@@ -11,7 +11,7 @@
 -- or `it.skip` / `it.pending` (busted DSL).
 
 local json_parser = require("modules.lua.test-report.json-parser")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-lua",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

@@ -8,7 +8,7 @@
 -- only, so for a build file the client is found through its workspace root instead of the buffer.
 local M = {}
 
-local lsp_util = require("utils.lsp-util")
+local lsp_util = require("reef.lsp")
 
 -- file names jdtls treats as build files of the Maven and Gradle importers
 local BUILD_FILES = {

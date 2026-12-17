@@ -7,7 +7,7 @@
 local home = os.getenv("HOME")
 local java_dir = vim.fn.glob(home .. "/.sdkman/candidates/java/current")
 local java_bin = java_dir .. "/bin/java"
-local java_ts_util = require("utils.java.java-ts-util")
+local java_ts_util = require("reef.java.ts")
 local project_name_resolver = require("utils.java.project_name_resolver")
 
 local M = {}
@@ -47,7 +47,7 @@ function M.run_current_main_class()
         return
     end
 
-    local classpath = require("utils.java.jdtls-classpath-util").get_classpath_for_main_method_table()
+    local classpath = require("reef.java.classpath").get_classpath_for_main_method_table()
     local module_name = project_name_resolver.resolve_project_name()
     -- require("utils.java.project_name_resolver").resolve_project_name()
     -- print(project_name_resolver.resolve_project_name())

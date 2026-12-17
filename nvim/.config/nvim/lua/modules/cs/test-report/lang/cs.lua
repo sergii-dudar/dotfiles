@@ -13,7 +13,7 @@
 
 local trx_xml = require("modules.cs.test-report.trx-xml")
 local cs_ts = require("modules.cs.cs-ts-util")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-cs",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

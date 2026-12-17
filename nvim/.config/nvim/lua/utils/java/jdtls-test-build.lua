@@ -14,8 +14,8 @@
 local M = {}
 
 local nio = require("nio")
-local spinner = require("utils.ui.spinner")
-local log = require("utils.logging-util").new({
+local spinner = require("reef.ui.spinner")
+local log = require("reef.log").new({
     name = "jdtls-test-build",
     filename = "jdtls-status.log",
     level = vim.log.levels.DEBUG,

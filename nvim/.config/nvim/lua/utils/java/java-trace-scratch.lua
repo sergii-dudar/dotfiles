@@ -95,7 +95,7 @@ function M.openStackTraceScratch()
                     "<cr>",
                     function(self)
                         -- normalize_trace_buffer(self.buf)
-                        local common = require("utils.common-util")
+                        local common = require("reef.util")
                         local stack_trace = common.get_buffer_text(self.buf)
                         send_trace_to_qflist(self, stack_trace)
                     end,
@@ -106,7 +106,7 @@ function M.openStackTraceScratch()
                     -- "<leader>v",
                     "<cr>",
                     function(self)
-                        local common = require("utils.common-util")
+                        local common = require("reef.util")
                         local stack_trace = common.get_visual_selection()
                         send_trace_to_qflist(self, stack_trace)
                     end,

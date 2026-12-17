@@ -10,7 +10,7 @@
 -- output to the console.
 
 local lang_runner_resolver = require("plugins.overseer.tasks.lang-runner-resolver")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "dap-ctrl-component",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

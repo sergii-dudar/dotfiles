@@ -13,7 +13,7 @@
 ---
 --- URI format: `jdt://jarentry/{entry_path}?={project}/{escaped_jar}={maven_metadata}`.
 
-local lsp_util = require("utils.lsp-util")
+local lsp_util = require("reef.lsp")
 
 local M = {}
 

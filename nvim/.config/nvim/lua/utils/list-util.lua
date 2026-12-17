@@ -1,24 +1,13 @@
 -- List/table searching and filtering utilities.
 --
--- • findFirst — find first element matching predicate
 -- • findAll — collect all elements matching predicate
 -- • any_match — check if target string contains any substring from list
 -- • find_by — find element by key-value match
--- • to_unique_list — deduplicate a list
+--
+-- findFirst and to_unique_list moved to reef.nvim (`reef.list`), the shared library of this
+-- config and the own plugins.
 
 local M = {}
-
----@param tbl [table]
----@param predicate function(table)
----@return table|nil
-function M.findFirst(tbl, predicate)
-    for _, v in ipairs(tbl) do
-        if predicate(v) then
-            return v
-        end
-    end
-    return nil
-end
 
 --- Find all by filter function
 ---@param tbl [table]
@@ -51,21 +40,6 @@ function M.find_by(tbl, key, value)
             return subtable
         end
     end
-end
-
---- Return a deduplicated copy of a list.
-function M.to_unique_list(tbl)
-    local seen_map = {}
-    local unique = {}
-
-    for _, v in ipairs(tbl) do
-        if not seen_map[v] then
-            seen_map[v] = true
-            table.insert(unique, v)
-        end
-    end
-
-    return unique
 end
 
 return M

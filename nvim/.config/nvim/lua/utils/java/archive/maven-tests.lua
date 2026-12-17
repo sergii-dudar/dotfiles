@@ -1,6 +1,6 @@
 local M = {}
 
-local java_ts_util = require("utils.java.java-ts-util")
+local java_ts_util = require("reef.java.ts")
 
 local function get_test_runner(test_name, debug)
     if debug then

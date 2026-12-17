@@ -15,7 +15,7 @@ local function extend_or_override(config, custom, ...)
     return config
 end
 
-local logger = require("utils.logging-util").new({
+local logger = require("reef.log").new({
     name = "jdtls-config",
     filename = "jdtls-config.log",
 })

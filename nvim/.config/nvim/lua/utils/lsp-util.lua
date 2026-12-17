@@ -1,46 +1,13 @@
--- LSP client lookup helpers.
+-- LSP code-action helpers.
 --
--- • get_clients_by_name — get all LSP clients by name (optionally buffer-scoped)
--- • get_client_by_name — get the first LSP client by name (optionally buffer-scoped)
--- • get_client_id_by_name — get LSP client ID by name
+-- • code_action.resolve_context — apply the first code action matching the highest-priority pattern
+-- • code_action.toggle — apply whichever of two code actions is offered
+-- • code_action.apply — apply the code action matching a pattern
 --
--- These wrap the built-in `vim.lsp.get_clients` (the canonical lookup API since
--- nvim 0.10) and are the single, preferred way to resolve a client by name.
+-- The client lookups (get_clients_by_name, get_client_by_name, get_client_id_by_name) moved to
+-- reef.nvim (`reef.lsp`), the shared library of this config and the own plugins.
 
 local M = {}
-
---- Get all LSP clients matching `name`, optionally scoped to a buffer.
----@param name string client name (e.g. "jdtls")
----@param opts? { bufnr?: integer } extra filters forwarded to vim.lsp.get_clients
----@return vim.lsp.Client[]
-function M.get_clients_by_name(name, opts)
-    local filter = vim.tbl_extend("force", opts or {}, { name = name })
-    return vim.lsp.get_clients(filter)
-end
-
---- Get the first LSP client matching `name`, optionally scoped to a buffer.
----@param name string client name (e.g. "jdtls")
----@param opts? { bufnr?: integer } extra filters forwarded to vim.lsp.get_clients
----@return vim.lsp.Client|nil
-function M.get_client_by_name(name, opts)
-    return M.get_clients_by_name(name, opts)[1]
-end
-
---[[ function M.get_client_id_by_name(name)
-    local clients = vim.lsp.get_clients()
-    for client_id, client in pairs(clients) do
-        if client.name == name then
-            return client_id
-        end
-    end
-    return nil -- Return nil if no client with the specified name is found
-end ]]
-
----@return integer|nil
-function M.get_client_id_by_name(name)
-    local client = M.get_client_by_name(name)
-    return client and client.id or nil
-end
 
 local LspCodeAction = function()
     return {

@@ -3,7 +3,7 @@
 --
 -- Test id convention: "<abs_file_path>#<desc1::desc2::...::it_name>"
 
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-lua-parser",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

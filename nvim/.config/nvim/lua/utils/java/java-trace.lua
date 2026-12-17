@@ -12,10 +12,11 @@
 local M = {}
 
 local stacktrace_ns = vim.api.nvim_create_namespace("StackTraceNs")
-local common = require("utils.common-util")
+local common = require("reef.util")
 local java_util = require("utils.java.java-common")
 local jdtls_util = require("utils.java.jdtls-util")
-local lsp_util = require("utils.lsp-util")
+local reef_jdtls = require("reef.java.jdtls")
+local lsp_util = require("reef.lsp")
 
 local project_link_color = "#1E90FF"
 local ex_link_color = "#8A2BE2"
@@ -172,7 +173,7 @@ local parse_java_stack_trace = function(trace, result_callback)
         end
         result_callback(loc_result_items)
     else
-        jdtls_util.jdt_load_unique_class_list(jdt_classes, function(jdt_results_items_map)
+        reef_jdtls.jdt_load_unique_class_list(jdt_classes, function(jdt_results_items_map)
             local all_result_items = {}
             local n = 0
             for i, parsed in ipairs(parsed_trace) do

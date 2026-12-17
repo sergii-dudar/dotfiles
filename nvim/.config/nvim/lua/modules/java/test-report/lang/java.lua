@@ -1,6 +1,6 @@
 local java_util = require("utils.java.java-common")
 local junit_xml = require("modules.java.test-report.junit-xml")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-java",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

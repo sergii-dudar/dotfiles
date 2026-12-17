@@ -3,7 +3,7 @@
 local M = {}
 
 local string_util = require("utils.string-util")
-local logging = require("utils.logging-util")
+local logging = require("reef.log")
 
 -- Create logger for java refactoring
 M.log = logging.new({ name = "java-refactor", filename = "java-refactor.log" })

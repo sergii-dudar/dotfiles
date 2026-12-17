@@ -25,8 +25,8 @@ end
 
 ---@param is_debug boolean|nil
 function build_java_cmd(is_debug)
-    local classpath = require("utils.java.jdtls-classpath-util").get_classpath_for_main_method()
-    local class_name = require("utils.java.java-ts-util").get_class_name()
+    local classpath = require("reef.java.classpath").get_classpath_for_main_method()
+    local class_name = require("reef.java.ts").get_class_name()
     if not class_name then
         vim.notify("❌ Could not determine current class name for debug", vim.log.levels.WARN)
         return {}
@@ -111,7 +111,7 @@ local CURSOR_BOUND_TEST_TYPES = {
 --- Whether the current Java file/class should be treated as a JUnit test target.
 ---@return boolean
 local function is_test_file_context()
-    local java_ts = require("utils.java.java-ts-util")
+    local java_ts = require("reef.java.ts")
     -- src/test path is the strongest signal; treesitter annotations cover the
     -- (rare) test class kept outside a test source root.
     return require("utils.java.java-common").is_test_file() or java_ts.class_has_test_methods()
@@ -120,7 +120,7 @@ end
 --- Decide whether the current Java method can be run through the test runner.
 ---@return boolean, string|nil
 local function can_test_current_method()
-    local java_ts = require("utils.java.java-ts-util")
+    local java_ts = require("reef.java.ts")
     if java_ts.is_test_method_at_cursor() then
         return true
     end
@@ -139,7 +139,7 @@ end
 --- Decide whether the current Java file can be run through the test runner.
 ---@return boolean, string|nil
 local function can_test_current_file()
-    local java_ts = require("utils.java.java-ts-util")
+    local java_ts = require("reef.java.ts")
     if java_ts.is_main_method_at_cursor() then
         return false, "✋ Cursor is in main method — use <leader>r… (run/debug), not <leader>t…"
     end
@@ -160,7 +160,7 @@ M.run_guard = {
     -- Gate <leader>r… (run/debug current as a main class).
     --- Decide whether the current Java file can be run as a main class.
     can_run = function()
-        local java_ts = require("utils.java.java-ts-util")
+        local java_ts = require("reef.java.ts")
         if not is_test_file_context() then
             return true
         end

@@ -10,7 +10,7 @@
 -- describe-chain group are taken from the jest report and cached per id.
 
 local jest_json = require("modules.js.test-report.jest-json")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-js",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

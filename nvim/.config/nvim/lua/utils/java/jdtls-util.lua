@@ -1,8 +1,6 @@
 -- JDTLS workspace/symbol operations: open classes, parse jdt:// links, find implementations.
 --
 -- • jdt_load_workspace_symbol_sync_nio — resolve symbol FQN via workspace/symbol (nio async)
--- • jdt_load_unique_class_list — batch-resolve multiple classes via JDTLS
--- • jdt_load_unique_class — resolve a single class name to its location
 -- • jdt_open_class — open a class by name and optionally jump to line
 -- • parse_jdt_link — decode an encoded jdt:// URI to class + line
 -- • extract_and_open_first_jdt_link — open first jdt link from text
@@ -20,8 +18,9 @@
 local M = {}
 -- local class_name, line_number = arg:match("([^:]+):?(%d*)")
 local list_util = require("utils.list-util")
-local util = require("utils.common-util")
-local lsp_util = require("utils.lsp-util")
+local reef_list = require("reef.list")
+local util = require("reef.util")
+local lsp_util = require("reef.lsp")
 local string_util = require("utils.string-util")
 local cache_util = require("utils.cache-util")
 local java_common = require("utils.java.java-common")
@@ -96,7 +95,7 @@ local handle_jdt_load_workspace_symbol_response = function(symbol, response)
     -- If multiple results, try to find the one that is a Class (Kind 5) or Interface (Kind 11)
     local target = nil
     --[[ if #result > 1 then
-		local single_result = list_util.findFirst(result, function(item)
+		local single_result = reef_list.findFirst(result, function(item)
 			return string_util.starts_with(item.containerName, class_package) and item.name == simple_class_name
 		end)
 
@@ -169,96 +168,9 @@ end
 -- lua require("utils.java.jdtls-util").jdt_open_class("TestTransferDirection")
 -- lua require("utils.java.jdtls-util").jdt_open_class("AccountBalancesArrayResponse")
 
----@param class_names [string]
----@param handler function([table])
-function M.jdt_load_unique_class_list(class_names, handler)
-    local all_items = {}
-    class_names = list_util.to_unique_list(class_names)
-    local pending = #class_names
-
-    -- Request LSP to find the symbol
-    local jdtls_client = lsp_util.get_client_by_name("jdtls")
-
-    if not jdtls_client then
-        vim.notify("⚠️ JDTLS is not connected to current buffer to resolve symbol request")
-        return
-    end
-
-    -- vim.notify("✅ Jdtls items to load " .. pending)
-
-    for _, class_name in ipairs(class_names) do
-        if not class_name or class_name == "" then
-            vim.notify("Please provide a class name.", vim.log.levels.WARN)
-            return
-        end
-
-        -- vim.lsp.buf_request(0, "workspace/symbol", { query = class_name }, function(err, result, _, _)
-
-        local class_name_query = vim.split(class_name, "%$")[1] -- we need only top level class, to position we have linenumber
-        -- For abbreviated class paths, expand abbreviated segments to wildcards for JDTLS query
-        if java_common.has_abbreviated_segments(class_name_query) then
-            class_name_query = java_common.build_abbreviated_query(class_name_query)
-        end
-        -- vim.notify("requesting " .. class_name_query)
-        jdtls_client:request("workspace/symbol", { query = class_name_query }, function(err, result, ctx)
-            pending = pending - 1
-
-            if err then
-                vim.notify("⚠️ Error: " .. tostring(err), vim.log.levels.WARN)
-                return
-            end
-            if not result or vim.tbl_isempty(result) then
-                vim.notify("⚠️ Class not found: " .. class_name_query, vim.log.levels.WARN)
-                return
-            end
-
-            -- dd(result)
-            -- Filter for exact matches or the best candidate (usually the first Class/Interface)
-            -- Note: might add filtering if we get too many results
-
-            -- If multiple results, try to find the one that is a Class (Kind 5) or Interface (Kind 11)
-            local target = nil
-            -- dd(result)
-            if #result > 1 then
-                local class_package, simple_class_name = string_util.split_by_last_dot(class_name)
-
-                local single_result = list_util.findFirst(result, function(item)
-                    return java_common.abbreviated_package_matches(class_package, item.containerName)
-                        and item.name == simple_class_name
-                end)
-
-                if single_result then
-                    target = single_result
-                else
-                    vim.notify(
-                        "⚠️ Found more than one lsp symbols, and not found unique by qualifier, first will be picked"
-                    )
-                    target = result[1]
-                end
-            else
-                target = result[1]
-            end
-            target.name = class_name
-            -- dd({ formater = build_fqn(target) })
-
-            -- table.insert(all_items, target)
-            all_items[class_name] = target
-
-            if pending == 0 then
-                -- vim.notify("✅ Jdtls items successfully loaded " .. #all_items)
-                handler(all_items)
-            end
-        end)
-    end
-end
-
----@param class_name string
----@param handler function(table)
-function M.jdt_load_unique_class(class_name, handler)
-    M.jdt_load_unique_class_list({ class_name }, function(responseList)
-        handler(responseList[class_name])
-    end)
-end
+-- jdt_load_unique_class_list and jdt_load_unique_class moved to reef.nvim (`reef.java.jdtls`), the shared
+-- library of this config and the own plugins.
+local reef_jdtls = require("reef.java.jdtls")
 
 --- Open a class with JDTLS and optionally jump to a line.
 function M.jdt_open_class(class_name, line_number)
@@ -269,7 +181,7 @@ function M.jdt_open_class(class_name, line_number)
     line_number = line_number or 0
 
     -- vim.lsp.buf_request(0, "workspace/symbol", { query = class_name }, function(err, result, _, _)
-    M.jdt_load_unique_class(class_name, function(result)
+    reef_jdtls.jdt_load_unique_class(class_name, function(result)
         -- Open the file and jump to the position
         vim.lsp.util.show_document(result.location, "utf-8", { focus = true })
 
@@ -476,7 +388,7 @@ function M.jdt_find_implementations_sync(abstract_class_fqn, timeout_ms)
     end
 
     -- Find the exact match by FQN
-    local target = list_util.findFirst(resp.result, function(s)
+    local target = reef_list.findFirst(resp.result, function(s)
         return build_fqn(s) == abstract_class_fqn
     end) or resp.result[1]
 
@@ -527,7 +439,7 @@ function M.jdt_find_implementations_nio(abstract_class_fqn)
     end
 
     -- Find the exact match by FQN
-    local target = list_util.findFirst(symbols, function(s)
+    local target = reef_list.findFirst(symbols, function(s)
         return build_fqn(s) == abstract_class_fqn
     end) or symbols[1]
 
@@ -578,7 +490,7 @@ function M.jdt_find_implementations(abstract_class_fqn, handler)
             return handler({})
         end
 
-        local target = list_util.findFirst(symbols, function(s)
+        local target = reef_list.findFirst(symbols, function(s)
             return build_fqn(s) == abstract_class_fqn
         end) or symbols[1]
 
@@ -742,7 +654,7 @@ function M.open_fqn_under_cursor_with_handler(handler)
         return
     end
 
-    M.jdt_load_unique_class(fqn, function(result)
+    reef_jdtls.jdt_load_unique_class(fqn, function(result)
         if not result then
             vim.notify("⚠️ Could not resolve class: " .. fqn, vim.log.levels.WARN)
             return

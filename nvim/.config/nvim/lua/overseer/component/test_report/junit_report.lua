@@ -1,5 +1,5 @@
 local test_report = require("modules.java.test-report")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-component",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

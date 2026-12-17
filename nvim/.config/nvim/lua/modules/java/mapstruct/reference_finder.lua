@@ -53,12 +53,12 @@
 -- `utils/lang/java/lsp-java.lua`; defers to `opts.fallback` when there is no jdtls
 -- client / no symbol under the cursor.
 
-local lsp_util = require("utils.lsp-util")
-local java_ts = require("utils.java.java-ts-util")
-local picker_util = require("utils.snacks-pickers-util")
+local lsp_util = require("reef.lsp")
+local java_ts = require("reef.java.ts")
+local picker_util = require("reef.snacks.picker")
 local reference_resolver = require("modules.java.mapstruct.reference_resolver")
-local spinner = require("utils.ui.spinner")
-local logging_util = require("utils.logging-util")
+local spinner = require("reef.ui.spinner")
+local logging_util = require("reef.log")
 local state = require("utils.persistent-state-util")
 local log = logging_util.new({ name = "MapStructRefs", filename = "mapstruct-source.log" })
 
@@ -362,7 +362,7 @@ local function open_picker(mapping_items, native_items, scope_tag)
         actions = {
             -- A `@Mapping` / reference can live in a `jdt://` (decompiled library) mapper,
             -- whose source loads asynchronously; keep the jump position honest so we don't
-            -- get parked on line 1 (see snacks-pickers-util.reposition_after_jump).
+            -- get parked on line 1 (see reef.snacks.picker.reposition_after_jump).
             confirm = picker_util.confirm_with_reposition,
             -- Flip the session-persistent flag so the choice carries to later pickers.
             toggle_tests = function(picker)

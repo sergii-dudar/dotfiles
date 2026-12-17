@@ -22,7 +22,7 @@
 --   walk up `mod <name> { ... }` nesting tree-sitter-style.
 
 local nextest_xml = require("modules.rust.test-report.nextest-xml")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-rust",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

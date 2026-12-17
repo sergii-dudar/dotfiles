@@ -1,11 +1,11 @@
 local java_util = require("utils.java.java-common")
-local java_ts = require("utils.java.java-ts-util")
+local java_ts = require("reef.java.ts")
 local javap_util = require("utils.java.javap-util")
 local jdtls_util = require("utils.java.jdtls-util")
 local string_util = require("utils.string-util")
 local nio_util = require("utils.nio-util")
--- local common_util = require("utils.common-util")
-local jdtls_classpath = require("utils.java.jdtls-classpath-util")
+-- local common_util = require("reef.util")
+local jdtls_classpath = require("reef.java.classpath")
 
 local M = {}
 
@@ -393,7 +393,7 @@ function build_junit_tests_cmd(context)
             task.last_test.type == task.test_type.CURRENT_TEST
             or task.last_test.type == task.test_type.CURRENT_PARAMETRIZED_NUM_TEST
         then
-            local classpath = require("utils.java.jdtls-classpath-util").get_classpath_for_main_method({
+            local classpath = require("reef.java.classpath").get_classpath_for_main_method({
                 scope = "test",
                 bufnr = task.last_test.bufnr,
             })
@@ -437,7 +437,7 @@ function build_junit_tests_cmd(context)
         return { cmd = { "echo", "Wrong test selector context!" } }
     end
 
-    local classpath = require("utils.java.jdtls-classpath-util").get_classpath_for_main_method({ scope = "test" })
+    local classpath = require("reef.java.classpath").get_classpath_for_main_method({ scope = "test" })
     if not classpath then
         vim.notify("Could not resolve test classpath from jdtls (not ready?)", vim.log.levels.WARN)
         return { cmd = { "echo", "Could not resolve test classpath from jdtls" } }

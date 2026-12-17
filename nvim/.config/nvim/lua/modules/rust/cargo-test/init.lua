@@ -25,7 +25,7 @@
 --       ~/.cache/nvim/test-report/nextest.toml
 
 local nio_util = require("utils.nio-util")
-local lsp_util = require("utils.lsp-util")
+local lsp_util = require("reef.lsp")
 
 local M = {}
 

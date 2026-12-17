@@ -7,7 +7,7 @@
 
 local M = {}
 
-local logging = require("utils.logging-util")
+local logging = require("reef.log")
 local consts = require("modules.java.refactor.constants")
 local log = logging.new({ name = "sibling-usage-fixer", filename = "java-refactor.log" })
 

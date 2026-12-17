@@ -7,7 +7,7 @@
 local M = {}
 
 local maven_util = require("utils.java.maven-util")
-local spinner = require("utils.ui.spinner")
+local spinner = require("reef.ui.spinner")
 local java_util = require("utils.java.java-common")
 local constants = require("utils.constants")
 

@@ -165,7 +165,7 @@ local MAPPER_PATTERN = [[@(org\.mapstruct\.)?Mapper\b]]
 
 local BUILD_FILES = { "pom.xml", "build.gradle", "build.gradle.kts" }
 
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "jdtls.status",
     filename = "jdtls-status.log",
     level = vim.log.levels.INFO,
@@ -726,7 +726,7 @@ function M.setup(client, bufnr)
             log.fmt_warn("client_id=%d could not refresh blink (%s): %s", client.id, why, tostring(recovery))
         end
 
-        local classpath_util = package.loaded["utils.java.jdtls-classpath-util"]
+        local classpath_util = package.loaded["reef.java.classpath"]
         if classpath_util and classpath_util.clear_cache then
             pcall(classpath_util.clear_cache)
         end

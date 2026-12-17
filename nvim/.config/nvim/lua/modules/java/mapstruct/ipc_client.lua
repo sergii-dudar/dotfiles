@@ -2,7 +2,7 @@
 -- Handles Unix domain socket communication with the Java server
 
 local mapstruct_config = require("modules.java.mapstruct.config")
-local log = require("utils.logging-util").new({ name = "MapStruct.IPC", filename = "mapstruct-source.log" })
+local log = require("reef.log").new({ name = "MapStruct.IPC", filename = "mapstruct-source.log" })
 
 local M = {}
 

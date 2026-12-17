@@ -21,7 +21,7 @@
 
 local xml = require("lib.xml")
 local file = require("lib.file")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-bash-xml",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

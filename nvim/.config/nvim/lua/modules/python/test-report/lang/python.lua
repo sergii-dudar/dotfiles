@@ -9,7 +9,7 @@
 -- `invocations` array contains one entry per parametrize case.
 
 local junit_xml = require("modules.python.test-report.junit-xml")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-python",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

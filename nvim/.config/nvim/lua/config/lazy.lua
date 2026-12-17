@@ -14,11 +14,41 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- Own plugins live in this folder (see `dev` below).
+local dev_path = vim.fn.expand("~/tools/nvim.projects")
+
+-- reef.nvim: the shared library of this config and the own plugins. The `utils.*` wrappers require it,
+-- and some spec files load those while lazy reads the specs, before lazy puts any plugin on the rtp. So
+-- it is put on the rtp here, like lazy.nvim itself: the local clone in `dev_path`, else a GitHub clone
+-- in lazy's plugin folder. `performance.rtp.paths` keeps it there through lazy's rtp reset, and the
+-- `reef.nvim` spec (`dev = true`, same folders) lets `:Lazy update` update that clone.
+local reefpath = dev_path .. "/reef.nvim"
+if not (vim.uv or vim.loop).fs_stat(reefpath) then
+    reefpath = vim.fn.stdpath("data") .. "/lazy/reef.nvim"
+    if not (vim.uv or vim.loop).fs_stat(reefpath) then
+        local reefrepo = "https://github.com/sergii-dudar/reef.nvim.git"
+        local out = vim.fn.system({ "git", "clone", "--filter=blob:none", reefrepo, reefpath })
+        if vim.v.shell_error ~= 0 then
+            vim.api.nvim_echo({
+                { "Failed to clone reef.nvim:\n", "ErrorMsg" },
+                { out, "WarningMsg" },
+                { "\nPress any key to exit..." },
+            }, true, {})
+            vim.fn.getchar()
+            os.exit(1)
+        end
+    end
+end
+vim.opt.rtp:prepend(reefpath)
+
 require("lazy").setup({
     -- stylua: ignore
     spec = {
         -- add LazyVim and import its plugins
         { "LazyVim/LazyVim", import = "lazyvim.plugins" },
+
+        -- shared library of this config and the own plugins (on the rtp already, see reefpath above)
+        { "sergii-dudar/reef.nvim", dev = true, lazy = true },
 
         -- import any extras modules here
 
@@ -129,7 +159,7 @@ require("lazy").setup({
     -- Own plugins: a spec with `dev = true` loads from `<path>/<repo name>` (no git pull, not in lazy-lock.json).
     -- Without that folder (another machine) lazy clones the plugin from GitHub instead.
     dev = {
-        path = "~/tools/nvim.projects",
+        path = dev_path,
         fallback = true,
     },
     --install = { colorscheme = { "tokyonight", "habamax" } },
@@ -141,6 +171,8 @@ require("lazy").setup({
     }, -- automatically check for plugin updates
     performance = {
         rtp = {
+            -- added after lazy's rtp reset: reef.nvim must be on the rtp while lazy reads the specs
+            paths = { reefpath },
             -- disable some rtp plugins
             disabled_plugins = {
                 "gzip",

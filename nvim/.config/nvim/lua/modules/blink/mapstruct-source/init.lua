@@ -3,7 +3,7 @@
 -- This is a thin wrapper around the isolated MapStruct module
 
 local mapstruct = require("modules.java.mapstruct")
-local logging_util = require("utils.logging-util")
+local logging_util = require("reef.log")
 local log = logging_util.new({ name = "MapStruct.BlinkSource", filename = "mapstruct-source.log" })
 
 --- @class blink.cmp.Source

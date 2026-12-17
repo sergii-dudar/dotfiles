@@ -10,7 +10,7 @@
 
 local registry = require("modules.common.test-report.registry")
 local nio_util = require("utils.nio-util")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-view",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

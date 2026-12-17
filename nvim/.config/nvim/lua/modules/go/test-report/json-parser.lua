@@ -21,7 +21,7 @@
 --   (matches the parametrized-aggregation behavior used for Rust).
 
 local file = require("lib.file")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-go-json",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

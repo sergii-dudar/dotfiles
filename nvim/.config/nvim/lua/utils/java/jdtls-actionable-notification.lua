@@ -18,7 +18,7 @@
 -- settings.json, here the notification names the key in jdtls-config-util.lua that makes the choice permanent.
 local M = {}
 
-local logger = require("utils.logging-util").new({
+local logger = require("reef.log").new({
     name = "jdtls-actionable",
     filename = "jdtls-actionable.log",
 })

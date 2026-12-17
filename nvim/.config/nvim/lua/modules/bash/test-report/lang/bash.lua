@@ -7,7 +7,7 @@
 -- junit-xml.lua maps them back via treesitter discovery of the source file.
 
 local junit_xml = require("modules.bash.test-report.junit-xml")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-bash",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

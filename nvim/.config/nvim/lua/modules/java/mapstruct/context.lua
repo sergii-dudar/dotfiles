@@ -1,7 +1,7 @@
 -- Context Parser for MapStruct Completion using Treesitter
 -- Extracts class name and path expression from the current buffer
 
-local log = require("utils.logging-util").new({ name = "MapStruct.Context", filename = "mapstruct-source.log" })
+local log = require("reef.log").new({ name = "MapStruct.Context", filename = "mapstruct-source.log" })
 
 local M = {}
 
@@ -863,7 +863,7 @@ local function resolve_type_fqn(type_name, direct_imports, wildcard_imports, buf
     end
 
     -- Try wildcard imports via jdtls
-    local jdtls_client = require("utils.lsp-util").get_client_by_name("jdtls")
+    local jdtls_client = require("reef.lsp").get_client_by_name("jdtls")
 
     if not jdtls_client then
         log.warn("jdtls client not available for type resolution - cannot resolve wildcard imports safely")
@@ -1628,7 +1628,7 @@ function M.get_completion_context(bufnr, row, col)
 
     -- EARLY EXIT 6: Check if JDTLS is ready before attempting any type resolution
     -- This prevents incorrect FQN resolution when JDTLS is still initializing or compiling
-    local classpath_util = require("utils.java.jdtls-classpath-util")
+    local classpath_util = require("reef.java.classpath")
     if not classpath_util.is_jdtls_ready(bufnr) then
         log.warn("JDTLS is not ready yet - cannot resolve types safely")
         return {
@@ -1796,7 +1796,7 @@ function M.get_method_type_context(bufnr, row, col)
         return { ok = false, reason = "not_java_file", message = "Not a Java file" }
     end
 
-    local classpath_util = require("utils.java.jdtls-classpath-util")
+    local classpath_util = require("reef.java.classpath")
     if not classpath_util.is_jdtls_ready(bufnr) then
         return {
             ok = false,

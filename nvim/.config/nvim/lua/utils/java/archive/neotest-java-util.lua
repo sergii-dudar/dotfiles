@@ -1,6 +1,6 @@
 local M = {}
 
-local util = require("utils.common-util")
+local util = require("reef.util")
 local cache_util = require("utils.cache-util")
 local nio = require("nio")
 
@@ -100,7 +100,7 @@ end
 
 --[[ nio.run(function()
 
-  print(require("utils.lsp-util").get_client_by_name("jdtls"):request_sync('workspace/executeCommand', {command = 'vscode.java.resolveMainClass'}))
+  print(require("reef.lsp").get_client_by_name("jdtls"):request_sync('workspace/executeCommand', {command = 'vscode.java.resolveMainClass'}))
 
 
   local jdtls_client = nio.lsp.get_clients({ name = "jdtls" })[1]

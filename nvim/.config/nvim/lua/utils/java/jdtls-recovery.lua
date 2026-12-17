@@ -47,7 +47,7 @@
 -- project clients are recreated we attach those buffers directly to the
 -- matching new client.
 --
--- Recovery actions are logged via utils.logging-util (file:
+-- Recovery actions are logged via reef.log (file:
 -- $stdpath('log')/jdtls-recovery.log) so intermittent failures can be
 -- diagnosed after the fact.
 
@@ -63,11 +63,11 @@ M.config = {
     spring_boot = true,
 }
 
-local logger = require("utils.logging-util").new({
+local logger = require("reef.log").new({
     name = "jdtls-recovery",
     filename = "jdtls-recovery.log",
 })
-local lsp_util = require("utils.lsp-util")
+local lsp_util = require("reef.lsp")
 
 local SLEEP_THRESHOLD_MS = 10 * 60 * 1000
 -- Above this gap, non-focus activity should also trigger recovery; otherwise

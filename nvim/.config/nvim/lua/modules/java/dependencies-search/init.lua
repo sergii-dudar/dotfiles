@@ -25,9 +25,9 @@
 --- - Restart Neovim or reload this module after changing those lists; then run `:DepSearchReset`
 ---   if dependency sources were already loaded in the current session.
 
-local classpath_util = require("utils.java.jdtls-classpath-util")
+local classpath_util = require("reef.java.classpath")
 local jarentry = require("modules.java.dependencies-search.jarentry")
-local spinner = require("utils.ui.spinner")
+local spinner = require("reef.ui.spinner")
 
 local M = {}
 

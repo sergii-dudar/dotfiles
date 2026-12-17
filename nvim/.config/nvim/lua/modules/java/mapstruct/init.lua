@@ -6,10 +6,10 @@ local config = require("modules.java.mapstruct.config")
 local server = require("modules.java.mapstruct.server")
 local ipc_client = require("modules.java.mapstruct.ipc_client")
 local context = require("modules.java.mapstruct.context")
-local classpath_util = require("utils.java.jdtls-classpath-util")
-local logging_util = require("utils.logging-util")
+local classpath_util = require("reef.java.classpath")
+local logging_util = require("reef.log")
 local log = logging_util.new({ name = "MapStruct", filename = "mapstruct-source.log" })
-local spinner = require("utils.ui.spinner")
+local spinner = require("reef.ui.spinner")
 
 local M = {}
 

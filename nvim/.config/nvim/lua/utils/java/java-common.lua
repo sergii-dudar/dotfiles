@@ -3,7 +3,6 @@
 -- • parse_java_class_trace_line — parse "at com.Foo.bar(Foo.java:10)" into components
 -- • parse_mvn_compile_java_line / _text — parse maven compile error lines
 -- • parse_java_mvn_run_class_text — extract class from maven run output
--- • has_abbreviated_segments / abbreviated_package_matches / build_abbreviated_query — abbreviated FQN matching
 -- • java_class_to_proj_path — convert FQN to project file path
 -- • if_java_file_outside — check if file is outside project sources
 -- • get_root_src_main_package / get_root_src_test_package — resolve src root paths
@@ -16,8 +15,8 @@ local M = {}
 
 local uv = vim.uv
 local maven_util = require("utils.java.maven-util")
-local util = require("utils.common-util")
--- local util = require("utils.common-util")
+local util = require("reef.util")
+-- local util = require("reef.util")
 local home = os.getenv("HOME")
 
 -- sdk list java
@@ -136,38 +135,9 @@ end
 -- local src_dir = root .. "/src/main/java/"
 -- local test_dir = root .. "/src/test/java/"
 
---- Check if a Java class path contains abbreviated package segments.
---- Single-char lowercase segments are treated as abbreviated (e.g., "u" for "ua", "r" for "reactor").
----@param class_path string e.g. "u.r.paymentchargecalculation.core.service.MaskExtractor"
----@return boolean
-function M.has_abbreviated_segments(class_path)
-    local parts = vim.split(class_path, ".", { plain = true })
-    for i = 1, #parts - 1 do
-        if #parts[i] == 1 and parts[i]:match("^%l$") then
-            return true
-        end
-    end
-    return false
-end
-
---- Check if an abbreviated package path matches a full package path.
---- Each segment of the abbreviated path must be a prefix of the corresponding full segment.
----@param abbreviated string e.g. "r.c.p"
----@param full string e.g. "reactor.core.publisher"
----@return boolean
-function M.abbreviated_package_matches(abbreviated, full)
-    local abbr_parts = vim.split(abbreviated, ".", { plain = true })
-    local full_parts = vim.split(full, ".", { plain = true })
-    if #abbr_parts > #full_parts then
-        return false
-    end
-    for i, abbr in ipairs(abbr_parts) do
-        if not vim.startswith(full_parts[i], abbr) then
-            return false
-        end
-    end
-    return true
-end
+-- has_abbreviated_segments, abbreviated_package_matches and build_abbreviated_query moved to
+-- reef.nvim (`reef.java.common`), the shared library of this config and the own plugins.
+local reef_java_common = require("reef.java.common")
 
 --- Build a glob pattern for local file lookup from an abbreviated class path.
 --- Expands abbreviated segments to wildcards (e.g., "u" → "u*").
@@ -184,21 +154,6 @@ local function build_abbreviated_glob(classname)
     return table.concat(parts, "/") .. ".java"
 end
 
---- Build a JDTLS workspace/symbol query from an abbreviated class path.
---- Expands abbreviated segments to wildcards (e.g., "r.c.p" → "r*.c*.p*").
----@param class_path string e.g. "r.c.p.FluxFilterFuseable"
----@return string query e.g. "r*.c*.p*.FluxFilterFuseable"
-function M.build_abbreviated_query(class_path)
-    local base = vim.split(class_path, "%$")[1]
-    local parts = vim.split(base, ".", { plain = true })
-    for i = 1, #parts - 1 do
-        if #parts[i] == 1 and parts[i]:match("^%l$") then
-            parts[i] = parts[i] .. "*"
-        end
-    end
-    return table.concat(parts, ".")
-end
-
 --- Convert a Java class name to a project file path.
 function M.java_class_to_proj_path(classname)
     local relative_path = classname:gsub("%.", "/") .. ".java"
@@ -212,7 +167,7 @@ function M.java_class_to_proj_path(classname)
     end
 
     -- Fallback: try with abbreviated segment expansion
-    if M.has_abbreviated_segments(classname) then
+    if reef_java_common.has_abbreviated_segments(classname) then
         file_path = vim.fn.glob("*/**/" .. build_abbreviated_glob(classname))
         if file_path ~= nil and #file_path ~= 0 then
             return file_path

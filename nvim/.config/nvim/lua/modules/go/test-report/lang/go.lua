@@ -12,7 +12,7 @@
 --   * Where the first param's type is one of *testing.T / *testing.B / *testing.F
 
 local json_parser = require("modules.go.test-report.json-parser")
-local log = require("utils.logging-util").new({
+local log = require("reef.log").new({
     name = "test-report-go",
     filename = "test-report.log",
     level = vim.log.levels.DEBUG,

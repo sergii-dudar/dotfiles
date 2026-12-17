@@ -1,8 +1,8 @@
 -- Context Parser for MapStruct Completion using Treesitter
 -- Extracts class name and path expression from the current buffer
 
-local classpath_util = require("utils.java.jdtls-classpath-util")
-local log = require("utils.logging-util").new({ name = "MapStruct.Context", filename = "mapstruct-source.log" })
+local classpath_util = require("reef.java.classpath")
+local log = require("reef.log").new({ name = "MapStruct.Context", filename = "mapstruct-source.log" })
 
 local M = {}
 

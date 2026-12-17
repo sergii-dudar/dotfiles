@@ -4,8 +4,8 @@
 
 local M = {}
 
-local util = require("utils.common-util")
-local spinner = require("utils.ui.spinner")
+local util = require("reef.util")
+local spinner = require("reef.ui.spinner")
 local consts = require("modules.java.refactor.constants")
 
 local log = consts.log

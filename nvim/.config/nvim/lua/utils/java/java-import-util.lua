@@ -167,7 +167,7 @@ function M.import_class_and_replace()
         -- type itself or one of its nested types (e.g. `BalanceBookingResolver`
         -- inside `BalanceBookingResolver.java`). Its members are reachable by
         -- simple name inside the class body, so static members need no import.
-        local java_ts_util = require("utils.java.java-ts-util")
+        local java_ts_util = require("reef.java.ts")
         local same_file_type = java_ts_util.declared_type_names()[class_name_for_static]
 
         -- A nested type's simple name is not in scope in its enclosing class

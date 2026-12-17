@@ -1,10 +1,10 @@
 local M = {}
 
 local java_test_namespace = vim.api.nvim_create_namespace("java.test.namespace")
-local java_ts_util = require("utils.java.java-ts-util")
-local util = require("utils.common-util")
+local java_ts_util = require("reef.java.ts")
+local util = require("reef.util")
 local java_util = require("utils.java.java-common")
-local spinner = require("utils.ui.spinner")
+local spinner = require("reef.ui.spinner")
 local java_trace = require("utils.java.java-trace")
 local constants = require("utils.constants")
 local last_runned_test_cmd_args = nil

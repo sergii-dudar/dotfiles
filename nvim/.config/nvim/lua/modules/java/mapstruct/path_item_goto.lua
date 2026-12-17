@@ -1,6 +1,6 @@
-local util = require("utils.common-util")
+local util = require("reef.util")
 local mapstruct = require("modules.java.mapstruct")
-local jdtls_util = require("utils.java.jdtls-util")
+local jdtls_util = require("reef.java.jdtls")
 
 local M = {}
 

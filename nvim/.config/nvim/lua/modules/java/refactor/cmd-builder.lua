@@ -449,7 +449,7 @@ function M.build_fix_commands(context, module_path)
     end
 
     local result_cmds = {}
-    local util = require("utils.common-util")
+    local util = require("reef.util")
     local is_dir = util.is_dir(context.dst)
     local is_file = util.is_file(context.dst)
 
