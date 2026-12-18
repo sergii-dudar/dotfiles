@@ -95,8 +95,7 @@ function M.prepare_test_context(context)
 end
 
 function M.get_test_report_dir()
-    local java_util = require("utils.java.java-common")
-    return java_util.get_build_layout(require("reef.java.common").get_buffer_project_path()).report_dir
+    return require("reef.java.common").get_build_layout(require("reef.java.common").get_buffer_project_path()).report_dir
 end
 
 -- Test types whose target is the method under the cursor. Only these require the

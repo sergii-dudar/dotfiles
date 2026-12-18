@@ -97,7 +97,7 @@ function M.parse_maven_output(diagnostics, text)
 
             if trace then
                 -- print(classpath, methodname, filename, lnum)
-                local file_path = java_util.java_class_to_proj_path(trace.class_path)
+                local file_path = require("reef.java.common").java_class_to_proj_path(trace.class_path)
                 -- dd({ trace = trace, path = file_path })
 
                 if file_path then

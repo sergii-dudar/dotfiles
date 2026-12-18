@@ -337,7 +337,7 @@ local function open_split(lines, filetype, kind)
     local bufnr = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
     pcall(vim.api.nvim_buf_set_name, bufnr, ("decoded-%s-%d"):format(kind, bufnr))
-    require("utils.buffer-util").open_scratch_split(bufnr, {
+    require("reef.buffer").open_scratch_split(bufnr, {
         filetype = filetype,
         max_height = math.max(10, math.floor(vim.o.lines * SPLIT_HEIGHT_RATIO)),
     })

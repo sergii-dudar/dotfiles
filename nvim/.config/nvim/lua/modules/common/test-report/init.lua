@@ -973,7 +973,10 @@ local function open_output(member_name, result)
         })
     end
 
-    require("utils.buffer-util").open_scratch_split(output_bufnr)
+    require("reef.buffer").open_scratch_split(
+        output_bufnr,
+        { max_height = require("utils.constants").output.height_rows }
+    )
 end
 
 function M.show_test_output()

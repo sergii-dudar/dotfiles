@@ -127,7 +127,7 @@ return {
                     -- vim.keymap.set("n", "q", "<cmd>OverseerClose<cr>", { buf = event.buf, silent = true })
                     vim.keymap.set("n", "q", function()
                         vim.cmd("OverseerClose")
-                        window_util.restore_position()
+                        require("reef.window").restore_position()
                         -- require("utils.buffer-util").focus_right_if_neotree()
                     end, { buf = event.buf, silent = true })
 

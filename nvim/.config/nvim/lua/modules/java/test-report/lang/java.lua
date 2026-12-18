@@ -1,4 +1,3 @@
-local java_util = require("utils.java.java-common")
 local reef_java_common = require("reef.java.common")
 local junit_xml = require("modules.java.test-report.junit-xml")
 local log = require("reef.log").new({
@@ -241,7 +240,7 @@ function M.id_to_file(classname, report_dir)
             return hit
         end
     end
-    local fallback = java_util.java_class_to_proj_path(outer_class)
+    local fallback = reef_java_common.java_class_to_proj_path(outer_class)
     if type(fallback) == "string" and fallback ~= "" then
         -- glob() without {list} joins several matches with newlines; take the first one.
         return vim.split(fallback, "\n", { plain = true })[1]
@@ -342,7 +341,7 @@ end
 
 ---@return string
 function M.get_test_report_dir()
-    return java_util.get_build_layout(reef_java_common.get_buffer_project_path()).report_dir
+    return reef_java_common.get_build_layout(reef_java_common.get_buffer_project_path()).report_dir
 end
 
 return M

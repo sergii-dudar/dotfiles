@@ -557,7 +557,10 @@ end
 -- args list and a cwd. osv is NOT usable here: busted runs in a standalone
 -- Lua 5.x process, not inside nvim's LuaJIT.
 
-local LUA_LOCAL_EXT = vim.fn.stdpath("data") .. "/mason/packages/local-lua-debugger-vscode/extension"
+-- The `local-lua` adapter itself (register once, Mason extension folder) is reef.nvim `reef.dap.lua`, shared with
+-- the <leader>rd file debug of lua-runner.lua.
+local reef_dap_lua = require("reef.dap.lua")
+local LUA_LOCAL_EXT = reef_dap_lua.default_extension_path()
 local LUA_LOCAL_DEBUGGER_DIR = LUA_LOCAL_EXT .. "/debugger"
 
 --- Check whether a busted launcher is safe for local-lua-debugger-vscode.
@@ -625,38 +628,12 @@ local function ensure_start_debug_helper()
     return path
 end
 
---- Lazily register the `local-lua` adapter (idempotent).
-local function ensure_local_lua_adapter()
-    local ok, dap = pcall(require, "dap")
-    if not ok then
-        return false, "nvim-dap not installed"
-    end
-    if vim.fn.isdirectory(LUA_LOCAL_EXT) == 0 then
-        return false, "local-lua-debugger-vscode not found at " .. LUA_LOCAL_EXT .. " (install via :Mason)"
-    end
-    if not dap.adapters["local-lua"] then
-        dap.adapters["local-lua"] = {
-            type = "executable",
-            command = "node",
-            args = { LUA_LOCAL_EXT .. "/extension/debugAdapter.js" },
-            enrich_config = function(config, on_config)
-                if not config["extensionPath"] then
-                    config = vim.deepcopy(config)
-                    config.extensionPath = LUA_LOCAL_EXT
-                end
-                on_config(config)
-            end,
-        }
-    end
-    return true
-end
-
 ---@param context task.lang.Context
 function M.dap_launch_test(context)
     if not busted_available() then
         return
     end
-    local ok_adapter, err = ensure_local_lua_adapter()
+    local ok_adapter, err = reef_dap_lua.ensure_adapter(LUA_LOCAL_EXT)
     if not ok_adapter then
         vim.notify("Lua test debug: " .. err, vim.log.levels.ERROR)
         return
@@ -767,53 +744,6 @@ function M.dap_launch_test(context)
             end)
         end)
     end
-end
-
---------------------------------------------------------------------------------
--- DAP launch for a plain .lua file (no busted). Used by <leader>rd.
-
---- Probe known Lua interpreters that are NOT 5.5 (so lldebugger works).
----@return string|nil bin, string|nil reason
-local function find_dap_lua_bin()
-    local candidates = { "lua5.4", "lua5.3", "lua5.1" }
-    for _, name in ipairs(candidates) do
-        if vim.fn.executable(name) == 1 then
-            return name
-        end
-    end
-    return nil, "no lua interpreter found in PATH that is <= 5.4 (lldebugger is incompatible with Lua 5.5)"
-end
-
---- Launch the current buffer's .lua file under DAP using local-lua-debugger-vscode.
---- The adapter's `program.lua + program.file` mode auto-wraps the script with
---- `require("lldebugger").runFile(...)` — no --helper needed.
-function M.dap_launch_current_file()
-    local ok_adapter, err = ensure_local_lua_adapter()
-    if not ok_adapter then
-        vim.notify("Lua debug: " .. err, vim.log.levels.ERROR)
-        return
-    end
-    local lua_bin, why = find_dap_lua_bin()
-    if not lua_bin then
-        vim.notify("Lua debug: " .. why, vim.log.levels.ERROR)
-        return
-    end
-    local file = vim.fn.expand("%:p")
-    if file == "" or vim.bo.filetype ~= "lua" then
-        vim.notify("Lua debug: not a .lua buffer", vim.log.levels.WARN)
-        return
-    end
-    local cwd = vim.fn.fnamemodify(file, ":h")
-
-    local dap = require("dap")
-    dap.run({
-        name = "Debug lua (" .. vim.fn.fnamemodify(file, ":t") .. ")",
-        type = "local-lua",
-        request = "launch",
-        cwd = cwd,
-        program = { lua = lua_bin, file = file },
-        args = {},
-    })
 end
 
 --------------------------------------------------------------------------------

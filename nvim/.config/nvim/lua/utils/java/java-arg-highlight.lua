@@ -454,7 +454,10 @@ function M.apply(bufnr, lsp_diagnostics)
 
     vim.api.nvim_buf_clear_namespace(bufnr, HL_NS, 0, -1)
     for _, d in ipairs(diags) do
-        vim.api.nvim_buf_set_extmark(bufnr, HL_NS, d.lnum, d.col, {
+        -- This call is scheduled, so the buffer can change before it runs (a reload after the file changed on
+        -- disk, e.g. a moved class fixed by java-refactor-resolver.nvim). A position outside the new text is an
+        -- "Invalid 'col': out of range" error: skip that highlight, the next publishDiagnostics draws the right ones.
+        pcall(vim.api.nvim_buf_set_extmark, bufnr, HL_NS, d.lnum, d.col, {
             end_row = d.end_lnum,
             end_col = d.end_col,
             hl_group = "JavaFormatBad",

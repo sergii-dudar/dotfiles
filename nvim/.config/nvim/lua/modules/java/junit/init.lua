@@ -71,13 +71,13 @@ end
 ---@param module_path string
 ---@return string
 local function module_test_classes(module_path)
-    return java_util.get_build_layout(module_path).test_classes_dir
+    return reef_java_common.get_build_layout(module_path).test_classes_dir
 end
 
 ---@param module_path string
 ---@return string
 local function module_report_dir(module_path)
-    return java_util.get_build_layout(module_path).report_dir
+    return reef_java_common.get_build_layout(module_path).report_dir
 end
 
 -- Memoized per build_junit_tests_cmd() call: the multi-module flow checks every module twice

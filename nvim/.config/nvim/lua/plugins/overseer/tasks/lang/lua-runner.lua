@@ -8,6 +8,53 @@
 
 local M = {}
 
+--------------------------------------------------------------------------------
+-- DAP launch for a plain .lua file (no busted). Used by <leader>rd.
+
+--- Probe known Lua interpreters that are NOT 5.5 (so lldebugger works).
+---@return string|nil bin, string|nil reason
+local function find_dap_lua_bin()
+    local candidates = { "lua5.4", "lua5.3", "lua5.1" }
+    for _, name in ipairs(candidates) do
+        if vim.fn.executable(name) == 1 then
+            return name
+        end
+    end
+    return nil, "no lua interpreter found in PATH that is <= 5.4 (lldebugger is incompatible with Lua 5.5)"
+end
+
+--- Launch the current buffer's .lua file under DAP using local-lua-debugger-vscode.
+--- The adapter's `program.lua + program.file` mode auto-wraps the script with
+--- `require("lldebugger").runFile(...)` — no --helper needed.
+local function dap_launch_current_file()
+    local ok_adapter, err = require("reef.dap.lua").ensure_adapter()
+    if not ok_adapter then
+        vim.notify("Lua debug: " .. err, vim.log.levels.ERROR)
+        return
+    end
+    local lua_bin, why = find_dap_lua_bin()
+    if not lua_bin then
+        vim.notify("Lua debug: " .. why, vim.log.levels.ERROR)
+        return
+    end
+    local file = vim.fn.expand("%:p")
+    if file == "" or vim.bo.filetype ~= "lua" then
+        vim.notify("Lua debug: not a .lua buffer", vim.log.levels.WARN)
+        return
+    end
+    local cwd = vim.fn.fnamemodify(file, ":h")
+
+    local dap = require("dap")
+    dap.run({
+        name = "Debug lua (" .. vim.fn.fnamemodify(file, ":t") .. ")",
+        type = "local-lua",
+        request = "launch",
+        cwd = cwd,
+        program = { lua = lua_bin, file = file },
+        args = {},
+    })
+end
+
 ---@return table
 function M.build_run_cmd()
     -- local file = vim.fn.expand("%:p")
@@ -25,7 +72,7 @@ end
 --- <leader>rd entry point — debug the current .lua file via
 --- local-lua-debugger-vscode (Mason). Does not require busted.
 function M.dap_launch()
-    return require("modules.lua.busted-test").dap_launch_current_file()
+    return dap_launch_current_file()
 end
 
 ---@param context task.lang.Context

@@ -38,7 +38,7 @@ function M.highlight_java_test_trace_lines(lines, trace_selected_line)
         local trace = java_util.parse_java_class_trace_line(line)
         if trace then
             local line_ix = i - 1 + trace_selected_line
-            local file_path = java_util.java_class_to_proj_path(trace.class_path)
+            local file_path = require("reef.java.common").java_class_to_proj_path(trace.class_path)
             local hl_group = file_path and "TraceProjectClassHl" or "TraceNonProjectClassHl"
             -- local buffer = vim.api.nvim_get_current_buf()
             vim.api.nvim_buf_set_extmark(0, stacktrace_ns, line_ix, trace.line_start_position, {
@@ -145,7 +145,7 @@ local parse_java_stack_trace = function(trace, result_callback)
     -- for i, parsed in ipairs(java_util.parse_java_mvn_run_class_text(trace)) do
     local parsed_trace = java_util.parse_java_mvn_run_class_text(trace)
     for i, parsed in ipairs(parsed_trace) do
-        local file_path = java_util.java_class_to_proj_path(parsed.class_path)
+        local file_path = require("reef.java.common").java_class_to_proj_path(parsed.class_path)
         if file_path then
             loc_result_items_map[i] = {
                 filename = file_path,
@@ -318,7 +318,7 @@ function M.parse_trace_under_cursor_and_open_in_buffer()
         vim.api.nvim_set_current_win(edit_win)
     end
 
-    local file_path = java_util.java_class_to_proj_path(parsed.class_path)
+    local file_path = require("reef.java.common").java_class_to_proj_path(parsed.class_path)
     if file_path then
         vim.cmd(string.format("edit +%d %s", parsed.class_line_number, file_path))
     else

@@ -145,7 +145,7 @@ local CURSOR_BOUND_TEST_TYPES = {
 M.run_guard = {
     -- Gate <leader>r… (cargo run / debug the binary).
     can_run = function()
-        if require("utils.rust.rust-ts-util").is_test_context_at_cursor() then
+        if require("reef.rust.ts").is_test_context_at_cursor() then
             return false, "✋ Cursor is in a test — use <leader>t… (test runner), not <leader>r…"
         end
         return true
@@ -153,7 +153,7 @@ M.run_guard = {
     -- Gate <leader>t… (run/debug the test at/around the cursor).
     ---@param context task.lang.Context
     can_test = function(context)
-        local rust_ts = require("utils.rust.rust-ts-util")
+        local rust_ts = require("reef.rust.ts")
         local t = context.test_type
         if CURSOR_BOUND_TEST_TYPES[t] then
             if rust_ts.is_test_context_at_cursor() then

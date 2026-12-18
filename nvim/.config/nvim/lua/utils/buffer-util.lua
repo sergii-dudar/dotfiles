@@ -4,11 +4,10 @@
 -- • close_buffer_by_path — close a buffer matching a path
 -- • open_buffer_by_path — open or focus a buffer by path
 -- • focus_right_if_neotree — move focus right when neo-tree is active
--- • open_scratch_split — open a scratch split buffer with given content
 --
--- find_buf_by_path moved to reef.nvim (`reef.buffer`), the shared library of this config and the own plugins.
+-- find_buf_by_path and open_scratch_split moved to reef.nvim (`reef.buffer`), the shared library of this config and
+-- the own plugins.
 
-local window_util = require("utils.nvim.window-util")
 local reef_buffer = require("reef.buffer")
 local M = {}
 
@@ -59,40 +58,6 @@ function M.focus_right_if_neotree()
     if require("utils.string-util").starts_with(buff_name, "neo-tree filesystem") then
         vim.cmd("wincmd l")
     end
-end
-
----Open a scratch buffer in a bottom split with standard options.
----Sets buftype=nofile, bufhidden=wipe, filetype=log, modifiable=false.
----Adds `q` keymap to close the split and return to the previous window.
----@param bufnr integer Buffer to show (should already have content set)
----@param opts? { max_height?: integer, filetype?: string }
----@return integer prev_win Window that was active before opening the split
-function M.open_scratch_split(bufnr, opts)
-    opts = opts or {}
-    local constants = require("utils.constants")
-    local max_height = opts.max_height or constants.output.height_rows
-    -- window_util.save_position()
-
-    vim.bo[bufnr].buftype = "nofile"
-    vim.bo[bufnr].bufhidden = "wipe"
-    vim.bo[bufnr].filetype = opts.filetype or "log"
-    vim.bo[bufnr].modifiable = false
-
-    window_util.bot_split()
-
-    local split_win = vim.api.nvim_get_current_win()
-    vim.api.nvim_win_set_buf(split_win, bufnr)
-
-    local line_count = vim.api.nvim_buf_line_count(bufnr)
-    vim.api.nvim_win_resize(split_win, -1, math.min(line_count + 1, max_height))
-
-    vim.wo[split_win].wrap = true
-    vim.keymap.set("n", "q", function()
-        if vim.api.nvim_win_is_valid(split_win) then
-            vim.api.nvim_win_close(split_win, true)
-        end
-        window_util.restore_position()
-    end, { buf = bufnr, silent = true })
 end
 
 return M

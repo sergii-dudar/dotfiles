@@ -156,7 +156,7 @@ return {
             { "<leader>jdf", ":JdtWipeDataAndRestart<CR>", desc = "JDTLS Wipe Data and [F]ull Restart" },
             { "<leader>jdg", function()
                 local path = require("reef.java.common").get_buffer_project_path()
-                local dir = java_util.get_build_layout(path).generated_annotations_dir
+                local dir = require("reef.java.common").get_build_layout(path).generated_annotations_dir
                 vim.fn.delete(dir, "rf")
                 vim.notify("Cleared: " .. dir)
                 require("jdtls").update_project_config()

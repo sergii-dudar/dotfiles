@@ -23,7 +23,6 @@ local util = require("reef.util")
 local lsp_util = require("reef.lsp")
 local string_util = require("utils.string-util")
 local cache_util = require("utils.cache-util")
-local java_common = require("utils.java.java-common")
 local nio = require("nio")
 
 local function last_segment(str)
@@ -615,7 +614,7 @@ function M.open_fqn_under_cursor_with_handler(handler)
 
     -- Inner classes (Outer$Inner) live in the outer class's file.
     local outer_class = fqn:match("^([^%$]+)") or fqn
-    local proj_path = java_common.java_class_to_proj_path(outer_class)
+    local proj_path = require("reef.java.common").java_class_to_proj_path(outer_class)
     if proj_path then
         vim.cmd("edit " .. vim.fn.fnameescape(proj_path))
         jump_to_declaration()

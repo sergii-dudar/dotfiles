@@ -38,7 +38,7 @@ function M.resolve_project_name(module_dir, project_type)
     if not module_dir then
         -- Buffer outside of any project (dependency source, scratch file, etc.): the debugged project is the cwd one
         module_dir = vim.fn.getcwd()
-        project_type = project_type or java_common.detect_project_type_at(module_dir)
+        project_type = project_type or reef_java_common.detect_project_type_at(module_dir)
         log.warn("No project root for current buffer, using cwd: " .. module_dir)
     end
     module_dir = strip_trailing_slashes(module_dir)

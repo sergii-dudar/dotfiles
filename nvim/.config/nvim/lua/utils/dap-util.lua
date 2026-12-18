@@ -66,7 +66,7 @@ function M.show_logs()
     vim.api.nvim_buf_set_lines(log_bufnr, 0, -1, false, lines)
 
     -- local prev_win = vim.api.nvim_get_current_win()
-    require("utils.buffer-util").open_scratch_split(log_bufnr, { max_height = 10 })
+    require("reef.buffer").open_scratch_split(log_bufnr, { max_height = 10 })
     -- vim.cmd("normal! G")
     -- and back
     -- if prev_win and vim.api.nvim_win_is_valid(prev_win) then

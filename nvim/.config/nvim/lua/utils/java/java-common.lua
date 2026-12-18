@@ -3,7 +3,6 @@
 -- • parse_java_class_trace_line — parse "at com.Foo.bar(Foo.java:10)" into components
 -- • parse_mvn_compile_java_line / _text — parse maven compile error lines
 -- • parse_java_mvn_run_class_text — extract class from maven run output
--- • java_class_to_proj_path — convert FQN to project file path
 -- • if_java_file_outside — check if file is outside project sources
 -- • get_root_src_main_package / get_root_src_test_package — resolve src root paths
 -- • detect_project_type / is_java_project — project type detection
@@ -133,57 +132,9 @@ end
 -- local test_dir = root .. "/src/test/java/"
 
 -- has_abbreviated_segments, abbreviated_package_matches, build_abbreviated_query, get_buffer_project_path,
--- file_to_fqcn and is_test_file moved to reef.nvim (`reef.java.common`), the shared library of this config and
--- the own plugins.
+-- file_to_fqcn, is_test_file, java_class_to_proj_path, detect_project_type_at and get_build_layout moved to
+-- reef.nvim (`reef.java.common`), the shared library of this config and the own plugins.
 local reef_java_common = require("reef.java.common")
-
---- Build a glob pattern for local file lookup from an abbreviated class path.
---- Expands abbreviated segments to wildcards (e.g., "u" → "u*").
----@param classname string e.g. "u.r.paymentchargecalculation.core.service.MaskExtractor"
----@return string glob tail e.g. "u*/r*/paymentchargecalculation/core/service/MaskExtractor.java"
-local function build_abbreviated_glob(classname)
-    local base = vim.split(classname, "%$")[1]
-    local parts = vim.split(base, ".", { plain = true })
-    for i = 1, #parts - 1 do
-        if #parts[i] == 1 and parts[i]:match("^%l$") then
-            parts[i] = parts[i] .. "*"
-        end
-    end
-    return table.concat(parts, "/") .. ".java"
-end
-
---- Convert a Java class name to a project file path.
-function M.java_class_to_proj_path(classname)
-    local relative_path = classname:gsub("%.", "/") .. ".java"
-    local file_path = vim.fn.glob("*/**/" .. relative_path)
-
-    -- local file_path = vim.fn.findfile(file)
-    -- resolve file full path from root
-
-    if file_path ~= nil and #file_path ~= 0 then
-        return file_path
-    end
-
-    -- Fallback: try with abbreviated segment expansion
-    if reef_java_common.has_abbreviated_segments(classname) then
-        file_path = vim.fn.glob("*/**/" .. build_abbreviated_glob(classname))
-        if file_path ~= nil and #file_path ~= 0 then
-            return file_path
-        end
-    end
-
-    return nil
-
-    --[[ local full_path_src = src_dir .. relative_path
-    local full_path_test = test_dir .. relative_path
-    if util.is_file_exists(full_path_src) then
-        return full_path_src
-    elseif util.is_file_exists(full_path_test) then
-        return full_path_test
-    end
-    -- then it's dependency lib
-    return nil ]]
-end
 
 --[[ function M.edit_java_resourse_file(resource_package_url)
     resource_package_url = resource_package_url or util.get_token_under_cursor('%"')
@@ -265,81 +216,14 @@ function M.get_root_src_test_package()
     return M.get_root_src_package("src/test/java")
 end ]]
 
---- Detect the build tool for an explicit path (uncached, path-aware).
---- Walks up from `path` for each marker set and picks the NEAREST (deepest)
---- root, so a gradle module nested under a maven ancestor still resolves as
---- gradle. Ties favour maven (legacy precedence).
----@param path string|integer Directory/file path or bufnr to start the search from.
----@return "maven"|"gradle"|"unknown"
-function M.detect_project_type_at(path)
-    local maven_root = vim.fs.root(path, { "pom.xml" })
-    local gradle_root =
-        vim.fs.root(path, { "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts" })
-
-    if maven_root and gradle_root then
-        -- Deeper (longer) root path is the more specific / nearer project.
-        return #gradle_root > #maven_root and "gradle" or "maven"
-    elseif maven_root then
-        return "maven"
-    elseif gradle_root then
-        return "gradle"
-    end
-    return "unknown"
-end
-
 local project_type_loc = nil
 --- Detect the current Java project build tool (cached for the session).
 function M.detect_project_type()
     if project_type_loc ~= nil then
         return project_type_loc
     end
-    project_type_loc = M.detect_project_type_at(0)
+    project_type_loc = reef_java_common.detect_project_type_at(0)
     return project_type_loc
-end
-
---- Resolve the per-module build output layout for the given module path.
---- Detection is by build file (pom.xml vs build.gradle[.kts]), never by folder
---- presence, since a project may carry stale `target/` or `build/` dirs.
----
---- Gradle (jdtls/Eclipse buildship) compiles to `bin/main` / `bin/test`; pure
---- gradle CLI uses `build/classes/java/main|test`. We prefer whichever output
---- dir already exists (jdtls keeps `bin/` live while editing), falling back to
---- the gradle CLI layout.
----@param module_path string
----@return { tool: string, classes_dir: string, test_classes_dir: string, report_dir: string, generated_annotations_dir: string }
-function M.get_build_layout(module_path)
-    local function first_existing(candidates, fallback)
-        for _, c in ipairs(candidates) do
-            if vim.fn.isdirectory(c) == 1 then
-                return c
-            end
-        end
-        return fallback
-    end
-
-    if M.detect_project_type_at(module_path) == "gradle" then
-        return {
-            tool = "gradle",
-            classes_dir = first_existing(
-                { module_path .. "/bin/main", module_path .. "/build/classes/java/main" },
-                module_path .. "/build/classes/java/main"
-            ),
-            test_classes_dir = first_existing(
-                { module_path .. "/bin/test", module_path .. "/build/classes/java/test" },
-                module_path .. "/build/classes/java/test"
-            ),
-            report_dir = module_path .. "/build/junit-report",
-            generated_annotations_dir = module_path .. "/build/generated/sources/annotationProcessor",
-        }
-    end
-
-    return {
-        tool = "maven",
-        classes_dir = module_path .. "/target/classes",
-        test_classes_dir = module_path .. "/target/test-classes",
-        report_dir = module_path .. "/target/junit-report",
-        generated_annotations_dir = module_path .. "/target/generated-sources/annotations",
-    }
 end
 
 local is_java_project_loc = nil
