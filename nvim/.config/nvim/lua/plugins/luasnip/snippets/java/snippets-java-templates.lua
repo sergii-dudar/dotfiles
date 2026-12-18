@@ -1,9 +1,13 @@
--- Whole-file Java templates used by the file-template engine
--- (`modules/common/file-template` + `modules/java/file-template`).
+-- Whole-file Java templates of this config, used by file-template.nvim
+-- (spec and rules: `lua/plugins/editor/file-template.lua`).
 --
 -- These are registered under the synthetic LuaSnip filetype `java-template`
 -- instead of `java`, so they never show up in normal completion while typing;
 -- they are looked up by trigger only when a new empty `.java` file is created.
+-- A `java-template` snippet wins over a built-in template of the plugin with the
+-- same trigger (`test`: this one also imports AssertJ).
+-- The plain templates (class, abstract, interface, enum, record, exception) are
+-- built into the plugin (`lua/file-template/lang/java/templates.lua`).
 -- Regular `java` snippets (util, usecase, component, controller, mapper,
 -- immutable, mutable, properties, gateway) are reused as templates directly and
 -- are intentionally NOT duplicated here.
@@ -23,70 +27,6 @@ function M.snippets()
     local r = ls.restore_node
 
     return {
-        s("class", {
-            f(snip_utils.current_java_package),
-            t({ "", "", "public class " }),
-            f(snip_utils.current_java_class_name),
-            t({ " {", "", "\t" }),
-            i(0),
-            t({ "", "}" }),
-        }),
-        s("abstract", {
-            f(snip_utils.current_java_package),
-            t({ "", "", "public abstract class " }),
-            f(snip_utils.current_java_class_name),
-            t({ " {", "", "\t" }),
-            i(0),
-            t({ "", "}" }),
-        }),
-        s("interface", {
-            f(snip_utils.current_java_package),
-            t({ "", "", "public interface " }),
-            f(snip_utils.current_java_class_name),
-            t({ " {", "", "\t" }),
-            i(0),
-            t({ "", "}" }),
-        }),
-        s("enum", {
-            f(snip_utils.current_java_package),
-            t({ "", "", "public enum " }),
-            f(snip_utils.current_java_class_name),
-            t({ " {", "", "\t" }),
-            i(1, "VALUE"),
-            t({ ";", "", "\t" }),
-            i(0),
-            t({ "", "}" }),
-        }),
-        s("record", {
-            f(snip_utils.current_java_package),
-            t({ "", "", "public record " }),
-            f(snip_utils.current_java_class_name),
-            t("("),
-            i(1),
-            t({ ") {", "", "\t" }),
-            i(0),
-            t({ "", "}" }),
-        }),
-        s("exception", {
-            f(snip_utils.current_java_package),
-            t({ "", "", "public class " }),
-            f(snip_utils.current_java_class_name),
-            t(" extends "),
-            c(1, {
-                t("RuntimeException"),
-                t("Exception"),
-                sn(nil, { i(1, "ParentException") }),
-            }),
-            t({ " {", "", "\t" }),
-            t("public "),
-            f(snip_utils.current_java_class_name),
-            t({ "(String message) {", "\t\tsuper(message);", "\t}", "", "\t" }),
-            t("public "),
-            f(snip_utils.current_java_class_name),
-            t({ "(String message, Throwable cause) {", "\t\tsuper(message, cause);", "\t}", "", "\t" }),
-            i(0),
-            t({ "", "}" }),
-        }),
         s("repository", {
             f(snip_utils.current_java_package),
             t({

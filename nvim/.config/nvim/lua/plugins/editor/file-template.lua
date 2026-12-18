@@ -5,8 +5,13 @@
 -- (logical AND); the globs listed inside a single field are alternatives (OR).
 -- A rule with no matcher field at all is a catch-all.
 --
+-- The list is the `rules.java` option of file-template.nvim (spec at the end of
+-- this file). The default rules of the plugin come after it, so the catch-all at
+-- the end of this list keeps them unused.
+--
 -- Rule fields:
---   snippet     LuaSnip trigger, looked up in `java-template` then `java`
+--   snippet     LuaSnip trigger, looked up in `java-template`, then in the built-in
+--               templates of the plugin, then in `java`
 --   packages    globs matched case-insensitively against the dotted package
 --   filename    globs matched against the class name (file name without `.java`)
 --   path        globs matched against the absolute file path
@@ -44,7 +49,7 @@
 --   exception -> 1 RuntimeException | 2 Exception | 3 custom parent
 
 ---@type file_template.Rule[]
-return {
+local java_rules = {
     -- ── class-name driven (strongest signal, wins over the package) ──────────
     -- `source_set` guards against a `*Test` named production class: the file must
     -- live in a test source set (`src/test/java`, `src/integrationTest/java`, ...),
@@ -203,4 +208,30 @@ return {
 
     -- ── catch-all ───────────────────────────────────────────────────────────
     { snippet = "class", desc = "Plain class" },
+}
+
+return {
+    {
+        -- Own plugin: fills a freshly created empty file with its language template (a LuaSnip snippet chosen by
+        -- ordered rules; java: package/class-name matchers -> luasnip template snippet). The core is not tied to one
+        -- language, so the spec is not in plugins/editor/java: the rules of a filetype are options, a language module
+        -- adds context (Java: package, source set), default rules and plain built-in templates. Triggered from the
+        -- buffer itself (blank buffer + empty/missing file), so it works with neo-tree, fyler, oil, snacks explorer,
+        -- yazi and plain `:e` alike. `:FileTemplate [trigger]` applies one manually.
+        --
+        -- The whole-file templates of this config (`test`, `repository`) are under the `java-template` LuaSnip
+        -- filetype in plugins/luasnip/snippets/java/snippets-java-templates.lua; they win over the built-in ones.
+        "sergii-dudar/file-template.nvim",
+        dev = true,
+        -- The same load moment as the former setup() call in config/autocmds.lua (LazyVim loads that file at once
+        -- when Neovim starts with file arguments, else on VeryLazy): the FileType event of a file given on the
+        -- command line must already find the autocmd of the plugin.
+        lazy = vim.fn.argc(-1) == 0,
+        event = "VeryLazy",
+        opts = {
+            rules = {
+                java = java_rules,
+            },
+        },
+    },
 }
