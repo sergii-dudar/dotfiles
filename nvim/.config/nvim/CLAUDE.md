@@ -124,16 +124,20 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   `README.md` / `*_TESTS.md` next to the module
 - `common/test-report/` — shared test-report infrastructure used by all
   language adapters (tree view, diagnostic namespace, Trouble registration)
-- `common/file-template/` — generic new-file template engine: fills a freshly
-  created empty buffer with a LuaSnip template chosen by ordered per-language
-  rules. Triggered from the buffer itself (blank buffer + empty/missing file),
-  so it works with neo-tree, fyler, oil, snacks explorer and plain `:e` alike.
-  `:FileTemplate [trigger]` applies one manually. See its `README.md`
-- `java/file-template/` — Java adapter: resolves package + maven/gradle source
-  set, and maps package/class-name globs to snippet triggers in
-  `rules.lua` (e.g. `*.util` → `util`, `*.service` → `component` with `@Service`,
-  `*Test` → `test`). Whole-file templates live under the `java-template` LuaSnip
-  filetype so they stay out of normal completion
+- The new-file templates (a freshly created empty buffer gets a LuaSnip template chosen by ordered rules;
+  `:FileTemplate [trigger]` applies one manually) are the own plugin **file-template.nvim** (module `file-template`;
+  see "Own plugins" below). Triggered from the buffer itself (blank buffer + empty/missing file), so it works with
+  neo-tree, fyler, oil, snacks explorer and plain `:e` alike. Its core is language-agnostic: the rules of a filetype
+  are options, and a language module (`lang/<lang>/`, today Java) adds context (package + maven/gradle source set),
+  a guard, default rules and plain built-in templates (`class`, `abstract`, `interface`, `enum`, `record`,
+  `exception`, `test`). Spec and the Java rule list of this config: `plugins/editor/file-template.lua` (not in
+  `plugins/editor/java`). The rules of the config come before the plugin defaults and end with a catch-all, so the
+  defaults are unused here (e.g. `*.util` → `util`, `*.service` → `component` with `@Service`, `*Test` → `test`).
+  A trigger is searched in the `java-template` LuaSnip filetype first (whole-file templates of this config, `test`
+  and `repository` in `plugins/luasnip/snippets/java/snippets-java-templates.lua`; they stay out of normal
+  completion), then in the built-in templates, then in the `java` snippets. The spec loads the plugin at the moment
+  LazyVim loads `config/autocmds.lua` (at once with file arguments, else on VeryLazy), so a new file given on the
+  command line gets its template; LuaSnip loads only when a template expands
 
 ### Utilities (`lua/utils/`)
 
@@ -308,6 +312,10 @@ Pure utility code: memoization (`memoize.lua`). The XML parser and the file help
 - `deps-explorer.nvim` — search and browse the sources of the project dependencies, and the static import search:
   a language-agnostic core and language modules `lang/<id>/` (Java: Maven and Gradle through jdtls); the sources
   are kept for each project module; spec and options in `plugins/editor/deps-explorer.lua`
+- `file-template.nvim` — fills a new empty file with a template (LuaSnip snippets chosen by ordered rules): a
+  language-agnostic core and optional language modules `lang/<lang>/` (Java: package, source set, default rules,
+  plain templates); spec and the Java rules of this config in `plugins/editor/file-template.lua`. It needs LuaSnip
+  and no reef.nvim (only its specs use the reef test helper)
 - `islands-colorscheme.nvim` — the `islands-dark` theme (`plugins/ui/color-schema.lua`)
 - Tests: each repo runs `busted` from its root (here: `make test`). The fake `vim` is reef.nvim
   `tests/reef/spec_helper.lua` (`require("reef.spec_helper")`); every `.busted` (also `lua/tests/.busted`)
