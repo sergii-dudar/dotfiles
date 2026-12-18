@@ -6,6 +6,7 @@ describe("utils.java.project_name_resolver", function()
     local pom_parser
     local gradle_parser
     local java_common
+    local reef_java_common
 
     local function stub_logger()
         helper.stub_module("reef.log", {
@@ -39,7 +40,7 @@ describe("utils.java.project_name_resolver", function()
             end,
         }
         helper.stub_module("utils.java.project_name_resolver.eclipse_project_parser", eclipse_project_parser)
-        helper.stub_module("utils.java.project_name_resolver.pom_parser", pom_parser)
+        helper.stub_module("reef.java.pom", pom_parser)
         helper.stub_module("utils.java.project_name_resolver.gradle_parser", gradle_parser)
         java_common = {
             detect_project_type = function()
@@ -48,11 +49,14 @@ describe("utils.java.project_name_resolver", function()
             detect_project_type_at = function()
                 return "unknown"
             end,
+        }
+        helper.stub_module("utils.java.java-common", java_common)
+        reef_java_common = {
             get_buffer_project_path = function()
                 return "/repo/current"
             end,
         }
-        helper.stub_module("utils.java.java-common", java_common)
+        helper.stub_module("reef.java.common", reef_java_common)
         resolver = helper.reload("utils.java.project_name_resolver")
     end)
 
@@ -61,9 +65,10 @@ describe("utils.java.project_name_resolver", function()
             "reef.log",
             "utils.java.project_name_resolver",
             "utils.java.project_name_resolver.eclipse_project_parser",
-            "utils.java.project_name_resolver.pom_parser",
+            "reef.java.pom",
             "utils.java.project_name_resolver.gradle_parser",
             "utils.java.java-common",
+            "reef.java.common",
         })
     end)
 
@@ -163,7 +168,7 @@ describe("utils.java.project_name_resolver", function()
     it("uses cwd when the current buffer is outside of any project", function()
         -- given
         local detected_at
-        java_common.get_buffer_project_path = function()
+        reef_java_common.get_buffer_project_path = function()
             return nil
         end
         java_common.detect_project_type_at = function(path)

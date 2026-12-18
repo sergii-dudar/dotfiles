@@ -44,14 +44,16 @@ describe("modules.java.junit", function()
 
         helper.stub_module("utils.java.java-common", {
             java_bin = "/sdk/java/current/bin/java",
-            get_buffer_project_path = function()
-                return "/repo/module"
-            end,
             get_build_layout = function(module_path)
                 return {
                     test_classes_dir = module_path .. "/target/test-classes",
                     report_dir = module_path .. "/target/junit-report",
                 }
+            end,
+        })
+        helper.stub_module("reef.java.common", {
+            get_buffer_project_path = function()
+                return "/repo/module"
             end,
         })
         helper.stub_module("reef.java.ts", {
@@ -110,6 +112,7 @@ describe("modules.java.junit", function()
         helper.clear_stub_modules({
             "modules.java.junit",
             "utils.java.java-common",
+            "reef.java.common",
             "reef.java.ts",
             "utils.java.javap-util",
             "utils.java.jdtls-util",

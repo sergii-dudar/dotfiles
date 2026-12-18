@@ -7,7 +7,7 @@ describe("utils.envs-util", function()
     before_each(function()
         helper.reset_vim()
         files = {}
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function(path)
                 return files[path]
             end,
@@ -16,7 +16,7 @@ describe("utils.envs-util", function()
     end)
 
     after_each(function()
-        helper.clear_stub_modules({ "utils.envs-util", "lib.file" })
+        helper.clear_stub_modules({ "utils.envs-util", "reef.file" })
     end)
 
     it("parses key-value pairs while ignoring comments and empty lines", function()

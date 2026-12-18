@@ -26,12 +26,12 @@ describe("modules.rust.test-report.nextest-xml", function()
         helper.stub_module("reef.log", {
             new = logger,
         })
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function()
                 return file_content
             end,
         })
-        helper.stub_module("lib.xml", {
+        helper.stub_module("reef.xml", {
             parse = function(content)
                 return xml_parse(content)
             end,
@@ -44,8 +44,8 @@ describe("modules.rust.test-report.nextest-xml", function()
         helper.clear_stub_modules({
             "modules.rust.test-report.nextest-xml",
             "reef.log",
-            "lib.file",
-            "lib.xml",
+            "reef.file",
+            "reef.xml",
         })
     end)
 
@@ -135,7 +135,7 @@ describe("modules.rust.test-report.nextest-xml", function()
 
     it("returns empty results and notifies when a report file cannot be read", function()
         -- given
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function()
                 return nil
             end,
@@ -173,12 +173,12 @@ describe("modules.rust.test-report.nextest-xml", function()
             local report_dir = pattern:gsub("/%*%.xml$", "")
             return { report_dir .. "/junit.xml" }
         end
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function(filepath)
                 return filepath
             end,
         })
-        helper.stub_module("lib.xml", {
+        helper.stub_module("reef.xml", {
             parse = function(filepath)
                 return parsed_by_file[filepath]
             end,

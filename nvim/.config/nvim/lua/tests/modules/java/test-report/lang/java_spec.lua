@@ -26,9 +26,6 @@ describe("modules.java.test-report.lang.java", function()
             java_class_to_proj_path = function(classname)
                 return "/fallback/" .. classname:gsub("%.", "/") .. ".java"
             end,
-            get_buffer_project_path = function()
-                return "/repo/service"
-            end,
             get_build_layout = function(module_path)
                 return { report_dir = module_path .. "/target/junit-report" }
             end,
@@ -38,6 +35,11 @@ describe("modules.java.test-report.lang.java", function()
             new = logger,
         })
         helper.stub_module("utils.java.java-common", java_common)
+        helper.stub_module("reef.java.common", {
+            get_buffer_project_path = function()
+                return "/repo/service"
+            end,
+        })
         -- The adapter delegates error-line extraction to the real parser helper.
         local real_junit_xml = helper.reload("modules.java.test-report.junit-xml")
         helper.stub_module("modules.java.test-report.junit-xml", {
@@ -89,6 +91,7 @@ describe("modules.java.test-report.lang.java", function()
             "modules.java.test-report.lang.java",
             "modules.java.test-report.junit-xml",
             "utils.java.java-common",
+            "reef.java.common",
             "reef.log",
         })
     end)

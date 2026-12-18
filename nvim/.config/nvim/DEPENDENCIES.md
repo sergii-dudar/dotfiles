@@ -31,7 +31,7 @@ Paths the config resolves on its own need these directories on `PATH`: `~/.local
 | `git` | lazy.nvim bootstrap (`config/lazy.lua`), gitsigns, diffview, `git-review-util` | `git` | `git` |
 | `curl` | Mason downloads, SDKMAN, kulala.nvim (grammar + kulala-core), plantuml server probe (`after/ftplugin/plantuml.lua`) | `curl` | `curl` |
 | `wget` | Java extension installers (`scripts/java/install_*.sh`), Mason fallback | `wget` | `wget` |
-| `unzip` | Mason, `-sources.jar` extraction (`modules/java/dependencies-search`), jdtls bundle MANIFEST read (`jdtls-config.lua`) | `unzip` | `unzip` |
+| `unzip` | Mason, `-sources.jar` extraction (own plugin deps-explorer.nvim), jdtls bundle MANIFEST read (`jdtls-config.lua`) | `unzip` | `unzip` |
 | `zip`, `tar`, `gzip` | SDKMAN, Mason archives | `zip` (tar/gzip ship with macOS) | `zip tar gzip` |
 | `rg` (ripgrep) | Snacks pickers, grug-far, Java refactor, static-import explorer | `ripgrep` | `ripgrep` |
 | `fd` | Snacks pickers, find-dir picker, Java refactor (`buffer-manager`, `mirror-sync`) | `fd` | `fd` |

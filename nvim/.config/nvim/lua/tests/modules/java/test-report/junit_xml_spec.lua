@@ -26,12 +26,12 @@ describe("modules.java.test-report.junit-xml", function()
         helper.stub_module("reef.log", {
             new = logger,
         })
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function()
                 return file_content
             end,
         })
-        helper.stub_module("lib.xml", {
+        helper.stub_module("reef.xml", {
             parse = function(content)
                 return xml_parse(content)
             end,
@@ -44,8 +44,8 @@ describe("modules.java.test-report.junit-xml", function()
         helper.clear_stub_modules({
             "modules.java.test-report.junit-xml",
             "reef.log",
-            "lib.file",
-            "lib.xml",
+            "reef.file",
+            "reef.xml",
         })
     end)
 
@@ -258,12 +258,12 @@ describe("modules.java.test-report.junit-xml", function()
                 },
             },
         }
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function(filepath)
                 return filepath
             end,
         })
-        helper.stub_module("lib.xml", {
+        helper.stub_module("reef.xml", {
             parse = function(filepath)
                 return parsed_by_file[filepath]
             end,

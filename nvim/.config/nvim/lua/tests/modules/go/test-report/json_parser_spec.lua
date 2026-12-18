@@ -37,7 +37,7 @@ describe("modules.go.test-report.json-parser", function()
         helper.stub_module("reef.log", {
             new = logger,
         })
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function()
                 return file_content
             end,
@@ -50,7 +50,7 @@ describe("modules.go.test-report.json-parser", function()
         helper.clear_stub_modules({
             "modules.go.test-report.json-parser",
             "reef.log",
-            "lib.file",
+            "reef.file",
         })
     end)
 

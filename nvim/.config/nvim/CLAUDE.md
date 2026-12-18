@@ -91,14 +91,18 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   language-agnostic: language modules (`lang/<filetype>/`, today Java with the MapStruct fixes) load by filetype.
   Spec: `plugins/editor/diagnostics-resolver.lua` (not in `plugins/editor/java`); its `config` registers the jdtls
   clean-up hints of `utils/java/jdtls-cleanup.lua`. `<leader>cj` is a jdtls key in `java-config.lua`
-- `java/dependencies-search/` — Search/browse dependency source code via
-  Snacks picker. Extracts `-sources.jar` in `~/.m2/repository/`, provides
-  files/grep/explorer pickers with jdtls-aware file opening. Keymaps:
-  `<leader>jdl` (load), `<leader>j.` (files), `<leader>j/` (grep),
-  `<leader>je` (explore). `<C-a>` toggle all/filtered, `<C-s>` single-module,
-  `<C-o>` jdtls vs raw opener
-- `java/static-import-explorer/` — ripgrep + Snacks-picker fallback for
-  `import static` when JDTLS doesn't surface the code action
+- The search in the dependency sources (files, grep and tree explorer pickers) and the static import search
+  (ripgrep + Snacks picker, for `import static` that jdtls does not offer) are the own plugin
+  **deps-explorer.nvim** (module `deps-explorer`; see "Own plugins" below). Its core is language-agnostic: a
+  language module (`lang/<id>/`, today Java) resolves the dependencies. Java reads the Maven and Gradle jars from
+  the jdtls classpath, extracts each `-sources.jar` with `unzip` and opens classes through jdtls. The sources are
+  kept for each project module (the nearest Maven/Gradle directory with `src`) and load at the first command in
+  it; a buffer that is in no module (a `jdt://` class, a dependency file) uses the module of the last command.
+  Spec and options (`include`, `ignore`, `import.preferred_main` / `preferred_test`):
+  `plugins/editor/deps-explorer.lua` (not in `plugins/editor/java`). The keys are jdtls keys in `java-config.lua`:
+  `<leader>j,` (files), `<leader>j/` (grep), `<leader>jw` (grep word), `<leader>je` (explore), `<leader>ji`
+  (quick import), `<leader>jI` (import picker). In the pickers: `<C-a>` all/filtered, `<C-s>` one dependency,
+  `<C-o>` jdtls vs plain file. `<leader>jdu` / `<leader>jdU` and the build-file notification call its `reset()`
 - `gr` scope — jdtls scopes references AND `workspace/symbol` with its `java.search.scope`
   preference, configured as `all` in `utils/java/jdtls-config-util.lua`: on `projectOnly`
   no library class is found by FQN (dependency-search opens, stack traces, workspace-symbols
@@ -281,15 +285,17 @@ Language registry layer under `utils/lang/`:
 
 ### Libraries (`lua/lib/`)
 
-Pure utility code: XML parser, file operations, memoization.
+Pure utility code: memoization (`memoize.lua`). The XML parser and the file helper moved to reef.nvim
+(`reef.xml`, `reef.file`).
 
 ### Own plugins (`~/tools/nvim.projects`)
 
 - `config/lazy.lua` sets `dev = { path = "~/tools/nvim.projects", fallback = true }`: a spec with `dev = true`
   loads the local clone, else the GitHub repo. Local plugins get no git tasks and no `lazy-lock.json` line.
 - `reef.nvim` — shared library of this config and the own plugins: `reef.log`, `reef.state`, `reef.util`,
-  `reef.buffer`, `reef.lsp`, `reef.list`, `reef.string`, `reef.ui.spinner`, `reef.snacks.picker`,
-  `reef.java.{classpath,ts,jdtls,common}`. Require `reef.*` directly (there are no `utils.*` wrappers).
+  `reef.buffer`, `reef.lsp`, `reef.list`, `reef.string`, `reef.file`, `reef.xml`, `reef.ui.spinner`,
+  `reef.snacks.picker`, `reef.java.{classpath,ts,jdtls,common,pom}`. Require `reef.*` directly (there are no
+  `utils.*` wrappers).
   `config/lazy.lua` puts it on the runtimepath before `require("lazy").setup()` (local clone, else a clone in
   the lazy folder; also in `performance.rtp.paths`), because some spec files require it while lazy reads the specs.
   It is also a normal `dev = true` spec, so `:Lazy update` updates the fallback clone
@@ -299,6 +305,9 @@ Pure utility code: XML parser, file operations, memoization.
   the plugin repo
 - `diagnostics-resolver.nvim` — fixes the diagnostic at the cursor (`<leader>cj`): a language-agnostic core and
   language modules `lang/<filetype>/` (Java: the MapStruct fixes); spec in `plugins/editor/diagnostics-resolver.lua`
+- `deps-explorer.nvim` — search and browse the sources of the project dependencies, and the static import search:
+  a language-agnostic core and language modules `lang/<id>/` (Java: Maven and Gradle through jdtls); the sources
+  are kept for each project module; spec and options in `plugins/editor/deps-explorer.lua`
 - `islands-colorscheme.nvim` — the `islands-dark` theme (`plugins/ui/color-schema.lua`)
 - Tests: each repo runs `busted` from its root (here: `make test`). The fake `vim` is reef.nvim
   `tests/reef/spec_helper.lua` (`require("reef.spec_helper")`); every `.busted` (also `lua/tests/.busted`)

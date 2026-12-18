@@ -70,7 +70,7 @@ describe("utils.java.jdtls-project-config", function()
                 return all_clients
             end,
         })
-        package.loaded["modules.java.dependencies-search"] = {
+        package.loaded["deps-explorer"] = {
             reset = function()
                 resets = resets + 1
             end,
@@ -79,7 +79,7 @@ describe("utils.java.jdtls-project-config", function()
     end)
 
     after_each(function()
-        package.loaded["modules.java.dependencies-search"] = nil
+        package.loaded["deps-explorer"] = nil
         helper.clear_stub_modules({ "reef.lsp", "utils.java.jdtls-project-config" })
     end)
 

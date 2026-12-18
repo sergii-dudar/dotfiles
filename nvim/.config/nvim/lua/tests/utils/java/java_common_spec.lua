@@ -1,18 +1,10 @@
 local helper = require("reef.spec_helper")
-local tmp_dir = helper.tmp_dir
 
 describe("utils.java.java-common", function()
     local java_common
-    local state
-
-    local function write_file(path, content)
-        local file = assert(io.open(path, "w"))
-        file:write(content)
-        file:close()
-    end
 
     before_each(function()
-        _, state = helper.reset_vim()
+        helper.reset_vim()
         helper.unload({ "utils.java.maven-util", "utils.java.java-common" })
         java_common = require("utils.java.java-common")
     end)
@@ -126,31 +118,5 @@ describe("utils.java.java-common", function()
         assert.are.equal("gradle", layout.tool)
         assert.are.equal("/repo/module/bin/main", layout.classes_dir)
         assert.are.equal("/repo/module/build/classes/java/test", layout.test_classes_dir)
-    end)
-
-    it("builds an FQCN from a Java file package declaration", function()
-        -- given
-        local file_path = tmp_dir .. "Foo.java"
-        write_file(file_path, "package ua.example;\n\npublic class Foo {}\n")
-
-        -- when
-        local fqn = java_common.file_to_fqcn(file_path)
-
-        -- then
-        assert.are.equal("ua.example.Foo", fqn)
-    end)
-
-    it("detects test source files by path", function()
-        -- given
-        state.buffer_names[7] = "/repo/src/test/java/ua/example/FooTest.java"
-        state.buffer_names[8] = "/repo/src/main/java/ua/example/Foo.java"
-
-        -- when
-        local test_file = java_common.is_test_file(7)
-        local main_file = java_common.is_test_file(8)
-
-        -- then
-        assert.is_true(test_file)
-        assert.is_false(main_file)
     end)
 end)

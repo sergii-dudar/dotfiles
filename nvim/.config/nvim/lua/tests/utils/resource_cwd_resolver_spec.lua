@@ -9,7 +9,7 @@ describe("utils.resource-cwd-resolver", function()
     end)
 
     after_each(function()
-        helper.clear_stub_modules({ "utils.resource-cwd-resolver", "utils.java.java-common" })
+        helper.clear_stub_modules({ "utils.resource-cwd-resolver", "reef.java.common" })
     end)
 
     it("returns nil when the current filetype has no resolver", function()
@@ -62,7 +62,7 @@ describe("utils.resource-cwd-resolver", function()
 
     it("returns test and main Java resource directories for test files", function()
         -- given
-        helper.stub_module("utils.java.java-common", {
+        helper.stub_module("reef.java.common", {
             get_buffer_project_path = function(bufnr)
                 return bufnr == 4 and "/repo/payment-service" or nil
             end,
@@ -93,7 +93,7 @@ describe("utils.resource-cwd-resolver", function()
 
     it("returns only main Java resources for production files", function()
         -- given
-        helper.stub_module("utils.java.java-common", {
+        helper.stub_module("reef.java.common", {
             get_buffer_project_path = function()
                 return "/repo/payment-service"
             end,
@@ -118,7 +118,7 @@ describe("utils.resource-cwd-resolver", function()
 
     it("returns nil for Java buffers without an existing resource directory", function()
         -- given
-        helper.stub_module("utils.java.java-common", {
+        helper.stub_module("reef.java.common", {
             get_buffer_project_path = function()
                 return "/repo/payment-service"
             end,

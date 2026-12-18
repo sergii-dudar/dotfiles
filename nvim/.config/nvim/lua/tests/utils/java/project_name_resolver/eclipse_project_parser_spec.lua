@@ -39,7 +39,7 @@ describe("utils.java.project_name_resolver.eclipse_project_parser", function()
     before_each(function()
         helper.reset_vim()
         files = {}
-        helper.stub_module("lib.file", {
+        helper.stub_module("reef.file", {
             read_file = function(path)
                 return files[path]
             end,
@@ -48,7 +48,7 @@ describe("utils.java.project_name_resolver.eclipse_project_parser", function()
     end)
 
     after_each(function()
-        helper.clear_stub_modules({ "lib.file", "utils.java.project_name_resolver.eclipse_project_parser" })
+        helper.clear_stub_modules({ "reef.file", "utils.java.project_name_resolver.eclipse_project_parser" })
     end)
 
     it("extracts the top-level project name from a real .project", function()
