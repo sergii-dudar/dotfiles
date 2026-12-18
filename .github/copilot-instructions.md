@@ -31,8 +31,8 @@ are supported out of the box for run/test/debug.
 - **Supported** (Go, Python, Bash, Lua, C#, JS/TS, C/C++) — run/test/debug/report + LSP,
   but not gated/isolated.
 - Add a language via small registries (one entry each): `utils/lang/lang-project.lua`
-  (detection), `config/lazy.lua` (gated import), `lang-runner-resolver.lua` (runner),
-  `test-report-dispatcher.lua` (report adapter).
+  (detection), `config/lazy.lua` (gated import), `lang-runner-resolver.lua` (runner); the tests are a language
+  module of poly-test.nvim.
 - Full model + worked **Go** example: `nvim/.config/nvim/REGISTERING_NEW_MAIN_LANG_INFO.md`.
 
 ### Directory Layout (`nvim/.config/nvim/`)
@@ -42,7 +42,7 @@ init.lua              — Entry point: sets up global debug helpers (_G.dd, _G.b
 lua/
   config/             — LazyVim core config (options, keymaps, autocmds, lazy.lua)
   plugins/            — Plugin specs organized by category (see below)
-  modules/            — Per-language feature modules (test runners/reports, blink sources, Java tooling) + shared test-report core
+  modules/            — Feature modules (only plantuml/ now; the others are own plugins)
   utils/              — Shared utility libraries
   lib/                — Standalone libraries (file ops, memoization, XML parsing)
   overseer/           — Overseer task runner components
@@ -72,17 +72,14 @@ LazyVim extras are configured in `lua/config/lazy.lua` (not in `lazyvim.json`).
 
 ### Modules (`lua/modules/`)
 
-Custom feature implementations. Java has the deepest tooling, but per-language test/run modules and a shared test-report core live here too:
+Custom feature implementations. Most of them are own plugins now (`~/tools/nvim.projects`):
 
-- `modules/java/junit/` — JUnit test runner using `junit-platform-console-standalone`. Supports test types: ALL_TESTS, FILE_TESTS, CURRENT_TEST, CURRENT_PARAMETRIZED_NUM_TEST, ALL_DIR_TESTS. Resolves parametrized test signatures via `javap`.
+- The tests (run, debug and report for Java/JUnit, Rust, Go, Python, Bash, Lua, JS/TS, C#; `<leader>t*`) are the own plugin **poly-test.nvim** (`~/tools/nvim.projects/poly-test.nvim`, module `poly-test`, spec and the Java values of this config in `lua/plugins/editor/own/poly-test.lua`). A language-agnostic core and run layer (Overseer tasks, `User PolyTestPrepare` / `PolyTestStart` events) and language modules `lang/<id>/` (report side + test command builder). The handlers of the events and the rerun / stop shared with `<leader>r*` are in `lua/plugins/overseer/overseer-util.lua`.
 - MapStruct `@Mapping` completion (blink.cmp source `mapstruct.blink`), path goto and the MapStruct-aware `gr` are the own plugin **mapstruct.nvim** (`~/tools/nvim.projects/mapstruct.nvim`, spec and options in `lua/plugins/editor/own/mapstruct.lua`, blink provider in `lua/plugins/editor/blink-cmp.lua`). It spawns an isolated Java IPC server (`mapstruct-path-explorer.jar`) for exploring field paths, types, and enum values, only in files whose class name matches `mapper_file_patterns`.
 - The auto-fix of imports (`import-fixer.lua`) and sibling references (`sibling-usage-fixer.lua`) after Java file renames and moves is the own plugin **java-refactor-resolver.nvim** (`~/tools/nvim.projects/java-refactor-resolver.nvim`, module `java-refactor-resolver`, spec in `lua/plugins/editor/own/java-refactor-resolver.lua`). The config calls `java-refactor-resolver.integrations` only in Java projects (the plugin has no project check).
 - The fix of the diagnostic at the cursor (`<leader>cj`: MapStruct diagnostics, jdtls clean-up hints) is the own plugin **diagnostics-resolver.nvim** (`~/tools/nvim.projects/diagnostics-resolver.nvim`, module `diagnostics-resolver`, spec in `lua/plugins/editor/own/diagnostics-resolver.lua`). Its language modules (`lang/<filetype>/`, today Java) load by filetype; the spec's `config` registers the jdtls clean-up hints.
 - The search in the dependency sources (files, grep and tree explorer pickers) and the static import search are the own plugin **deps-explorer.nvim** (`~/tools/nvim.projects/deps-explorer.nvim`, module `deps-explorer`, spec and options in `lua/plugins/editor/own/deps-explorer.lua`). A language module (`lang/<id>/`, today Java: Maven and Gradle jars from the jdtls classpath) resolves the dependencies; the sources are kept for each project module. The keys (`<leader>j,`, `j/`, `jw`, `je`, `ji`, `jI`) are jdtls keys in `lua/plugins/editor/java/java-config.lua`.
 - The new-file templates (a freshly created empty buffer gets a LuaSnip template chosen by ordered rules; `:FileTemplate [trigger]` applies one manually) are the own plugin **file-template.nvim** (`~/tools/nvim.projects/file-template.nvim`, module `file-template`, spec and the Java rules of this config in `lua/plugins/editor/own/file-template.lua`). The rules of a filetype are options and come before the plugin defaults; a language module (`lang/<lang>/`, today Java: package, source set, default rules, plain built-in templates) is optional. A trigger is searched in the `java-template` LuaSnip filetype (`test` and `repository` in `lua/plugins/luasnip/snippets/java/snippets-java-templates.lua`), then in the built-in templates, then in the `java` snippets.
-- `modules/java/test-report/` — Java adapter: parses JUnit XML into diagnostics/signs/marks; registers with the generic core below.
-- `modules/common/test-report/` — **generic, filetype-agnostic test-report core** (parse → signs / diagnostics / output panel / tree); language adapters register with it.
-- `modules/<lang>/` — per-language test runners + report adapters: `rust/` (cargo-nextest), `go/` (`go test -json`), `python/` (pytest), `bash/` (bashunit), `lua/` (busted), `cs/`, `js/`.
 
 ### Utilities (`lua/utils/`)
 
@@ -103,11 +100,10 @@ Shared helper libraries following the `local M = {} ... return M` module pattern
 
 Task runner framework for build/test/debug/run operations:
 
-- Global `_G.task` namespace defines test type and run type constants
+- Global `_G.task` namespace defines the run type constants (the test types are `require("poly-test").test_type`)
 - Per-language runners: Java, Python, Go, Rust, and more
 - `lang-runner-resolver.lua` — Detects language and selects appropriate runner
-- Custom components: DAP console control, per-language test-report parsing (JUnit XML, cargo/nextest, `go test` JSON, pytest, …) → diagnostics
-- `test-report-dispatcher.lua` routes test-output/diagnostics keymaps to the active filetype's adapter (`modules/<lang>/test-report` + `modules/common/test-report`)
+- Custom components: DAP console control (`debug/`). The test components and the test keys are in poly-test.nvim
 
 ### Key Global Namespaces
 

@@ -4,7 +4,7 @@
 
 This is a LazyVim-based Neovim configuration. `init.lua` loads shared globals and bootstraps `lua/config/lazy.lua`. Core settings live in `lua/config/`: options, keymaps, autocmds, and plugin imports. Plugin specs are grouped under `lua/plugins/` by purpose, such as `editor/`, `ui/`, `navigation/`, `overseer/`, `snacks/`, and `tools/`.
 
-Custom language features live in `lua/modules/<lang>/`, with shared test-report infrastructure in `lua/modules/common/test-report/`. The new-file template engine is the own plugin file-template.nvim (`~/tools/nvim.projects/file-template.nvim`); its spec and the Java rules of this config are in `lua/plugins/editor/own/file-template.lua`. General helpers are in `lua/utils/`; Java-specific helpers are in `lua/utils/java/`, and language detection/LSP helpers are in `lua/utils/lang/`. Snippets live in `lua/plugins/luasnip/snippets/` and `snippets/`. Disabled experiments are kept in `lua/plugins/archive/`.
+The test framework (run, debug and report the tests of many languages) is the own plugin poly-test.nvim (`~/tools/nvim.projects/poly-test.nvim`); its spec and the Java values of this config are in `lua/plugins/editor/own/poly-test.lua`. `lua/modules/` keeps only `plantuml/`. The new-file template engine is the own plugin file-template.nvim (`~/tools/nvim.projects/file-template.nvim`); its spec and the Java rules of this config are in `lua/plugins/editor/own/file-template.lua`. General helpers are in `lua/utils/`; Java-specific helpers are in `lua/utils/java/`, and language detection/LSP helpers are in `lua/utils/lang/`. Snippets live in `lua/plugins/luasnip/snippets/` and `snippets/`. Disabled experiments are kept in `lua/plugins/archive/`.
 
 ## Build, Test, and Development Commands
 
@@ -24,7 +24,7 @@ Keep primary-language configuration isolated behind `utils.lang.lang-project` ch
 
 ## Testing Guidelines
 
-There is no single repository-wide test runner. Validate config changes with `nvim --headless "+checkhealth" +qa` when possible, and smoke-test affected commands interactively. For language modules, use local docs such as `lua/modules/rust/RUST_TESTS.md`, `lua/modules/go/GO_TESTS.md`, or `lua/modules/cs/CS_TESTS.md`.
+There is no single repository-wide test runner. Validate config changes with `nvim --headless "+checkhealth" +qa` when possible, and smoke-test affected commands interactively. For the test languages, use the docs of poly-test.nvim (`docs/<language>.md`, `docs/ARCHITECTURE.md`) and `:checkhealth poly-test`.
 
 For Lua formatting changes, run `stylua --check .`. For plugin changes, open `:Lazy` and confirm specs load without errors.
 

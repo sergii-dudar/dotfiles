@@ -47,7 +47,7 @@ per-language editor groups `plugins.editor.java` and `plugins.editor.rust` are i
 - `navigation/` — neo-tree, harpoon, buffers, tmux navigation
 - `snacks/` — Snacks.nvim config (picker, explorer, dashboard, zen mode, images, scratch)
 - `tools/` — standalone tool integrations (`kulala.lua`; `live-preview.lua` — live-preview.nvim spec: Brave, `.xhtml`/`.htm` shim, replaces the markdown extra's markdown-preview.nvim. The preview itself is started with `<leader>rr` through `tasks/lang/markup-runner.lua` (`run_direct`, in-process like `dap_launch`), stopped with `<leader>rs`, no key of its own)
-- `overseer/` — Task runner, templates per language under `tasks/lang/`, plus `overseer-util.lua`, `overseer-task-util.lua`, `test-report-dispatcher.lua`
+- `overseer/` — Task runner, templates per language under `tasks/lang/`, plus `overseer-util.lua`, `overseer-task-util.lua`. The tests (`<leader>t*`) are the own plugin **poly-test.nvim** (see "Own plugins"); `overseer-util.lua` has its two event handlers (`on_test_prepare`, `on_test_start`) and the rerun of `<leader>rl` / `<leader>tl` that it shares
 - `luasnip/` — Snippet engine + custom snippets per language (heavy Java/Spring/MapStruct/JUnit snippets)
 - `fun/` — extra "fun" plugins (drop-nvim, hardtime, precognition, meow.yarn). **Currently commented out in `lazy.lua`** — not loaded
 - `archive/` — Disabled/replaced plugins kept for reference (do not import these)
@@ -55,17 +55,24 @@ per-language editor groups `plugins.editor.java` and `plugins.editor.rust` are i
 ### Custom Overseer Components (`lua/overseer/component/`)
 
 Separate from `lua/plugins/overseer/`. Holds custom Overseer component
-definitions registered at runtime: `debug/` (DAP integration) and
-`test_report/` (hands JUnit/cargo/go/pytest/busted/bashunit XML output to the
-matching `modules/<lang>/test-report` adapter via `test-report-dispatcher.lua`).
+definitions registered at runtime: `debug/` (DAP integration of `DEBUG_CURRENT`). The test components
+(`poly_test.report`, `poly_test.dap_attach`) are in poly-test.nvim.
 
 ### Custom Modules (`lua/modules/`)
 
-Complex features extracted into standalone modules. Per-language test runners
-share a `<lang>/test-report/` adapter that conforms to the same `LangAdapter`
-contract used by `modules/common/test-report` (parses test result XML/JSON,
-emits diagnostics + signs into the buffer, opens Trouble view).
+Complex features extracted into standalone modules. Only `plantuml/` is still here; the other features of this
+section are own plugins now (see "Own plugins" below).
 
+- The test framework (run and debug the tests of 8 languages through Overseer, report signs + diagnostics, tree
+  view, output split, Trouble) is the own plugin **poly-test.nvim** (module `poly-test`). Its core and run layer are
+  language-agnostic; a language module `lang/<id>/` joins the report side and the test command builder (Java:
+  JUnit console launcher, classpath from jdtls; Rust, Go, Python, Bash, Lua, JS/TS, C#). Spec and options:
+  `plugins/editor/own/poly-test.lua` (the Java values of this config: launcher jar, SDKMAN java, JMockit +
+  byte-buddy agents, the jdtls build step `jdtls-test-build.ensure_built` as `prepare`, `java-runner.get_envs` as
+  `env`, `jdtls-config-dap-util.attach_to_remote` as `dap_attach`; Go, JS/TS and C# are off). The plugin sets the
+  `<leader>t*` keys; the spec turns off `run_last`, `stop`, `hide_output`, `toggle_debug` and maps `<leader>tl` /
+  `<leader>ts` / `<leader>tO` / `<leader>tD` to the shared code of `overseer-util.lua` (rerun of the last run or test,
+  stop all, close the DAP log, the debug toggle only when the last action was a test)
 - MapStruct `@Mapping` path completion, path goto and the MapStruct-aware `gr` are the own
   plugin **mapstruct.nvim** (module `mapstruct`, blink source `mapstruct.blink`; see "Own
   plugins" below). It runs an out-of-process Java server (`mapstruct-path-explorer.jar`) over
@@ -74,13 +81,6 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   calls it from `utils/lang/java/lsp-java.lua` (gd/gr) and `utils/java/jdtls-workspace-watcher.lua`
   (cache reset, only when already loaded); diagnostics-resolver.nvim asks it for the types of
   its MapStruct fixes
-- `java/junit/` — Custom JUnit test runner: builds
-  `junit-platform-console-standalone` commands with classpath from JDTLS,
-  supports single test/file/package/parametrized iterations, integrates
-  `:ParamTestNum` and `task.last_test`
-- `java/test-report/` — JUnit XML report parser, writes diagnostics + signs,
-  auto-opens Trouble (`junit_diagnostics`), tree sidebar, scratch
-  stdout/stderr/stacktrace split
 - The batch fixer for moved/renamed Java files & packages (ripgrep + GNU sed; `import-fixer`,
   `sibling-usage-fixer`) is the own plugin **java-refactor-resolver.nvim** (module `java-refactor-resolver`;
   see "Own plugins" below). Spec: `plugins/editor/own/java-refactor-resolver.lua` (not in `plugins/editor/java`,
@@ -120,12 +120,6 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   stays on `all`. `gR` / `gM` (java-config.lua) force `all` / `main` (`main` = libraries but
   no test code) the same way: `find_references({ scope = … })`. The former ripgrep+treesitter `gR` (`modules/java/project-references`)
   was removed 2026-10-28: methods only, blind to the gitignored `target/`
-- `bash/`, `go/`, `lua/`, `python/`, `rust/` — language adapters, each with
-  a `<framework>-test/` runner + `test-report/` parser
-  (bashunit / cargo / busted / pytest / go test). Per-language docs live in
-  `README.md` / `*_TESTS.md` next to the module
-- `common/test-report/` — shared test-report infrastructure used by all
-  language adapters (tree view, diagnostic namespace, Trouble registration)
 - The new-file templates (a freshly created empty buffer gets a LuaSnip template chosen by ordered rules;
   `:FileTemplate [trigger]` applies one manually) are the own plugin **file-template.nvim** (module `file-template`;
   see "Own plugins" below). Triggered from the buffer itself (blank buffer + empty/missing file), so it works with
@@ -152,27 +146,28 @@ helpers), `tests/` (test-runner utilities), `ui/` (UI helpers), `linter/`, `json
 - `project-util.lua` — Multi-file project detection (controls Neo-tree/session auto-open)
 - `lsp-util.lua` — code-action helpers (apply by title, toggle between action pairs); the LSP client lookup (`get_client_by_name` / `get_clients_by_name`) is `reef.lsp`
 - `dap-util.lua` — DAP helpers (clipboard copy of evaluated values, etc.)
-- `cache-util.lua`, `nio-util.lua` — infrastructure (the file logger is `reef.log`; `nio-util.multi_select` is
-  `nio.wrap` around `reef.snacks.picker.multi_select`)
+- `cache-util.lua` — infrastructure (the file logger is `reef.log`; the former `nio-util.lua` is `poly-test.async`
+  of poly-test.nvim, its only user)
 - `persistent-state-util.lua` — the config's persistent key/value store: a `reef.state` store
   (`get(key, default)`, `set(key, value)`, `toggle(key, default)`) over one flat JSON object in
   `persistant.state.json` at the config root (`get` reads once into a cached table, `set`
   re-reads the file, changes the key, rewrites it whole and refreshes the cache). Keys are
-  dotted and prefixed with the owning language/area, e.g. `test-report.open_tree_view_on_finish`.
+  dotted and prefixed with the owning language/area, e.g. `neotree.float`.
   mapstruct.nvim keeps its own store (`stdpath("state")/mapstruct.nvim.json`, the `gr` picker's
-  <C-t> toggle)
+  <C-t> toggle), and poly-test.nvim too (`stdpath("state")/poly-test.nvim.json`, the auto-open toggle of the tree view)
 - `resource-cwd-resolver.lua` — resolve resources relative to project root
 - `indent-util.lua`, `buffer-util.lua`, `string-util.lua`,
   `list-util.lua`, `diff-util.lua`, `envs-util.lua`, `neotree-util.lua` — general (the
   former `common-util.lua` is `reef.util`; `string-util.contains` is `reef.string`, `buffer-util.find_buf_by_path`
-  is `reef.buffer`)
+  and `open_scratch_split` are `reef.buffer`; the window position helpers of `nvim/window-util.lua` are `reef.window`,
+  only `overseer_open` stays there)
 - `global-util.lua` — sets `_G.global` (loaded from `init.lua`)
 - `decode-util.lua` — `<leader>Cjb` (visual): decode the selection as a JWT (header, payload, `iat`/`nbf`/`exp` in UTC + relative, signature; JWE header only) or as base64 (JSON pretty-printed, text, binary as xxd hex dump) into a bottom scratch split closed with `q`. Lenient input: quotes, `Bearer `, URL-safe alphabet, missing padding, line wraps
 - `constants.lua` — shared constants
 
 Java helpers under `utils/java/`:
 
-- `java-common.lua` — Java project detection (`is_java_project()`), class-to-path resolution, project type (Maven/Gradle), Java binary paths (SDKMAN); the abbreviated-package search (`c.e.s.MyClass`) is `reef.java.common`
+- `java-common.lua` — Java project detection (`is_java_project()`), the cached project type (Maven/Gradle), Java binary paths (SDKMAN); `java_class_to_proj_path`, `detect_project_type_at` and `get_build_layout` are `reef.java.common`; the abbreviated-package search (`c.e.s.MyClass`) is `reef.java.common`
 - `jdtls-util.lua` — JDTLS-specific: JDT link extraction/navigation, hover markdown link conversion, find implementations; "find a class by name and open it" (`jdt_load_unique_class[_list]`) is `reef.java.jdtls`
 - The jdtls classpath (former `jdtls-classpath-util.lua`) is `reef.java.classpath`, the Java Treesitter queries
   (former `java-ts-util.lua`) are `reef.java.ts`
@@ -229,8 +224,8 @@ Java helpers under `utils/java/`:
   verdict is re-checked once (`healthy_recheck`). Recovery restarts (`mark_recovery_refresh`) force the refresh plus a full build. The refresh itself
   deletes and regenerates every generated source, so a healthy workspace skips it (`_workspace_watcher_state` on
   the client shows the lifecycle; `M.config` holds timings and toggles)
-- `jdtls-test-build.lua` — build barrier in front of every Java test run (`prepare_test_context` of
-  `tasks/lang/java-runner.lua`; the JUnit runner only executes what jdtls compiled). A class output folder of a
+- `jdtls-test-build.lua` — build barrier in front of every Java test run (the `languages.java.prepare` option of
+  poly-test.nvim in `plugins/editor/own/poly-test.lua`; the JUnit runner only executes what jdtls compiled). A class output folder of a
   workspace project's `.classpath` that is missing or empty while its source folder holds Java sources
   (`mvn clean compile` before nvim leaves no `target/test-classes`, jdtls' saved build state says "built") gets a
   full `java/buildWorkspace`; otherwise an incremental one waits for a pending autobuild. Not done at start-up on
@@ -271,7 +266,6 @@ Java helpers under `utils/java/`:
   `lua/tests/utils/java/jdtls_jar_entry_spec.lua`
 - `java-trace.lua` — Parse Java stack traces to quickfix list, highlight traces in buffers
 - `maven-util.lua`, `maven-compile.lua` — Maven build integration
-- `javap-util.lua` — Resolve parametrized method signatures via `javap`
 - `class-record-converter.lua` — Treesitter-based class <-> record conversion
   (`<leader>jC`). class→record turns instance fields into components, the
   canonical constructor into a compact one, drops trivial accessors and strips
@@ -281,8 +275,8 @@ Java helpers under `utils/java/`:
 
 Language registry layer under `utils/lang/`:
 
-- `registry.lua` — ordered language metadata: primary project markers/exts, enabled runner modules, and test-report module/component/source data
-- `registry-check.lua` — validates language metadata, runner modules, report modules, component files, and duplicate filetype mappings; exposed as `:LangRegistryCheck`
+- `registry.lua` — ordered language metadata: primary project markers/exts and enabled runner modules (the test languages are in poly-test.nvim)
+- `registry-check.lua` — validates language metadata, runner modules and duplicate filetype mappings; exposed as `:LangRegistryCheck` (the test languages: `:checkhealth poly-test`)
 - `lang-project.lua` — generic project/language **detection** from primary entries in `registry.lua`, `M.current()` / `M.is(lang)` / `M.reset()`; the modern replacement for `java_util.is_java_project()` and the gate used by `config/lazy.lua`
 - `lsp-common.lua` — generic `apply_lsp_action` (code-action resolve / edit / command execution)
 - `lsp-lang-handlers-resolver.lua` — loads a language's custom LSP handlers for the active project (only Java registers any today; Rust/others register none)
@@ -302,8 +296,8 @@ Pure utility code: memoization (`memoize.lua`). The XML parser and the file help
   in `config/lazy.lua`). Two specs are in other places: the theme in `plugins/ui/color-schema.lua` and reef.nvim
   in `config/lazy.lua`, next to its bootstrap
 - `reef.nvim` — shared library of this config and the own plugins: `reef.log`, `reef.state`, `reef.util`,
-  `reef.buffer`, `reef.lsp`, `reef.list`, `reef.string`, `reef.file`, `reef.xml`, `reef.ui.spinner`,
-  `reef.snacks.picker`, `reef.java.{classpath,ts,jdtls,common,pom}`. Require `reef.*` directly (there are no
+  `reef.buffer`, `reef.window`, `reef.lsp`, `reef.list`, `reef.string`, `reef.file`, `reef.xml`, `reef.ui.spinner`,
+  `reef.snacks.picker`, `reef.dap.lua`, `reef.rust.ts`, `reef.java.{classpath,ts,jdtls,common,pom}`. Require `reef.*` directly (there are no
   `utils.*` wrappers).
   `config/lazy.lua` puts it on the runtimepath before `require("lazy").setup()` (local clone, else a clone in
   the lazy folder; also in `performance.rtp.paths`), because some spec files require it while lazy reads the specs.
@@ -322,6 +316,10 @@ Pure utility code: memoization (`memoize.lua`). The XML parser and the file help
   language-agnostic core and optional language modules `lang/<lang>/` (Java: package, source set, default rules,
   plain templates); spec and the Java rules of this config in `plugins/editor/own/file-template.lua`. It needs LuaSnip
   and no reef.nvim (only its specs use the reef test helper)
+- `poly-test.nvim` — runs and debugs the tests of 8 languages through Overseer and shows the report (signs,
+  diagnostics, tree view, output, Trouble): a language-agnostic core and run layer, language modules `lang/<id>/`;
+  spec, options and the 4 keys of this config in `plugins/editor/own/poly-test.lua`. It needs overseer.nvim,
+  nvim-nio, snacks.nvim and reef.nvim; the spec lists only reef and snacks, so Overseer still loads at the first run
 - `islands-colorscheme.nvim` — the `islands-dark` theme (`plugins/ui/color-schema.lua`)
 - Tests: each repo runs `busted` from its root (here: `make test`). The fake `vim` is reef.nvim
   `tests/reef/spec_helper.lua` (`require("reef.spec_helper")`); every `.busted` (also `lua/tests/.busted`)
@@ -338,7 +336,7 @@ hardcoding into plugin specs.
 
 - `_G.global.dotfiles_path(rel)` - Resolves path relative to `~/dotfiles/`
 - `_G.dd(...)` - Debug inspect via Snacks
-- `_G.task.test_type` / `_G.task.run_type` - Enums for Overseer test/run commands
+- `_G.task.run_type` / `_G.task.last_run` - Enum and state of the Overseer run commands (the test types are `require("poly-test").test_type`)
 
 ## Key Design Patterns
 

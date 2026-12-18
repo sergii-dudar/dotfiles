@@ -39,7 +39,7 @@ to **IDE level**. It gets:
 - everything a supported language has (run / test / debug / report).
 
 **Supported language** — has **run / test / debug / report** integration (overseer
-runner + test-report adapter + DAP) and LSP via the default LazyVim/lspconfig
+runner + a language module of poly-test.nvim + DAP) and LSP via the default LazyVim/lspconfig
 mechanism, but is **not** gated/isolated, and has no dedicated editor config or
 `<leader>j` namespace.
 
@@ -49,7 +49,7 @@ mechanism, but is **not** gated/isolated, and has no dedicated editor config or
 | `lua/plugins/editor/<lang>/` config dir + load gating |   ✅    |    ❌     |
 | `lua/utils/lang/<lang>/` LSP code-actions             |   ✅    |    ❌     |
 | `<leader>j…` keymap namespace                         |   ✅    |    ❌     |
-| overseer runner + test-report + DAP                   |   ✅    |    ✅     |
+| overseer runner + poly-test.nvim tests + DAP          |   ✅    |    ✅     |
 | LSP via mason + lspconfig                             |   ✅    |    ✅     |
 
 > **What "IDE level" looks like in practice** — the Java primary language adds things a
@@ -77,8 +77,8 @@ mechanism, but is **not** gated/isolated, and has no dedicated editor config or
   see `tasks/lang/markup-runner.lua`).
 
 > **Go is the worked example below** precisely because it already has the full
-> _supported_ infrastructure (test runner, report adapter, DAP, dispatcher entries,
-> constants) but is **not yet a primary language**. So the guide focuses on exactly
+> _supported_ infrastructure (runner, the poly-test.nvim language `go`, DAP, constants) but is **not yet a primary
+> language**. So the guide focuses on exactly
 > the steps that turn a supported language into a primary one.
 
 ---
@@ -91,16 +91,14 @@ that entry points to.
 
 | Concern                       | File                                                                     | What you add                                  |
 | ----------------------------- | ------------------------------------------------------------------------ | --------------------------------------------- |
-| Language metadata             | `lua/utils/lang/registry.lua`                                            | primary project markers, runner, report       |
+| Language metadata             | `lua/utils/lang/registry.lua`                                            | primary project markers, runner               |
 | Project detection             | `lua/utils/lang/lang-project.lua`                                        | consumes primary entries from registry        |
 | Editor-config load gating     | `lua/config/lazy.lua`                                                    | gated `{ import = … , cond = …is("<lang>") }` |
 | Editor config (keymaps / LSP) | `lua/plugins/editor/<lang>/`                                             | new dir + `<lang>-config.lua`                 |
 | LSP code-action data          | `lua/utils/lang/<lang>/lsp-<lang>.lua`                                   | new module                                    |
 | LSP custom handlers _(opt)_   | `lua/utils/lang/lsp-lang-handlers-resolver.lua`                          | `handlers_by_lang` entry                      |
 | Runner contract               | `lua/plugins/overseer/tasks/lang/<lang>-runner.lua`                      | new module                                    |
-| Test-report module            | `lua/modules/<lang>/test-report/`                                        | adapter (self-registers)                      |
-| Test-report dispatch          | `lua/utils/lang/registry.lua`                                            | report module/sources                         |
-| Test-report component         | `lua/overseer/component/test_report/<lang>_report.lua`                   | component file + registry component name      |
+| Tests (run, debug, report)    | poly-test.nvim `lua/poly-test/lang/<id>/`, spec `plugins/editor/own/poly-test.lua` | language module (or `register()` in the spec); `languages.<id>` options |
 | Constants                     | `lua/utils/constants.lua`                                                | `M.<lang>` table                              |
 | Tools                         | `lua/plugins/editor/mason.lua`                                           | LSP / DAP / linter / formatter                |
 | Treesitter                    | `lua/plugins/editor/nvim-treesitter.lua`                                 | parsers                                       |
@@ -119,11 +117,11 @@ that entry points to.
 
 Go is already a _supported_ language; these exist and stay as-is:
 
-- `lua/modules/go/go-test/init.lua` — `go test -json` runner (+ delve debug launcher)
-- `lua/modules/go/test-report/` — adapter (`init.lua` shim, `lang/go.lua`, `json-parser.lua`)
-- `lua/overseer/component/test_report/go_report.lua` — report component
-- `lua/plugins/overseer/tasks/lang/go-runner.lua` — runner-contract glue
-- `lua/utils/lang/registry.lua` — already has the Go runner + report metadata
+- poly-test.nvim `lua/poly-test/lang/go/` — `go test -json` runner (+ delve debug launcher) and the report side
+  (`go-test.lua`, `report.lua`, `json-parser.lua`). It is off in this config: remove `go = false` from
+  `languages` in `plugins/editor/own/poly-test.lua`
+- `lua/plugins/overseer/tasks/lang/go-runner.lua` — runner-contract glue (run / debug of a file)
+- `lua/utils/lang/registry.lua` — already has the Go runner metadata
 - `lua/utils/constants.lua` — already has `M.go`
 
 Step 1 below just promotes the existing entry to a primary one.
@@ -144,7 +142,6 @@ Update the existing Go entry:
         module = "plugins.overseer.tasks.lang.go-runner",
         filetypes = { "go" },
     },
-    -- keep the existing report metadata
 }
 ```
 
@@ -154,9 +151,9 @@ and the marker-less fallback recognises a folder of loose `*.go` files too.
 ### 2. Verify the registry
 
 Step 1 already wired the runner — there's no separate enable switch. Confirm with
-`:LangRegistryCheck` (or the headless variant in Step 8). Run / test / debug
-flow through the contract `go-runner.lua` already implements (`build_run_cmd`,
-`build_run_test_cmd`, `dap_launch`, `dap_launch_test`, `get_test_report_dir`, …).
+`:LangRegistryCheck` (or the headless variant in Step 8). Run / debug
+flow through the contract `go-runner.lua` already implements (`build_run_cmd`, `dap_launch`, …); the tests flow
+through poly-test.nvim (`:checkhealth poly-test` checks the language).
 
 ### 3. Per-language LSP code-action data — `utils/lang/go/lsp-go.lua`
 
@@ -302,28 +299,21 @@ that's the isolation working.
 ## Appendix — a brand-new language with no infrastructure
 
 Go already had the run/test/report layer, so the guide above skipped it. A language
-starting from zero also needs the following (use `lua/modules/go` or `lua/modules/rust`
-as copy-paste templates):
+starting from zero also needs the following (use `go-runner.lua` / `rust-runner.lua` and the
+poly-test.nvim languages `go` / `rust` as copy-paste templates):
 
 1. **Runner contract** — `lua/plugins/overseer/tasks/lang/<lang>-runner.lua`
-   implementing `task.lang.Runner`: `build_run_cmd`, `build_run_test_cmd`,
-   `prepare_test_context?`, `dap_launch?`, `dap_launch_test?`, `get_test_report_dir?`,
-   `run_direct?` + `stop_direct?` (in-process run instead of an overseer task, like `dap_launch`; see `markup-runner.lua`).
-   The shared annotation contract lives in `lua/plugins/overseer/tasks/lang/types.lua`.
-2. **Test runner** — `lua/modules/<lang>/<framework>-test/init.lua`: builds the test
-   command + DAP launch and writes a machine-readable report (JUnit XML / JSON).
-3. **Report adapter** — `lua/modules/<lang>/test-report/`: `init.lua` registers the
-   adapter with the shared core
-   (`registry.register("<lang>", require("modules.<lang>.test-report.lang.<lang>"))`)
-   and re-exports the core; `lang/<lang>.lua` parses results into diagnostics + signs.
-4. **Report component** — `lua/overseer/component/test_report/<lang>_report.lua`.
-5. **Registry report metadata** — add `report.module`, `report.component`,
-   `report.filetypes`, `report.trouble_source`, and `report.diagnostic_source` to
-   `lua/utils/lang/registry.lua`. `test-report-dispatcher.lua` and `run_tests.lua`
-   consume this automatically.
-6. **Runner metadata** — add the runner module/filetypes to `lua/utils/lang/registry.lua`.
-7. **Constants** — `constants.lua`: add `M.<lang> = { <test_name>, <diagnostic_source>, <report_dir> }`.
-8. **DAP adapter** — add to `mason.lua` if debugging is wanted.
+   implementing `task.lang.Runner`: `build_run_cmd`, `dap_launch?`, `build_debug_cmd?`,
+   `run_direct?` + `stop_direct?` (in-process run instead of an overseer task, like `dap_launch`; see `markup-runner.lua`),
+   `run_guard.can_run?`. The shared annotation contract lives in `lua/plugins/overseer/tasks/lang/types.lua`.
+2. **Tests** — a language of poly-test.nvim: a module `lua/poly-test/lang/<id>/` in the plugin (`init.lua` joins the
+   report side `report.lua` and a test command builder; add the id to `lang.BUILTIN` / `lang.ORDER`), or a table
+   given to `require("poly-test.lang").register()` in the spec. The contract is `poly_test.Language`
+   (`lua/poly-test/types.lua`); `docs/ARCHITECTURE.md` of the plugin explains it. The report component, the Trouble
+   mode and the keys are the same for all languages.
+3. **Runner metadata** — add the runner module/filetypes to `lua/utils/lang/registry.lua`.
+4. **Constants** — `constants.lua`: add `M.<lang>` when the runner needs values.
+5. **DAP adapter** — add to `mason.lua` if debugging is wanted.
 
 Then follow Steps 1–8 above to make it a _primary_ language.
 
@@ -331,12 +321,12 @@ Then follow Steps 1–8 above to make it a _primary_ language.
 
 ## Quick checklist — primary language
 
-- [ ] `utils/lang/registry.lua` — primary markers/exts, runner, report metadata
+- [ ] `utils/lang/registry.lua` — primary markers/exts, runner
 - [ ] `utils/lang/<lang>/lsp-<lang>.lua` — code-action match names
 - [ ] `plugins/editor/<lang>/<lang>-config.lua` — which-key `<leader>j` + LSP keys
 - [ ] `config/lazy.lua` — gated `{ import = "plugins.editor.<lang>", cond = …is("<lang>") }`
 - [ ] `mason.lua` — LSP + DAP + linter + formatter
 - [ ] `nvim-treesitter.lua` — parsers
-- [ ] run / test / report infra (already present for Go; see Appendix otherwise)
+- [ ] run infra + the poly-test.nvim language (already present for Go; see Appendix otherwise)
 - [ ] _optional_: conform · lint · pickers `exclude_by_lang` · winbar `register` ·
       resource-cwd `register` · buffer-util · snippets · LSP handlers

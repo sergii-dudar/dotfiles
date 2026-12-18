@@ -67,7 +67,7 @@ Paths the config resolves on its own need these directories on `PATH`: `~/.local
 | --- | --- | --- |
 | JDK at `~/.sdkman/candidates/java/current` (Java 25+) | jdtls, Spring Boot LS, runners (`java-runner.lua`), JUnit runner, `javap`, MapStruct server, Mason Java tools (google-java-format, ktfmt, ktlint, checkstyle) | SDKMAN: `sdk install java $JAVA_VERSION` |
 | `mvn` | `utils/java/maven-compile.lua`, Maven runner | SDKMAN: `sdk install maven` |
-| `~/tools/java-extensions/junit/junit-platform-console-standalone.jar` | JUnit runner (`modules/java/junit`) | `scripts/java/install_junit_console_launcher.sh` |
+| `~/tools/java-extensions/junit/junit-platform-console-standalone.jar` | JUnit runner of poly-test.nvim (option `languages.java.junit_jar`) | `scripts/java/install_junit_console_launcher.sh` (a copy is in the plugin `scripts/`) |
 | `~/tools/java-extensions/jmockit/jmockit.jar` | JMockit `-javaagent` for JUnit runs | `scripts/java/install_jmockit_agent.sh` |
 | `~/tools/java-extensions/decompiler/fernflower.jar` | class-file decompile preview | `scripts/java/install_fernflower_decompiler.sh` |
 | `~/tools/java-extensions/mapstruct/mapstruct-path-explorer-repo/target/mapstruct-path-explorer.jar` | MapStruct `@Mapping` completion server (mapstruct.nvim, `jar_path` in `plugins/editor/own/mapstruct.lua`) | `scripts/java/install_mapstruct_path_explorer_server.sh` |
@@ -81,11 +81,11 @@ The Java extension scripts need `git`, `curl`/`wget` and the JDK (they build wit
 | Group | Tool | Used by | brew | pacman |
 | --- | --- | --- | --- | --- |
 | `rust` | `rustup` + stable toolchain (`cargo`) | runner, `cargo metadata`, rustaceanvim | `rustup` | `rustup` |
-| `rust` | `cargo-nextest` | test runner + JUnit XML (`modules/rust/cargo-test`) | `cargo-nextest` | `cargo-nextest` |
+| `rust` | `cargo-nextest` | test runner + JUnit XML (poly-test.nvim `lang/rust`) | `cargo-nextest` | `cargo-nextest` |
 | `go` | `dlv` | Go debug + debug test | `delve` | `delve` |
 | `python` | `python3.14` | Python runner (hardcoded in `python-runner.lua`) | `python@3.14` | `python` |
 | `lua` | `lua` | Lua runner | `lua` | `lua` |
-| `lua` | `busted` | Lua test runner (`modules/lua/busted-test`; also finds `~/.luarocks/bin/busted`) | `luarocks install --local busted` | same |
+| `lua` | `busted` | Lua test runner (poly-test.nvim `lang/lua`; also finds `~/.luarocks/bin/busted`) | `luarocks install --local busted` | same |
 | `js` | `deno` | JS/TS runner and debug (`js-runner.lua`) | `deno` | `deno` |
 | `cs` | `dotnet` | `dotnet run` / `dotnet test` (TRX) | `dotnet-sdk` (cask) | `dotnet-sdk` |
 | `cs` | `netcoredbg` | C# debug | `:MasonInstall netcoredbg` | `netcoredbg` (AUR) |

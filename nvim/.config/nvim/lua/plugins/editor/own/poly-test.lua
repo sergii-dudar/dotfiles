@@ -2,8 +2,9 @@ return {
     {
         -- Own plugin: runs the tests of the current buffer through Overseer and shows the results (signs, diagnostics,
         -- tree view, test output, Trouble). Java, Rust, Lua, Python and Bash are on here; Go, JS/TS and C# are off.
-        -- The plugin sets the <leader>t* keys itself. Three of them call code of this config (the rerun and the stop
-        -- that <leader>r* and <leader>t* share, the DAP log window), so they are off in the plugin and mapped below.
+        -- The plugin sets the <leader>t* keys itself. Four of them call code of this config (the rerun and the stop
+        -- that <leader>r* and <leader>t* share, the DAP log window, the debug toggle only after a test), so they are
+        -- off in the plugin and mapped below.
         -- The `User PolyTestPrepare` / `PolyTestStart` events keep "one task at a time" and the <leader>rl rerun of
         -- the last test (handlers in plugins/overseer/overseer-util.lua).
         "sergii-dudar/poly-test.nvim",
@@ -52,7 +53,7 @@ return {
                 js = false,
                 cs = false,
             },
-            keys = { run_last = false, stop = false, hide_output = false },
+            keys = { run_last = false, stop = false, hide_output = false, toggle_debug = false },
         },
         -- stylua: ignore
         keys = {
@@ -61,6 +62,7 @@ return {
             { "<leader>tl", function() require("plugins.overseer.overseer-util").restart_last() end, desc = "Re-Run Last" },
             { "<leader>ts", function() require("plugins.overseer.overseer-util").stop_all() end, desc = "Stop All" },
             { "<leader>tO", function() require("poly-test").hide_output() require("utils.dap-util").reset() end, desc = "Hide Test Output" },
+            { "<leader>tD", function() require("plugins.overseer.overseer-util").toggle_last_test_debug() end, desc = "Toggle Debug of Last Test Cmd" },
         },
         config = function(_, opts)
             require("poly-test").setup(opts)

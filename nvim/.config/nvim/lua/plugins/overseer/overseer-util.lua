@@ -169,6 +169,17 @@ function restart_last_task(type_resolver)
     end
 end
 
+--- `<leader>tD` (spec of poly-test.nvim): run the last test again with the other debug flag, only when the last
+--- run/test action was a test. After a `<leader>rr` run the toggle would start a test, and `on_test_prepare` would
+--- stop the task of that run (e.g. a service).
+function M.toggle_last_test_debug()
+    if last_run_info.runtype ~= task.run_type.TEST then
+        vim.notify("No previous test run to toggle debug for", vim.log.levels.WARN)
+        return
+    end
+    require("poly-test").toggle_debug()
+end
+
 --- `User PolyTestPrepare` of poly-test.nvim: a test run starts (before its prompts). One run at a time: end the
 --- previous tasks now, before anything can yield (the tree view sets the running marks of a rerun at the first
 --- yield, and a later dispose would wipe them).
@@ -179,6 +190,9 @@ end
 --- `User PolyTestStart` of poly-test.nvim: the prompts and the build step passed, the test run starts now.
 ---@param data { test_type: integer, is_debug: boolean, filetype: string }
 function M.on_test_start(data)
+    -- Again, as the old run_task did just before the start: a task that began during the prompts or the build step
+    -- (another test run, a <leader>rr run) must not run next to the new test task.
+    overseer_task_util.stop_all_prev_tasks()
     require("utils.dap-util").reset()
     if data.is_debug then
         dap_after_session_clear()
