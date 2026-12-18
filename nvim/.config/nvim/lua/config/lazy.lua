@@ -140,6 +140,8 @@ require("lazy").setup({
         { import = "plugins.ui" },
         { import = "plugins.navigation" },
         { import = "plugins.editor" },
+        -- the specs of the own plugins (`sergii-dudar/*`, see `dev` below), one file for each plugin
+        { import = "plugins.editor.own" },
         { import = "plugins.editor.shell" },
         { import = "plugins.editor.lua" },
         { import = "plugins.snacks" },

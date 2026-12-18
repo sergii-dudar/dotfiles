@@ -1,5 +1,5 @@
 -- Whole-file Java templates of this config, used by file-template.nvim
--- (spec and rules: `lua/plugins/editor/file-template.lua`).
+-- (spec and rules: `lua/plugins/editor/own/file-template.lua`).
 --
 -- These are registered under the synthetic LuaSnip filetype `java-template`
 -- instead of `java`, so they never show up in normal completion while typing;

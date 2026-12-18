@@ -30,7 +30,7 @@ Lua files are formatted with **StyLua**: 4-space indentation, 120-column width, 
 ### Plugin Organization (`lua/plugins/`)
 
 Plugin specs are imported in `lua/config/lazy.lua`. Imports actually wired:
-`plugins.ui`, `plugins.navigation`, `plugins.editor`, `plugins.editor.shell`,
+`plugins.ui`, `plugins.navigation`, `plugins.editor`, `plugins.editor.own`, `plugins.editor.shell`,
 `plugins.editor.lua`, `plugins.snacks`, `plugins.tools`, plus a catch-all `plugins`
 import that picks up subdirs with `init.lua` (`overseer/`, `luasnip/`). The
 per-language editor groups `plugins.editor.java` and `plugins.editor.rust` are imported
@@ -42,6 +42,7 @@ per-language editor groups `plugins.editor.java` and `plugins.editor.rust` are i
 - `editor/rust/` — rustaceanvim + rust-analyzer keymaps/code-actions *(loaded only in Rust projects)*
 - `editor/lua/` — lua_ls, lua DAP
 - `editor/shell/` — bash LSP
+- `editor/own/` — the specs of the own plugins (`sergii-dudar/*`), one file for each plugin (see "Own plugins" below)
 - `ui/` — colorscheme, lualine, bufferline, noice, which-key, yazi
 - `navigation/` — neo-tree, harpoon, buffers, tmux navigation
 - `snacks/` — Snacks.nvim config (picker, explorer, dashboard, zen mode, images, scratch)
@@ -68,7 +69,8 @@ emits diagnostics + signs into the buffer, opens Trouble view).
 - MapStruct `@Mapping` path completion, path goto and the MapStruct-aware `gr` are the own
   plugin **mapstruct.nvim** (module `mapstruct`, blink source `mapstruct.blink`; see "Own
   plugins" below). It runs an out-of-process Java server (`mapstruct-path-explorer.jar`) over
-  a Unix socket. Its lazy spec and options are in `plugins/editor/blink-cmp.lua`; the config
+  a Unix socket. Its lazy spec and options are in `plugins/editor/own/mapstruct.lua`, the blink
+  provider is in `plugins/editor/blink-cmp.lua`; the config
   calls it from `utils/lang/java/lsp-java.lua` (gd/gr) and `utils/java/jdtls-workspace-watcher.lua`
   (cache reset, only when already loaded); diagnostics-resolver.nvim asks it for the types of
   its MapStruct fixes
@@ -81,7 +83,7 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   stdout/stderr/stacktrace split
 - The batch fixer for moved/renamed Java files & packages (ripgrep + GNU sed; `import-fixer`,
   `sibling-usage-fixer`) is the own plugin **java-refactor-resolver.nvim** (module `java-refactor-resolver`;
-  see "Own plugins" below). Spec: `plugins/editor/java-refactor-resolver.lua` (not in `plugins/editor/java`,
+  see "Own plugins" below). Spec: `plugins/editor/own/java-refactor-resolver.lua` (not in `plugins/editor/java`,
   see its comment). The plugin has no project check: the config calls `java-refactor-resolver.integrations`
   only in Java projects — `config/autocmds.lua` (fyler autocmd), `plugins/navigation/fyler-nvim.lua`
   (`on_rename` hook; other projects get the `Snacks.rename` LSP rename), `plugins/editor/java/jdtls-config.lua`
@@ -89,7 +91,7 @@ emits diagnostics + signs into the buffer, opens Trouble view).
 - The fix of the diagnostic at the cursor (`<leader>cj`: MapStruct diagnostics, jdtls clean-up hints) is the own
   plugin **diagnostics-resolver.nvim** (module `diagnostics-resolver`; see "Own plugins" below). Its core is
   language-agnostic: language modules (`lang/<filetype>/`, today Java with the MapStruct fixes) load by filetype.
-  Spec: `plugins/editor/diagnostics-resolver.lua` (not in `plugins/editor/java`); its `config` registers the jdtls
+  Spec: `plugins/editor/own/diagnostics-resolver.lua` (not in `plugins/editor/java`); its `config` registers the jdtls
   clean-up hints of `utils/java/jdtls-cleanup.lua`. `<leader>cj` is a jdtls key in `java-config.lua`
 - The search in the dependency sources (files, grep and tree explorer pickers) and the static import search
   (ripgrep + Snacks picker, for `import static` that jdtls does not offer) are the own plugin
@@ -99,7 +101,7 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   kept for each project module (the nearest Maven/Gradle directory with `src`) and load at the first command in
   it; a buffer that is in no module (a `jdt://` class, a dependency file) uses the module of the last command.
   Spec and options (`include`, `ignore`, `import.preferred_main` / `preferred_test`):
-  `plugins/editor/deps-explorer.lua` (not in `plugins/editor/java`). The keys are jdtls keys in `java-config.lua`:
+  `plugins/editor/own/deps-explorer.lua` (not in `plugins/editor/java`). The keys are jdtls keys in `java-config.lua`:
   `<leader>j,` (files), `<leader>j/` (grep), `<leader>jw` (grep word), `<leader>je` (explore), `<leader>ji`
   (quick import), `<leader>jI` (import picker). In the pickers: `<C-a>` all/filtered, `<C-s>` one dependency,
   `<C-o>` jdtls vs plain file. `<leader>jdu` / `<leader>jdU` and the build-file notification call its `reset()`
@@ -111,7 +113,7 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   plain `gr` in a file of the project (real file under the jdtls root) runs with
   `projectOnly` (project main + test sources, no libraries; ~1 s) for that one search:
   `mapstruct.reference_finder.find_references` (mapstruct.nvim option
-  `project_search_scope = "projectOnly"`, set in the spec in `blink-cmp.lua`; the plugin
+  `project_search_scope = "projectOnly"`, set in the spec in `plugins/editor/own/mapstruct.lua`; the plugin
   default `false` never switches) switches the live setting via
   `workspace/didChangeConfiguration` right before its requests and restores `all` explicitly
   when they have answered. `gr` in library code (jdt:// class file, file outside the root)
@@ -130,7 +132,7 @@ emits diagnostics + signs into the buffer, opens Trouble view).
   neo-tree, fyler, oil, snacks explorer and plain `:e` alike. Its core is language-agnostic: the rules of a filetype
   are options, and a language module (`lang/<lang>/`, today Java) adds context (package + maven/gradle source set),
   a guard, default rules and plain built-in templates (`class`, `abstract`, `interface`, `enum`, `record`,
-  `exception`, `test`). Spec and the Java rule list of this config: `plugins/editor/file-template.lua` (not in
+  `exception`, `test`). Spec and the Java rule list of this config: `plugins/editor/own/file-template.lua` (not in
   `plugins/editor/java`). The rules of the config come before the plugin defaults and end with a catch-all, so the
   defaults are unused here (e.g. `*.util` → `util`, `*.service` → `component` with `@Service`, `*Test` → `test`).
   A trigger is searched in the `java-template` LuaSnip filetype first (whole-file templates of this config, `test`
@@ -240,7 +242,7 @@ Java helpers under `utils/java/`:
   `<CR>` applies the current or `<Tab>`-marked hunks, the ALL row everything), `:JavaCleanup!` / `<leader>jcU`
   applies directly. On save it publishes one HINT diagnostic per hunk (`java-cleanup` namespace, message
   `Clean-up: → <first new line>`) plus a notification (`:JavaCleanupHintsToggle`, `:JavaCleanupNotifyToggle`);
-  `<leader>cj` on a hint applies that hunk through diagnostics-resolver.nvim (`plugins/editor/diagnostics-resolver.lua`
+  `<leader>cj` on a hint applies that hunk through diagnostics-resolver.nvim (`plugins/editor/own/diagnostics-resolver.lua`
   registers it on the `^Clean%-up: ` message pattern, re-requests before applying so a stale hint is never used).
   jdtls returns one merged edit, so clean-up names per hunk are not available; which clean-ups take part is the
   `java.cleanup.actions` list. `setup(opts)` in `java-config.lua` overrides `M.config`
@@ -296,6 +298,9 @@ Pure utility code: memoization (`memoize.lua`). The XML parser and the file help
 
 - `config/lazy.lua` sets `dev = { path = "~/tools/nvim.projects", fallback = true }`: a spec with `dev = true`
   loads the local clone, else the GitHub repo. Local plugins get no git tasks and no `lazy-lock.json` line.
+  The specs of the own plugins are in `plugins/editor/own/`, one file for each plugin (import `plugins.editor.own`
+  in `config/lazy.lua`). Two specs are in other places: the theme in `plugins/ui/color-schema.lua` and reef.nvim
+  in `config/lazy.lua`, next to its bootstrap
 - `reef.nvim` — shared library of this config and the own plugins: `reef.log`, `reef.state`, `reef.util`,
   `reef.buffer`, `reef.lsp`, `reef.list`, `reef.string`, `reef.file`, `reef.xml`, `reef.ui.spinner`,
   `reef.snacks.picker`, `reef.java.{classpath,ts,jdtls,common,pom}`. Require `reef.*` directly (there are no
@@ -303,18 +308,19 @@ Pure utility code: memoization (`memoize.lua`). The XML parser and the file help
   `config/lazy.lua` puts it on the runtimepath before `require("lazy").setup()` (local clone, else a clone in
   the lazy folder; also in `performance.rtp.paths`), because some spec files require it while lazy reads the specs.
   It is also a normal `dev = true` spec, so `:Lazy update` updates the fallback clone
-- `mapstruct.nvim` — MapStruct completion, path goto and `gr` (spec in `plugins/editor/blink-cmp.lua`)
+- `mapstruct.nvim` — MapStruct completion, path goto and `gr` (spec in `plugins/editor/own/mapstruct.lua`, blink provider in
+  `plugins/editor/blink-cmp.lua`)
 - `java-refactor-resolver.nvim` — fixes packages, imports and usages after Java files or packages move
-  (spec in `plugins/editor/java-refactor-resolver.lua`). Its regression suite: `tests/regression/runall.sh` in
+  (spec in `plugins/editor/own/java-refactor-resolver.lua`). Its regression suite: `tests/regression/runall.sh` in
   the plugin repo
 - `diagnostics-resolver.nvim` — fixes the diagnostic at the cursor (`<leader>cj`): a language-agnostic core and
-  language modules `lang/<filetype>/` (Java: the MapStruct fixes); spec in `plugins/editor/diagnostics-resolver.lua`
+  language modules `lang/<filetype>/` (Java: the MapStruct fixes); spec in `plugins/editor/own/diagnostics-resolver.lua`
 - `deps-explorer.nvim` — search and browse the sources of the project dependencies, and the static import search:
   a language-agnostic core and language modules `lang/<id>/` (Java: Maven and Gradle through jdtls); the sources
-  are kept for each project module; spec and options in `plugins/editor/deps-explorer.lua`
+  are kept for each project module; spec and options in `plugins/editor/own/deps-explorer.lua`
 - `file-template.nvim` — fills a new empty file with a template (LuaSnip snippets chosen by ordered rules): a
   language-agnostic core and optional language modules `lang/<lang>/` (Java: package, source set, default rules,
-  plain templates); spec and the Java rules of this config in `plugins/editor/file-template.lua`. It needs LuaSnip
+  plain templates); spec and the Java rules of this config in `plugins/editor/own/file-template.lua`. It needs LuaSnip
   and no reef.nvim (only its specs use the reef test helper)
 - `islands-colorscheme.nvim` — the `islands-dark` theme (`plugins/ui/color-schema.lua`)
 - Tests: each repo runs `busted` from its root (here: `make test`). The fake `vim` is reef.nvim

@@ -8,7 +8,7 @@
 ---   * `M.apply()`    - apply the clean-up straight away (one undo step)
 ---   * on save        - notification with the number of possible changes, and one HINT diagnostic per hunk
 ---                      ("Clean-up: → ...") in the `java-cleanup` namespace; `<leader>cj`
----                      (diagnostics-resolver.nvim, registered in plugins/editor/diagnostics-resolver.lua)
+---                      (diagnostics-resolver.nvim, registered in plugins/editor/own/diagnostics-resolver.lua)
 ---                      applies the hunk under the cursor via
 ---                      `M.resolve_diagnostic`, after re-requesting so a stale hint is never applied
 ---
@@ -55,7 +55,7 @@ M.config = {
 
 local in_flight = {} ---@type table<integer, boolean>
 
---- Prefix of every hint message; plugins/editor/diagnostics-resolver.lua registers the handler on it.
+--- Prefix of every hint message; plugins/editor/own/diagnostics-resolver.lua registers the handler on it.
 M.MESSAGE_PREFIX = "Clean-up: "
 M.MESSAGE_PATTERN = "^Clean%-up: "
 
