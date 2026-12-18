@@ -14,7 +14,7 @@ describe("utils.dap-util", function()
             "utils.dap-util",
             "dapui",
             "dap",
-            "utils.buffer-util",
+            "reef.buffer",
             "utils.resource-cwd-resolver",
         })
         _G.Snacks = nil
@@ -65,7 +65,7 @@ describe("utils.dap-util", function()
                 },
             },
         })
-        helper.stub_module("utils.buffer-util", {
+        helper.stub_module("reef.buffer", {
             open_scratch_split = function(bufnr, opts)
                 opened = { bufnr = bufnr, opts = opts }
             end,
@@ -91,7 +91,7 @@ describe("utils.dap-util", function()
                 },
             },
         })
-        helper.stub_module("utils.buffer-util", {
+        helper.stub_module("reef.buffer", {
             open_scratch_split = function() end,
         })
         state.buffer_lines[3] = { "line" }

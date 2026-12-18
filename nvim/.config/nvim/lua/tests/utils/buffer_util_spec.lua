@@ -3,20 +3,9 @@ local helper = require("reef.spec_helper")
 describe("utils.buffer-util", function()
     local buffer_util
     local state
-    local window_util
 
     before_each(function()
         _, state = helper.reset_vim()
-        window_util = {
-            bot_split = function()
-                state.current_win = 200
-                state.bot_split_called = true
-            end,
-            restore_position = function()
-                state.restore_position_called = true
-            end,
-        }
-        helper.stub_module("utils.nvim.window-util", window_util)
         buffer_util = helper.reload("utils.buffer-util")
     end)
 
@@ -103,24 +92,5 @@ describe("utils.buffer-util", function()
 
         -- then
         assert.are.same({}, state.commands)
-    end)
-
-    it("opens a scratch buffer in a bottom split with expected options", function()
-        -- given
-        state.buffer_lines[17] = { "one", "two", "three" }
-
-        -- when
-        buffer_util.open_scratch_split(17, { max_height = 2, filetype = "dap-log" })
-
-        -- then
-        assert.is_true(state.bot_split_called)
-        assert.are.equal("nofile", vim.bo[17].buftype)
-        assert.are.equal("wipe", vim.bo[17].bufhidden)
-        assert.are.equal("dap-log", vim.bo[17].filetype)
-        assert.is_false(vim.bo[17].modifiable)
-        assert.are.same({ win = 200, bufnr = 17 }, state.window_set_buf)
-        assert.are.same({ win = 200, width = -1, height = 2 }, state.window_resize)
-        assert.is_true(vim.wo[200].wrap)
-        assert.are.equal("q", state.keymaps[1].lhs)
     end)
 end)

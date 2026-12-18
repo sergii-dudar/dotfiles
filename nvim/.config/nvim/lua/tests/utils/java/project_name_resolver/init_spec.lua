@@ -46,14 +46,14 @@ describe("utils.java.project_name_resolver", function()
             detect_project_type = function()
                 return "unknown"
             end,
-            detect_project_type_at = function()
-                return "unknown"
-            end,
         }
         helper.stub_module("utils.java.java-common", java_common)
         reef_java_common = {
             get_buffer_project_path = function()
                 return "/repo/current"
+            end,
+            detect_project_type_at = function()
+                return "unknown"
             end,
         }
         helper.stub_module("reef.java.common", reef_java_common)
@@ -171,7 +171,7 @@ describe("utils.java.project_name_resolver", function()
         reef_java_common.get_buffer_project_path = function()
             return nil
         end
-        java_common.detect_project_type_at = function(path)
+        reef_java_common.detect_project_type_at = function(path)
             detected_at = path
             return "maven"
         end

@@ -61,7 +61,7 @@ describe("utils.decode-util", function()
             end
             return decoded
         end
-        helper.stub_module("utils.buffer-util", {
+        helper.stub_module("reef.buffer", {
             open_scratch_split = function(bufnr, opts)
                 state.scratch = { bufnr = bufnr, opts = opts }
             end,
@@ -70,7 +70,7 @@ describe("utils.decode-util", function()
     end)
 
     after_each(function()
-        helper.clear_stub_modules({ "utils.decode-util", "utils.buffer-util", "utils.json.normalize" })
+        helper.clear_stub_modules({ "utils.decode-util", "reef.buffer", "utils.json.normalize" })
     end)
 
     describe("decode_base64", function()
