@@ -37,7 +37,6 @@ end
 M.types_supported = {} -- all basic support it's shell cmd to run by overseer
 M.types_supported_debug_cmd = {}
 M.types_supported_compile_cmd = {}
-M.types_supported_test_cmd = {}
 
 for key, resolver in pairs(type_to_resolver) do
     table.insert(M.types_supported, key)
@@ -46,9 +45,6 @@ for key, resolver in pairs(type_to_resolver) do
     end
     if resolver.build_compile_cmd then
         table.insert(M.types_supported_compile_cmd, key)
-    end
-    if resolver.build_run_test_cmd then
-        table.insert(M.types_supported_test_cmd, key)
     end
 end
 

@@ -37,29 +37,7 @@ function M.dap_launch_rerun()
 end
 
 --------------------------------------------------------------------------------
--- jest test integration (delegates to modules.js.jest-test).
+-- jest test integration: poly-test.nvim (`poly-test.lang.js`).
 -- Works for both JavaScript and TypeScript projects (ts-jest transpiles `.ts`).
-
----@param context task.lang.Context
----@return boolean ok, string|nil err
-function M.prepare_test_context(context)
-    return require("modules.js.jest-test").prepare_test_context(context)
-end
-
----@param context task.lang.Context
----@return task.lang.test.TestCmd
-function M.build_run_test_cmd(context)
-    return require("modules.js.jest-test").build_run_test_cmd(context)
-end
-
----@param context task.lang.Context
-function M.dap_launch_test(context)
-    return require("modules.js.jest-test").dap_launch_test(context)
-end
-
----@return string|nil
-function M.get_test_report_dir()
-    return require("modules.js.jest-test").get_test_report_dir()
-end
 
 return M

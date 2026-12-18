@@ -100,75 +100,13 @@ return {
                     end, items)
                 end,
             },
+            -- The test modes (junit, cargo, go, busted, bashunit, pytest, jest, dotnet) are poly_test_<language> modes of
+            -- poly-test.nvim (its lua/trouble/sources/poly_test.lua).
             maven_compile_diagnostics = {
                 mode = "diagnostics",
                 filter = function(items)
                     return vim.tbl_filter(function(item)
                         return item.item.source == constants.java.maven_diagnostics_compile_source
-                    end, items)
-                end,
-            },
-            junit_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.java.junit
-                    end, items)
-                end,
-            },
-            cargo_test_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.rust.cargo_test
-                    end, items)
-                end,
-            },
-            go_test_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.go.go_test
-                    end, items)
-                end,
-            },
-            busted_test_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.lua.busted
-                    end, items)
-                end,
-            },
-            bashunit_test_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.bash.bashunit
-                    end, items)
-                end,
-            },
-            pytest_test_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.python.pytest
-                    end, items)
-                end,
-            },
-            jest_test_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.js.jest
-                    end, items)
-                end,
-            },
-            dotnet_test_diagnostics = {
-                mode = "diagnostics",
-                filter = function(items)
-                    return vim.tbl_filter(function(item)
-                        return item.item.source == constants.cs.dotnet_test
                     end, items)
                 end,
             },

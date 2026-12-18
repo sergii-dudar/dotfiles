@@ -191,7 +191,7 @@ function set_winbar(filetype)
             "log",
             "OverseerOutput",
             "neo-tree",
-            "test-report-view",
+            "poly-test-view",
         })
     then
         vim.wo.winbar = nil

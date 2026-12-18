@@ -1,7 +1,6 @@
 local lang_runner_resolver = require("plugins.overseer.tasks.lang-runner-resolver")
 local overseer_task_util = require("plugins.overseer.overseer-task-util")
 local overseer = require("overseer")
-local nio_util = require("utils.nio-util")
 -- local task_list = require("overseer.task_list")
 
 local M = {}
@@ -17,7 +16,7 @@ local last_run_info = {}
 
 ---@param type_resolver task.lang.Runner
 ---@param which "run"|"test"
----@param context? task.lang.Context
+---@param context? table
 ---@return boolean ok true when the action may proceed
 local function passes_run_guard(type_resolver, which, context)
     local guard = type_resolver.run_guard
@@ -34,104 +33,6 @@ local function passes_run_guard(type_resolver, which, context)
         return false
     end
     return true
-end
-
---- What a test run started now covers, for the test-report tree view's running marks: taken
---- from the current buffer before any prompt can move the focus. Only scopes that cannot be
---- wrong: a single test is reported as its file (the runner may refine it, see
---- `task.lang.test.TestCmd.scope`), everything else as nil = the whole report.
----@param context task.lang.Context
----@return test_report.RunScope|nil
-local function test_run_scope(context)
-    local file = vim.api.nvim_buf_get_name(0)
-    if file == "" then
-        return nil
-    end
-    local t = context.test_type
-    if
-        t == task.test_type.FILE_TESTS
-        or t == task.test_type.CURRENT_TEST
-        or t == task.test_type.CURRENT_PARAMETRIZED_NUM_TEST
-    then
-        return { kind = "file", path = file }
-    end
-    -- An explicit package (tree view group rerun) is not the directory of the current file.
-    if t == task.test_type.ALL_DIR_TESTS and not context.package_name then
-        return { kind = "dir", path = vim.fs.dirname(file) }
-    end
-    return nil
-end
-
----@param context task.lang.Context
-function M.run_test(context)
-    local type_resolver = lang_runner_resolver.resolve(vim.bo.filetype)
-    if not type_resolver then
-        vim.notify("Test runner is not configured for: " .. vim.bo.filetype, vim.log.levels.WARN)
-        return
-    end
-    -- Guard against a run/test key mix-up before any (possibly async) prompts.
-    if not passes_run_guard(type_resolver, "test", context) then
-        return
-    end
-    context.report_scope = test_run_scope(context)
-    -- End the previous run now, before anything can yield (prompts, the Java build barrier).
-    -- Disposing a task makes the test-report core clear the tree view's "running" marks, and
-    -- the view sets the marks of a rerun as soon as this function first yields: a dispose
-    -- left to run_task() below would wipe them while the new run is still starting.
-    overseer_task_util.stop_all_prev_tasks()
-    -- Opt-in: language runners can pre-populate context fields that require
-    -- async prompts (e.g. multi-select). We're still in the caller's nio.run
-    -- context here. By the time overseer's builder runs, the nio context may
-    -- be gone (overseer's built-in templates can async-break it).
-    if type_resolver.prepare_test_context then
-        local ok, err = type_resolver.prepare_test_context(context)
-        if not ok then
-            if err then
-                vim.notify(err, vim.log.levels.WARN)
-            end
-            return
-        end
-    end
-    if context.is_debug then
-        overseer.close()
-        require("utils.dap-util").reset()
-        dap_after_session_clear()
-        -- Opt-in: language runners can provide a direct DAP launch for tests,
-        -- bypassing overseer task lifecycle. Useful when there is no equivalent
-        -- of JVM's JDWP "wait for debugger" mode (e.g. Rust test binaries).
-        if type_resolver.dap_launch_test then
-            type_resolver.dap_launch_test(context)
-            write_run_info(task.run_type.TEST, true)
-            return
-        end
-        overseer_task_util.run_task({
-            task_name = "DEBUG_TESTS",
-            is_open_output = false,
-            context = context,
-            env = type_resolver.get_envs and type_resolver.get_envs(),
-        })
-        write_run_info(task.run_type.TEST, true)
-    else
-        -- A non-java debug-test session is launched directly via dap.run (no
-        -- overseer task), so stop_all_prev_tasks won't clean it up when we switch
-        -- back to a regular run. Terminate any live session here so a
-        -- debug -> regular toggle/rerun doesn't leave it dangling.
-        local ok_dap, dap = pcall(require, "dap")
-        if ok_dap and dap.session() then
-            pcall(dap.terminate)
-            pcall(function()
-                require("dapui").close({})
-            end)
-        end
-        require("utils.dap-util").reset()
-        overseer_task_util.run_task({
-            task_name = "RUN_TESTS",
-            is_open_output = true,
-            context = context,
-            env = type_resolver.get_envs and type_resolver.get_envs(),
-        })
-        write_run_info(task.run_type.TEST, false)
-    end
 end
 
 function M.run_current()
@@ -262,44 +163,28 @@ function restart_last_task(type_resolver)
             overseer_task_util.run_last_task({ is_open_output = true })
         end
     elseif last_run_info.runtype == task.run_type.TEST then
-        if last_run_info.is_debug then
-            if type_resolver.dap_launch_test then
-                -- Non-java debug launches dap directly (no overseer task to
-                -- restart). Re-dispatch through run_test, reusing the language's
-                -- stored last selection via TOGGLE_LAST_DEBUG.
-                nio_util.run(function()
-                    M.run_test({ test_type = task.test_type.TOGGLE_LAST_DEBUG, is_debug = true })
-                end)
-            else
-                -- Java: debug runs as an overseer DEBUG_TESTS task; restart it
-                -- (handles every test type and re-attaches via dap_ctrl_component).
-                require("dap").terminate()
-                overseer_task_util.run_last_task()
-            end
-        else
-            overseer_task_util.run_last_task({ is_open_output = true })
-        end
+        -- Tests run through poly-test.nvim: it restarts its last test task (Java/C# debug included, re-attached
+        -- by its dap_attach component), or launches the last direct DAP debug run again (TOGGLE_LAST_DEBUG).
+        require("poly-test").run_last()
     end
 end
 
---- Toggle the last test run between regular and debug mode, reusing the
---- language's stored last selection. Centralised here (not in the keymap) so the
---- toggle direction is driven by the single source of truth (last_run_info),
---- which is maintained for every language — including the non-java direct-dap
---- path that does not touch the java-only `task.last_test` global.
-function M.toggle_last_test_debug()
-    if last_run_info.runtype ~= task.run_type.TEST then
-        vim.notify("No previous test run to toggle debug for", vim.log.levels.WARN)
-        return
+--- `User PolyTestPrepare` of poly-test.nvim: a test run starts (before its prompts). One run at a time: end the
+--- previous tasks now, before anything can yield (the tree view sets the running marks of a rerun at the first
+--- yield, and a later dispose would wipe them).
+function M.on_test_prepare()
+    overseer_task_util.stop_all_prev_tasks()
+end
+
+--- `User PolyTestStart` of poly-test.nvim: the prompts and the build step passed, the test run starts now.
+---@param data { test_type: integer, is_debug: boolean, filetype: string }
+function M.on_test_start(data)
+    require("utils.dap-util").reset()
+    if data.is_debug then
+        dap_after_session_clear()
     end
-    local target = not last_run_info.is_debug
-    -- Java's junit TOGGLE_LAST_DEBUG branch reads this global to decide whether to
-    -- attach the JDWP agent; harmless no-op for other languages (they reuse their
-    -- own state.last). Keep it in sync with the central last_run_info.
-    task.last_test.is_debug = target
-    nio_util.run(function()
-        M.run_test({ test_type = task.test_type.TOGGLE_LAST_DEBUG, is_debug = target })
-    end)
+    -- After dap_after_session_clear: it reads the debug flag of the previous run. Also ends a run_direct run.
+    write_run_info(task.run_type.TEST, data.is_debug == true)
 end
 
 function dap_after_session_clear()

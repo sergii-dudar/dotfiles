@@ -10,7 +10,8 @@ BUSTED_CONFIG := $(TEST_ROOT)/.busted
 BUSTED_BASE := $(BUSTED) --config-file=$(BUSTED_CONFIG)
 REPORT_DIR ?= /private/tmp/nvim-busted-report
 REPORT_FILE := $(REPORT_DIR)/busted.ndjson
-OUTPUT_HANDLER := lua/modules/lua/busted-test/helpers/output_handler.lua
+# busted output handler of poly-test.nvim (local clone, else the lazy.nvim folder)
+OUTPUT_HANDLER := $(firstword $(wildcard $(HOME)/tools/nvim.projects/poly-test.nvim/lua/poly-test/lang/lua/output_handler.lua $(HOME)/.local/share/nvim/lazy/poly-test.nvim/lua/poly-test/lang/lua/output_handler.lua))
 
 .DEFAULT_GOAL := help
 

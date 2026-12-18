@@ -1,20 +1,10 @@
 local constants = require("utils.constants")
-local nio_util = require("utils.nio-util")
 local window_util = require("utils.nvim.window-util")
 -- local overseer_group = vim.api.nvim_create_augroup("myOverseerGroup", { clear = true })
 
 _G.task = {}
-task.test_type = {
-    --- @enum task.test_type
-    ALL_TESTS = 0,
-    FILE_TESTS = 1,
-    CURRENT_TEST = 2,
-    CURRENT_PARAMETRIZED_NUM_TEST = 3,
-    ALL_DIR_TESTS = 4,
-    ALL_MODULES_TESTS = 5,
-    SELECTED_MODULES_TESTS = 6,
-    TOGGLE_LAST_DEBUG = 7, -- toggle last test cmd between debug and regular run. very useful in case I'm investigation some issue deep inside stack, and want rerun, but in debug mode.
-}
+-- The test types (former task.test_type) and the last test state (former task.last_test) are in poly-test.nvim
+-- (`require("poly-test").test_type`).
 task.run_type = {
     --- @enum task.run_type
     RUN = 0,
@@ -24,24 +14,6 @@ task.last_run = {
     path = nil,
     is_debug = false,
 }
-task.last_test = {
-    test_selector = nil,
-    is_debug = false,
-    type = nil,
-    bufnr = nil, -- start buffer (inportand to define test module, class path, or whatever when switch debug inside deep trace)
-}
-
----@param type task.test_type|integer
----@param is_debug boolean|nil
----@return function
-local build_run_test = function(type, is_debug)
-    return function()
-        -- window_util.save_position()
-        nio_util.run(function()
-            require("plugins.overseer.overseer-util").run_test({ test_type = type, is_debug = is_debug })
-        end)
-    end
-end
 
 return {
     {
@@ -82,28 +54,7 @@ return {
             { "<leader>ro", function() window_util.overseer_open() end, desc = "Task list" },
             { "<leader>rt", "<cmd>OverseerTaskAction<cr>", desc = "Task action" },
             { "<leader>rs", function() require("plugins.overseer.overseer-util").stop_all() end, desc = "Stop All" },
-            -- test runners
-            { "<leader>ts", function() require("plugins.overseer.overseer-util").stop_all() end, desc = "Stop All" },
-            -- { "<leader>tr", build_run_test(task.test_type.CURRENT_TEST), desc = "Run Current Test", },
-            { "<leader>tt", build_run_test(task.test_type.CURRENT_TEST), desc = "Run Current Test", },
-            { "<leader>td", build_run_test(task.test_type.CURRENT_TEST, true), desc = "Debug Current Test", },
-            { "<leader>tD", function() require("plugins.overseer.overseer-util").toggle_last_test_debug() end, desc = "Toggle Debug of Last Test Cmd", },
-            { "<leader>tf", build_run_test(task.test_type.FILE_TESTS), desc = "Run File Tests", },
-            { "<leader>tF", build_run_test(task.test_type.FILE_TESTS, true), desc = "Run File Tests", },
-            -- { "<leader>tF", build_run_test(task.test_type.ALL_DIR_TESTS), desc = "Run All Files in Current Package", },
-            { "<leader>ta", build_run_test(task.test_type.ALL_TESTS), desc = "Run All Tests", },
-            { "<leader>tp", build_run_test(task.test_type.CURRENT_PARAMETRIZED_NUM_TEST), desc = "Run Current Parametrized Single Test", },
-            { "<leader>tP", build_run_test(task.test_type.CURRENT_PARAMETRIZED_NUM_TEST, true), desc = "Debug Current Parametrized Single Test", },
-            { "<leader>tm", build_run_test(task.test_type.SELECTED_MODULES_TESTS), desc = "Run All Tests in Selected Modules", },
-            { "<leader>tM", build_run_test(task.test_type.ALL_MODULES_TESTS), desc = "Run All Tests in All Modules", },
-            { "<leader>tl", function() require("plugins.overseer.overseer-util").restart_last() end, desc = "Re-Run Last" },
-            { "<leader>to", function() require("plugins.overseer.test-report-dispatcher").show_output() end, desc = "Toggle Test Output" },
-            { "<leader>tO", function() require("plugins.overseer.test-report-dispatcher").hide_output() end, desc = "Hide Test Output" },
-            { "<leader>tL", function() require("plugins.overseer.test-report-dispatcher").load_existing() end, desc = "Load Last Test Report" },
-            { "<leader>tv", function() require("plugins.overseer.test-report-dispatcher").open_tree_view() end, desc = "Test Report Tree View" },
-            { "<leader>tV", function() require("modules.common.test-report").toggle_open_tree_view_on_finish() end, desc = "Toggle Tree View Auto-Open After Run" },
-            { "<leader>txx", function() require("plugins.overseer.test-report-dispatcher").trouble_toggle() end, desc = "Tests diagnostics trouble" },
-            { "<leader>txd", function() require("plugins.overseer.test-report-dispatcher").picker_diagnostics() end, desc = "Tests diagnostics picker" },
+            -- test runners: poly-test.nvim (plugins/editor/own/poly-test.lua)
         },
         config = function(_, opts)
             local overseer = require("overseer")
@@ -112,12 +63,9 @@ return {
             local compile_current = require("plugins.overseer.tasks.compile_current")
             local run_current = require("plugins.overseer.tasks.run_current")
             local debug_current = require("plugins.overseer.tasks.debug_current")
-            local run_tests = require("plugins.overseer.tasks.run_tests")
             overseer.register_template(compile_current.build_taks())
             overseer.register_template(run_current.build_taks())
             overseer.register_template(debug_current.build_taks())
-            overseer.register_template(run_tests.build_taks())
-            overseer.register_template(run_tests.build_debug_taks())
 
             -- Map 'q' to close overseer task output windows
             vim.api.nvim_create_autocmd("FileType", {

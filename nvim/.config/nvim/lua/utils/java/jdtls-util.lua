@@ -7,7 +7,8 @@
 -- • extract_and_open_current_line_first_jdt_link — open first jdt link on current line
 -- • extract_and_open_current_line_all_jdt_link — open all jdt links on current line
 -- • extract_and_open_cursor_position_jdt_link — open jdt link at cursor
--- • jdt_find_implementations_sync / _nio / (async) — find implementations of abstract class
+-- • jdt_find_implementations_sync / (async) — find implementations of abstract class (the nio version is in
+--   poly-test.nvim, its JUnit runner is the only caller)
 -- • connect_jdtls_and_search_symbol_under_cursor — attach JDTLS and search symbol
 -- • open_fqn_under_cursor — open Java FQN from current line
 -- • open_fqn_under_cursor_with_handler — open FQN with custom result handler
@@ -18,6 +19,7 @@ local M = {}
 -- local class_name, line_number = arg:match("([^:]+):?(%d*)")
 local list_util = require("utils.list-util")
 local reef_list = require("reef.list")
+local reef_jdtls = require("reef.java.jdtls")
 local reef_string = require("reef.string")
 local util = require("reef.util")
 local lsp_util = require("reef.lsp")
@@ -29,28 +31,7 @@ local function last_segment(str)
     return str:match("([^.]+)$")
 end
 
-local function is_class_segment(seg)
-    return seg and seg:match("^[A-Z]") ~= nil
-end
-
-local build_fqn = function(symbol)
-    local name = symbol.name
-    local container = symbol.containerName or ""
-
-    if container == "" then
-        return name -- no info → fallback
-    end
-
-    local last = last_segment(container)
-
-    if is_class_segment(last) then
-        -- container is class → inner class
-        return container .. "$" .. name
-    else
-        -- container is package → top-level class
-        return container .. "." .. name
-    end
-end
+-- build_fqn moved to reef.nvim (`reef.java.jdtls.symbol_fqn`), shared with the JUnit runner of poly-test.nvim.
 
 -- response example:
 --[[ { {
@@ -115,7 +96,7 @@ local handle_jdt_load_workspace_symbol_response = function(symbol, response)
     end
     target = result[1]
     return {
-        fqn = build_fqn(target),
+        fqn = reef_jdtls.symbol_fqn(target),
     }
 end
 
@@ -360,7 +341,7 @@ function M.jdt_find_implementations_sync(abstract_class_fqn, timeout_ms)
 
     -- Find the exact match by FQN
     local target = reef_list.findFirst(resp.result, function(s)
-        return build_fqn(s) == abstract_class_fqn
+        return reef_jdtls.symbol_fqn(s) == abstract_class_fqn
     end) or resp.result[1]
 
     local uri = target.location.uri
@@ -391,57 +372,6 @@ function M.jdt_find_implementations_sync(abstract_class_fqn, timeout_ms)
     return results
 end
 
---- Find all implementation FQNs for an abstract class (nio version, must be called inside nio.run)
----@param abstract_class_fqn string fully qualified name
----@return string[] list of fully qualified implementation class names
-function M.jdt_find_implementations_nio(abstract_class_fqn)
-    local jdtls_client = nio.lsp.get_clients({ name = "jdtls" })[1]
-    if not jdtls_client then
-        vim.notify("⚠️ JDTLS is not connected to current buffer")
-        return {}
-    end
-
-    -- 1. Resolve the abstract class location via workspace/symbol
-    local simple_name = last_segment(abstract_class_fqn)
-    local err, symbols = jdtls_client.request.workspace_symbol({ query = simple_name })
-    if err or not symbols or vim.tbl_isempty(symbols) then
-        vim.notify("⚠️ Could not find symbol: " .. abstract_class_fqn, vim.log.levels.WARN)
-        return {}
-    end
-
-    -- Find the exact match by FQN
-    local target = reef_list.findFirst(symbols, function(s)
-        return build_fqn(s) == abstract_class_fqn
-    end) or symbols[1]
-
-    local uri = target.location.uri
-    local range = target.location.range
-
-    -- 2. Prepare type hierarchy at the class position
-    local th_err, th_items = jdtls_client.request.textDocument_prepareTypeHierarchy({
-        textDocument = { uri = uri },
-        position = range.start,
-    })
-    if th_err or not th_items or vim.tbl_isempty(th_items) then
-        vim.notify("⚠️ Could not prepare type hierarchy for: " .. abstract_class_fqn, vim.log.levels.WARN)
-        return {}
-    end
-
-    -- 3. Get subtypes (implementations)
-    local sub_err, subtypes = jdtls_client.request.typeHierarchy_subtypes({ item = th_items[1] })
-    if sub_err or not subtypes or vim.tbl_isempty(subtypes) then
-        return {}
-    end
-
-    -- 4. Build FQNs from TypeHierarchyItem (detail = package, name = class)
-    local results = {}
-    for _, item in ipairs(subtypes) do
-        local fqn = item.detail and item.detail ~= "" and (item.detail .. "." .. item.name) or item.name
-        table.insert(results, fqn)
-    end
-    return results
-end
-
 --- Find all implementation FQNs for an abstract class (async version)
 ---@param abstract_class_fqn string fully qualified name
 ---@param handler function(string[]) callback with list of implementation FQNs
@@ -462,7 +392,7 @@ function M.jdt_find_implementations(abstract_class_fqn, handler)
         end
 
         local target = reef_list.findFirst(symbols, function(s)
-            return build_fqn(s) == abstract_class_fqn
+            return reef_jdtls.symbol_fqn(s) == abstract_class_fqn
         end) or symbols[1]
 
         local uri = target.location.uri
