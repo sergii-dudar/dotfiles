@@ -47,6 +47,7 @@
      implement jdtls-adaptive-formatter (using standrd jdtls formatter) to have more flexible formatting configuration that provided by jdtls by default (by /Users/iuada144/dotfiles/work/formatter/eclipse-java-intellij-style.xml). Main issue it's to be able to configure and have same formatting rules and formatter, that using in intellij. (in general - formatted file by intellij, should be formatted in save way in nvim)
      migrate config to nvim 0.13 (deprecation, breking changes, need run check, check speed)
      migrate plugin multicursor to use nvim 0.13 native multicursor instead of plugin - (https://neovim.io/news/release-0.13/)
+     deps-explorer.nvim - investigate if possible to decompile whole library, in case library don't have source code to explore, other improvements
 
     Planning:
 

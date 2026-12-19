@@ -35,6 +35,17 @@ return {
                     -- "org.springframework.boot:spring-boot-starter-actuator",
                     -- "org.springframework.boot:spring-boot-health",
                 },
+                -- Decompile the dependency jars without sources with Fernflower, one time, in the background, into
+                -- `<jar>-decompiled/` next to the jar (sources always win). The jar needs Java 21 or later; build it
+                -- with `./gradlew jar` in ~/tools/java-extensions/decompiler/fernflower-repo. Defaults: java_cmd =
+                -- "java", args = { "-dgs=1", "-mpm=60", "-log=ERROR" }, jobs = 2, timeout = 600 (s, 0 = no limit).
+                -- enabled = false: no new decompile; the decompiled folders that exist stay in the search (after a change,
+                -- run :DepsExplorerReset or restart Neovim).
+                -- `:checkhealth deps-explorer` shows what the search uses for each dependency.
+                decompiler = {
+                    enabled = true,
+                    jar = "~/tools/java-extensions/decompiler/fernflower.jar",
+                },
                 import = {
                     -- "wildcard": import static pkg.Class.*;
                     -- "explicit": import static pkg.Class.memberName;
