@@ -59,6 +59,11 @@ return {
                     auto_apply_single = true,
                     -- fallback to the import picker when quick import has no results or user cancels select
                     fallback_to_find = true,
+                    -- EXPERIMENTAL (plugin default: false): quick import leaves out the candidates that do not fit the
+                    -- code at the cursor: the exact name, a visible declaration, the number of arguments of the call.
+                    -- When the correct class is not in the preferred dependencies, one wrong candidate can stay and
+                    -- is imported at once. Set it to false to see all candidates again.
+                    filter_by_usage = true,
                     -- include generated Java sources from target/generated-sources and build/generated/sources
                     include_generated_sources = false,
                     -- Preferred dependencies included in the default import search alongside module src/.
