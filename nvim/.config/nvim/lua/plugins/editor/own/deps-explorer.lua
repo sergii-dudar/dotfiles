@@ -11,6 +11,11 @@ return {
         dependencies = { "sergii-dudar/reef.nvim", "folke/snacks.nvim" },
         opts = {
             java = {
+                -- Include the standard Java library: the sources of the JDK that jdtls uses for the project, from its
+                -- `lib/src.zip`, extracted one time into `lib/src/` next to it (about 235 MB for one JDK). Its name in
+                -- the lists below is "jdk". The default files/grep search has it only with "jdk" in `include`; <C-a>
+                -- and <C-s> in the picker always have it.
+                include_jdk = true,
                 -- Control the default dependency search scope by dependency coordinates: "groupId" matches every
                 -- artifact in that group, "groupId:artifactId" matches one artifact (Maven and Gradle).
                 --
@@ -68,6 +73,8 @@ return {
                         "org.apache.commons",
                         "!org.apache.commons.commons-compress",
                         "com.google.guava.guava",
+                        -- only the java.* packages of java.base: the rest of the JDK is mostly internal code
+                        "jdk#java.base/java",
                     },
                     -- test scope: these + preferred_main
                     preferred_test = {
