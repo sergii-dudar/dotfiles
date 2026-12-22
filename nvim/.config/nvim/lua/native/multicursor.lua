@@ -33,6 +33,12 @@ vim.keymap.set("n", "<M-b>", function()
     add_cursor_line(-1)
 end, { desc = "Multicursor: add cursor above" })
 
+-- `<C-q>` starts a Visual block, and a second `<C-q>` turns the block into cursors (`{Visual}Q`: one per line, at
+-- the cursor column, 'follow' on) instead of leaving Visual mode. From `v` / `V` it still switches to the block.
+vim.keymap.set("x", "<C-q>", function()
+    return vim.fn.mode() == "\22" and "Q" or "<C-q>"
+end, { expr = true, desc = "Multicursor: Visual block to cursors" })
+
 -- Clear highlights on search when pressing <Esc> in normal mode. With multicursors: after `Q` (only the primary
 -- moves) the first press makes motions follow again; otherwise it clears the cursors (`gQ` brings them back).
 vim.keymap.set("n", "<Esc>", function()
