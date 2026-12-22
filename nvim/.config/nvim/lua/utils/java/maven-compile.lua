@@ -75,7 +75,7 @@ local function run_maven_compile(cmd_args)
                     local bufnr = vim.fn.bufadd(file)
                     vim.fn.bufload(bufnr)
 
-                    diags = maven_util.dedupe_file_diagnstics(diags)
+                    diags = maven_util.dedupe_file_diagnostics(diags)
                     vim.diagnostic.set(java_namespace, bufnr, diags, {})
                 end
 
@@ -103,7 +103,7 @@ function M.toggle_auto_compile(key)
         local id = vim.api.nvim_create_autocmd({ "BufWritePost" }, {
             pattern = "*.java",
             callback = function()
-                print("🚀 Mave auto compile triggered!")
+                print("🚀 Maven auto compile triggered!")
                 M.compile()
             end,
         })

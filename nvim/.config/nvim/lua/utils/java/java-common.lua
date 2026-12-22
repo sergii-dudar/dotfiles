@@ -9,7 +9,6 @@
 
 local M = {}
 
-local uv = vim.uv
 local maven_util = require("utils.java.maven-util")
 local util = require("reef.util")
 -- local util = require("reef.util")

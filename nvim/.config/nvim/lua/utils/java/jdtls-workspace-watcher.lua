@@ -270,13 +270,13 @@ local function client_java_buffer(client, preferred_bufnr)
     return nil
 end
 
+local realpath_cache = {}
 --- Return whether an absolute path belongs to a workspace root (nil/empty root matches everything).
 --- Buffer names carry resolved directory symlinks (macOS /var → /private/var, symlinked checkouts),
 --- so the root is compared both as given and resolved.
 ---@param root string|nil
 ---@param path string
 ---@return boolean
-local realpath_cache = {}
 local function path_in_root(root, path)
     if not root or root == "" then
         return true

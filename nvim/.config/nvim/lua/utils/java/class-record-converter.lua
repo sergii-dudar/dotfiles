@@ -84,8 +84,9 @@ local function node_text(node, bufnr)
     return vim.treesitter.get_node_text(node, bufnr)
 end
 
+--- Return the first child node of a named field.
 ---@param node TSNode|nil
----@param field string
+---@param field_name string
 ---@return TSNode|nil
 local function field(node, field_name)
     if not node then

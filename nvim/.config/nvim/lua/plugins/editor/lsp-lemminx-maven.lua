@@ -1,4 +1,4 @@
-local jdtls_util = require("utils.java.java-common")
+local java_util = require("utils.java.java-common")
 -- local java_util = require("utils.java.java-common")
 local lemminx_jars = {}
 for _, bundle in ipairs(vim.split(vim.fn.glob("$HOME/tools/java-extensions/lemminx/lemminx-ls/*.jar"), "\n")) do
@@ -10,8 +10,8 @@ end
 -- NOTE: install lemminx with maven extension by run - ~/dotfiles/scripts/install/nvim/ls/lemminx-maven/load_and_build_all.sh
 -- dd(vim.fn.join(lemminx_jars, ":"))
 
--- NOTE: cometime lemminx mave have some issue (Non-resolvable parent POM) with detecting last vertion in case pattern version like
--- in this case can help additing to .m2 lib root: maven-metadata-local.xml with setting last version to it. looks some issue with private remotes
+-- NOTE: sometimes lemminx may have some issue (Non-resolvable parent POM) with detecting last version in case pattern version like
+-- in this case can help adding to .m2 lib root: maven-metadata-local.xml with setting last version to it. looks some issue with private remotes
 
 return {
     "neovim/nvim-lspconfig",
@@ -34,7 +34,7 @@ return {
                 --     },
                 -- },
                 cmd = {
-                    jdtls_util.java_bin,
+                    java_util.java_bin,
                     "-cp",
                     vim.fn.join(lemminx_jars, ":"),
                     "org.eclipse.lemminx.XMLServerLauncher",

@@ -426,7 +426,7 @@ function M.jdt_find_implementations(abstract_class_fqn, handler)
     end)
 end
 
---- Find word under curser in lsp dynamic_workspace_symbols
+--- Find word under cursor in lsp dynamic_workspace_symbols
 function M.connect_jdtls_and_search_symbol_under_cursor()
     local jdtls_client_id = lsp_util.get_client_id_by_name("jdtls")
     if jdtls_client_id then

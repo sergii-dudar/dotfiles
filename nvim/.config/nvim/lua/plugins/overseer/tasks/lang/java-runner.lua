@@ -1,6 +1,6 @@
-local java_bin = vim.fn.glob("~/.sdkman/candidates/java/current/bin/java")
-
 local M = {}
+
+local build_java_cmd
 
 ---@return table<string, string>
 function M.get_envs()
@@ -22,6 +22,7 @@ function M.build_debug_cmd()
     return build_java_cmd(true)
 end
 
+--- Build the java command that runs or debugs the main class of the current buffer.
 ---@param is_debug boolean|nil
 function build_java_cmd(is_debug)
     local classpath = require("reef.java.classpath").get_classpath_for_main_method()
@@ -30,6 +31,8 @@ function build_java_cmd(is_debug)
         vim.notify("❌ Could not determine current class name for debug", vim.log.levels.WARN)
         return {}
     end
+    -- SDKMAN java (current); required here, so utils.java.java-common loads only at a Java run
+    local java_bin = require("utils.java.java-common").java_bin
 
     if not is_debug then
         return {

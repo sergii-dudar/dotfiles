@@ -34,7 +34,7 @@ require("utils.java.jdtls-cleanup").setup()
 -- ---------------------------- code actions & lsp based extensions
 -- vim.keymap.set("n", "<leader>cI", function() require("utils.java.java-import-util").import_class_and_replace() end, { desc = "[I]mport fqn class package and apply simple name" })
 -- -- { "<leader>ci", function() require("utils.lsp-util").code_action.apply("Add all missing imports") end, desc = "Add all missing imports [jdtls]", }),
--- vim.keymap.set("n", "<leader>ce", function() require("utils.lsp-util").code_action.toggle("Change body expression to block", "Change body block to expression") end, { desc = "Toggle method body block/expressionn [jdtls]" })
+-- vim.keymap.set("n", "<leader>ce", function() require("utils.lsp-util").code_action.toggle("Change body expression to block", "Change body block to expression") end, { desc = "Toggle method body block/expression [jdtls]" })
 -- vim.keymap.set("n", "<leader>ci", function() require("utils.lsp-util").code_action.resolve_imports() end, { desc = "Resolve imports [jdtls]" })
 -- vim.keymap.set("n", "<leader>cc", function()
 --     local action_names = require("utils.lang.java.lsp-java").code_action_auto_resolve_match_names
@@ -94,7 +94,7 @@ return {
                         { "<leader>cI", function() require("utils.java.java-import-util").import_class_and_replace() end,  desc = "[I]mport fqn class package and apply simple name" },
                         { "<leader>cR", function() require("java-refactor-resolver.integrations").snacks_rename_current() end, desc = "Rename File (Java)" },
                         -- { "<leader>ci", function() require("utils.lsp-util").code_action.apply("Add all missing imports") end, desc = "Add all missing imports [jdtls]", }),
-                        { "<leader>ce", function() require("utils.lsp-util").code_action.toggle("Change body expression to block", "Change body block to expression") end, desc = "Toggle method body block/expressionn [jdtls]" },
+                        { "<leader>ce", function() require("utils.lsp-util").code_action.toggle("Change body expression to block", "Change body block to expression") end, desc = "Toggle method body block/expression [jdtls]" },
                         { "<leader>ci", function() require("utils.lang.java.lsp-java").resolve_imports() end, desc = "Resolve imports [jdtls]" },
                         { "<leader>cj", function() require("diagnostics-resolver").resolve_current() end, desc = "Resolve Java Diagnostic" },
                         { "<leader>jr", function() require("utils.java.method-reference-toggle").toggle() end, desc = "Toggle Java Method Reference [jdtls]" },
@@ -130,7 +130,7 @@ return {
             { "<leader>jdr", ":JdtRestart<CR>", desc = "JDTLS [R]estart" },
             { "<leader>jdt", ":JdtlsToggle<CR>", desc = "JDTLS [T]oggle" },
             -- { "<leader>jds", ":JdtlsStop<CR>", desc = "JDTLS [s]top" },
-            -- { "<leader>jdS", ":JdtlsStart<CR>", desc = "JDTLS [S]start" },
+            -- { "<leader>jdS", ":JdtlsStart<CR>", desc = "JDTLS [S]tart" },
             -- If you add a dependency to the POM or change one of the existing dependencies version, 
             -- you must run “:JdtUpdateConfig” so the Java LSP can download the new dependencies.
             -- { "<leader>jdu", ":JdtUpdateConfig<CR>", desc = "JDTLS Update Config" },
@@ -290,7 +290,7 @@ return {
         lazy = true,
         -- stylua: ignore
         keys = {
-            { "<leader>jdd", function() require('java-deps').toggle_outline() end, desc = "Toogle Java Dependencies" },
+            { "<leader>jdd", function() require('java-deps').toggle_outline() end, desc = "Toggle Java Dependencies" },
             -- :lua require('java-deps').open_outline()
             -- :lua require('java-deps').close_outline()
         },

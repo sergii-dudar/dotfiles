@@ -4,9 +4,7 @@
 -- • run_current_main_class — launch main class in current buffer with DAP
 -- • attach_to_remote — attach debugger to remote JVM port
 
-local home = os.getenv("HOME")
-local java_dir = vim.fn.glob(home .. "/.sdkman/candidates/java/current")
-local java_bin = java_dir .. "/bin/java"
+local java_bin = require("utils.java.java-common").java_bin
 local java_ts_util = require("reef.java.ts")
 local project_name_resolver = require("utils.java.project_name_resolver")
 

@@ -3,7 +3,7 @@
 -- • get_maven_settings — resolve path to active Maven settings.xml
 -- • is_pom_file — check if a file path is a pom.xml
 -- • to_severity — map maven severity string to vim diagnostic severity
--- • dedupe_file_diagnstics — deduplicate diagnostics for a file
+-- • dedupe_file_diagnostics — deduplicate diagnostics for a file
 
 local M = {}
 
@@ -12,7 +12,7 @@ local function maven_settings()
         return vim.fn.expand("~/.m2/settings.xml")
     end
     local maven_home = vim.env["MAVEN_HOME"]
-    if maven_home and vim.fn.filereadable(maven_home .. "/conf/settings.xml") then
+    if maven_home and vim.fn.filereadable(maven_home .. "/conf/settings.xml") == 1 then
         return maven_home .. "/conf/settings.xml"
     end
 end
@@ -41,11 +41,11 @@ function M.to_severity(log_level)
 end
 
 --- Remove duplicate diagnostics for a file.
-function M.dedupe_file_diagnstics(file_diadnostics)
+function M.dedupe_file_diagnostics(file_diagnostics)
     local seen = {}
     local out = {}
 
-    for _, item in ipairs(file_diadnostics) do
+    for _, item in ipairs(file_diagnostics) do
         -- unique key for each error location
         local key = table.concat({
             item.lnum,

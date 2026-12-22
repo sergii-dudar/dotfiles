@@ -43,6 +43,23 @@ describe("utils.java.maven-util", function()
         assert.are.equal("/maven-home/conf/settings.xml", settings)
     end)
 
+    it("returns nil when Maven home has no settings file", function()
+        -- given
+        vim.env.MAVEN_HOME = "/maven-home"
+        vim.fn.expand = function(path)
+            return path == "~/.m2/settings.xml" and "/home/me/.m2/settings.xml" or path
+        end
+        vim.fn.filereadable = function()
+            return 0
+        end
+
+        -- when
+        local settings = maven_util.get_maven_settings()
+
+        -- then
+        assert.is_nil(settings)
+    end)
+
     it("detects pom.xml file paths", function()
         -- given
         local pom = "/repo/module/pom.xml"
@@ -78,7 +95,7 @@ describe("utils.java.maven-util", function()
         local second = { lnum = 2, col = 1, message = "second" }
 
         -- when
-        local result = maven_util.dedupe_file_diagnstics({ first, duplicate, second })
+        local result = maven_util.dedupe_file_diagnostics({ first, duplicate, second })
 
         -- then
         assert.are.same({ first, second }, result)

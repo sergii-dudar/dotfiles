@@ -70,7 +70,7 @@ local function string_literal_value(node, bufnr)
     if not text then
         return nil
     end
-    return text:gsub('^"', ""):gsub('"$', "")
+    return (text:gsub('^"', ""):gsub('"$', ""))
 end
 
 --- Return whether a node type is a Java type declaration that can carry annotations.
@@ -881,7 +881,7 @@ end
 ---@param type_text string
 ---@return string
 local function strip_type_annotations(type_text)
-    return type_text:gsub("@[%w_%.]+%s*", "")
+    return (type_text:gsub("@[%w_%.]+%s*", ""))
 end
 
 --- Return key/value argument text when a type is a Map.
