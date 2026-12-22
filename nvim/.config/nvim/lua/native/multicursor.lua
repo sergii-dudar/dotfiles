@@ -1,7 +1,8 @@
 -- Native multicursor keys (`:h multicursor`), set on require from `config/keymaps.lua`.
 -- Built in: `Q` toggles a cursor (then only the primary moves), `{Visual}Q` a cursor per line, `zq{motion}` cursors
 -- at every target (`zq*` = each match of the word), `gQ` restores, `g<C-a>` counter, `<C-LeftMouse>` toggles at the
--- click. The native clear (`CTRL-L`) is tmux navigation here and `q=` cannot work because `q` is <Nop>, so `<Esc>`
+-- click. Added below: a second `<C-q>` turns the Visual block started with `<C-q>` into cursors (`{Visual}Q`).
+-- The native clear (`CTRL-L`) is tmux navigation here and `q=` cannot work because `q` is <Nop>, so `<Esc>`
 -- below covers both. Native `]C` / `[C` (jump to the next/prev cursor) are left unmapped on purpose: not part of the
 -- workflow, and in treesitter buffers LazyVim's "Next/Prev Class End" keys hide them anyway.
 -- The multicursor.nvim setup this replaced is kept in `lua/plugins/archive/multicursor.lua`.
