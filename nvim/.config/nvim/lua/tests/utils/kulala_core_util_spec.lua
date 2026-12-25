@@ -329,6 +329,23 @@ describe("utils.kulala-core-util CA trust", function()
         assert.are.equal(ROOTS_PEM .. "\n" .. KEYCHAIN_PEM, read_file(BUNDLE))
     end)
 
+    it("writes a certificate that is in the public roots and in the keychain one time only", function()
+        -- given: the keychain holds a public root (with other line breaks) and one of its own CAs two times
+        local AMAZON_PEM = "-----BEGIN CERTIFICATE-----\namazon\n-----END CERTIFICATE-----\n"
+        local AMAZON_WRAPPED_PEM = "-----BEGIN CERTIFICATE-----\nama\nzon\n-----END CERTIFICATE-----\n"
+        write_file(ROOTS, ROOTS_PEM .. AMAZON_PEM)
+        local export = KEYCHAIN_PEM .. AMAZON_WRAPPED_PEM .. KEYCHAIN_PEM
+        script_system({ security = { code = 0, stdout = export, stderr = "" } })
+
+        -- when
+        local bundle, status = core_util.ensure_ca_bundle(OPTS)
+
+        -- then
+        assert.are.equal(BUNDLE, bundle)
+        assert.are.equal("rebuilt", status)
+        assert.are.equal(ROOTS_PEM .. AMAZON_PEM .. "\n" .. KEYCHAIN_PEM, read_file(BUNDLE))
+    end)
+
     it("keeps a bundle that is newer than its sources", function()
         -- given
         write_file(BUNDLE, "current")

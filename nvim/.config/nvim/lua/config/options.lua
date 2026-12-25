@@ -89,6 +89,7 @@ vim.opt.autoread = true
 
 --LazyVim
 vim.g.trouble_lualine = false
+vim.g.lazyvim_lua_lsp = "emmylua_ls"
 
 -- gf, gF (to file and line), gx
 vim.opt.path:append("**")

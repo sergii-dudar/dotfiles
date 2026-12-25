@@ -54,6 +54,9 @@ local LINUX_CA_FILES = {
     "/etc/ssl/cert.pem", -- Alpine
 }
 local PEM_MARKER = "-----BEGIN CERTIFICATE-----"
+local PEM_END_MARKER = "-----END CERTIFICATE-----"
+--- One certificate of a PEM text; the capture is its base64 body.
+local PEM_CERTIFICATE_PATTERN = "%-%-%-%-%-BEGIN CERTIFICATE%-%-%-%-%-(.-)%-%-%-%-%-END CERTIFICATE%-%-%-%-%-"
 --- pkill -f pattern: the daemon's whole command line is `<path>/kulala-core --daemon`.
 local DAEMON_PATTERN = "/kulala-core --daemon$"
 local TRUST_REFRESH_COMMAND = "KulalaTrustRefresh"
@@ -233,10 +236,31 @@ local function first_existing(paths)
     return nil
 end
 
+--- The certificates of a PEM text that `seen` does not hold yet, as PEM text; each of them is added to `seen`.
+--- A CA of the keychain can also be one of the public roots (the Amazon roots, 2026-12-25), and the curl of
+--- macOS (LibreSSL) rejects a CA file that holds a certificate two times: `curl: (35) ... cert already in hash
+--- table`. CURL_CA_BUNDLE is set for the whole Neovim process, so that broke every curl started from Neovim
+--- (the parser downloads of nvim-treesitter), while kulala-core's own curl (OpenSSL) accepted the file.
+---@param pem string
+---@param seen table<string, true> base64 bodies without whitespace
+---@return string
+local function new_certificates(pem, seen)
+    local kept = {}
+    for body in pem:gmatch(PEM_CERTIFICATE_PATTERN) do
+        local key = body:gsub("%s+", "")
+        if not seen[key] then
+            seen[key] = true
+            kept[#kept + 1] = PEM_MARKER .. body .. PEM_END_MARKER .. "\n"
+        end
+    end
+    return table.concat(kept)
+end
+
 --- Resolve the CA file kulala-core's bundled curl should verify servers with.
---- macOS: a generated bundle, the public roots followed by every certificate of the keychain, regenerated when
---- it is missing or older than one of the two. Synchronous (the keychain export takes ~50 ms) because the path
---- has to be in the environment before the kulala-core daemon starts.
+--- macOS: a generated bundle, the public roots followed by the certificates of the keychain that are not among
+--- them (each certificate one time only, see `new_certificates`), regenerated when it is missing or older than
+--- one of the two. Synchronous (the keychain export takes ~50 ms) because the path has to be in the environment
+--- before the kulala-core daemon starts.
 --- Elsewhere nothing is generated: a hand-made bundle at `opts.bundle` wins, else the distribution's CA file,
 --- which already contains the locally installed CAs.
 ---@param opts? KulalaCaBundleOptions
@@ -290,7 +314,10 @@ function M.ensure_ca_bundle(opts)
         return fail("keychain export failed: " .. vim.trim(export.stderr or ""))
     end
     vim.fn.mkdir(bundle:match("^(.*)/[^/]*$") or ".", "p")
-    local ok, write_err = write_file_atomic(bundle, roots_pem .. "\n" .. export.stdout)
+    -- The roots go in as they are; of the keychain only the certificates that are not in the bundle yet.
+    local seen = {}
+    new_certificates(roots_pem, seen)
+    local ok, write_err = write_file_atomic(bundle, roots_pem .. "\n" .. new_certificates(export.stdout, seen))
     if not ok then
         return fail(write_err or "write failed")
     end
