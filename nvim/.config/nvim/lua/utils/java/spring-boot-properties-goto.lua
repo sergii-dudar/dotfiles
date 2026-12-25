@@ -514,6 +514,46 @@ local function spring_placeholder_keys(value)
     return keys
 end
 
+--- Return the property key of the Spring ${...} placeholder at a column of one line.
+--- With nested placeholders the innermost one at the column wins.
+---@param line string
+---@param col integer 0-based byte column
+---@return string|nil
+local function placeholder_key_at_col(line, col)
+    local content_at_col
+
+    local function scan(text, offset)
+        local index = 1
+        while index <= #text do
+            local start_index = text:find("${", index, true)
+            if not start_index then
+                return
+            end
+
+            local end_index = placeholder_end_index(text, start_index)
+            if not end_index then
+                return
+            end
+
+            if col >= offset + start_index - 1 and col <= offset + end_index - 1 then
+                content_at_col = text:sub(start_index + 2, end_index - 1)
+                scan(content_at_col, offset + start_index + 1)
+                return
+            end
+            index = end_index + 1
+        end
+    end
+
+    scan(line, 0)
+    if not content_at_col then
+        return nil
+    end
+
+    local keys = {}
+    add_placeholder_key(keys, {}, content_at_col)
+    return keys[1]
+end
+
 --- Add placeholder keys from a string literal node.
 ---@param keys string[]
 ---@param seen table<string, boolean>
@@ -1363,10 +1403,11 @@ end
 ---@param file string
 ---@param target string
 ---@param allow_child boolean
+---@param lines? string[] lines to search in place of the file on disk
 ---@return table[]
-local function find_in_yaml(file, target, allow_child)
+local function find_in_yaml(file, target, allow_child, lines)
     local matches = {}
-    local lines = vim.fn.readfile(file)
+    lines = lines or vim.fn.readfile(file)
     local stack = {}
 
     for lnum, line in ipairs(lines) do
@@ -1424,10 +1465,11 @@ end
 ---@param file string
 ---@param target string
 ---@param allow_child boolean
+---@param lines? string[] lines to search in place of the file on disk
 ---@return table[]
-local function find_in_properties(file, target, allow_child)
+local function find_in_properties(file, target, allow_child, lines)
     local matches = {}
-    for lnum, line in ipairs(vim.fn.readfile(file)) do
+    for lnum, line in ipairs(lines or vim.fn.readfile(file)) do
         local key, col = parse_properties_key(line)
         if key and col then
             local ok, child = path_matches(key, target, allow_child)
@@ -1449,13 +1491,14 @@ end
 ---@param file string
 ---@param target string
 ---@param allow_child boolean
+---@param lines? string[] lines to search in place of the file on disk
 ---@return table[]
-local function find_in_resource_file(file, target, allow_child)
+local function find_in_resource_file(file, target, allow_child, lines)
     if file:match("%.ya?ml$") then
-        return find_in_yaml(file, target, allow_child)
+        return find_in_yaml(file, target, allow_child, lines)
     end
     if file:match("%.properties$") then
-        return find_in_properties(file, target, allow_child)
+        return find_in_properties(file, target, allow_child, lines)
     end
     return {}
 end
@@ -1669,10 +1712,44 @@ local function open_or_select_match(matches)
     end)
 end
 
+--- Jump from the ${...} placeholder under the cursor in a YAML/properties resource to its property.
+--- The current buffer is searched first, then the application/bootstrap files of the module.
+---@param bufnr integer
+---@return boolean handled
+local function goto_resource_placeholder_under_cursor(bufnr)
+    if not is_yaml_resource_buffer(bufnr) and not is_properties_resource_buffer(bufnr) then
+        return false
+    end
+
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local line = vim.api.nvim_buf_get_lines(bufnr, cursor[1] - 1, cursor[1], false)[1] or ""
+    local key = placeholder_key_at_col(line, cursor[2])
+    if not key then
+        return false
+    end
+
+    local file = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":p")
+    local buffer_lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+    local matches = find_in_resource_file(file, key, false, buffer_lines)
+    if #matches == 0 then
+        matches = find_property_matches(bufnr, key, false)
+    end
+    if #matches == 0 then
+        vim.notify("Spring property not found: " .. key, vim.log.levels.WARN)
+        return true
+    end
+
+    open_or_select_match(matches)
+    return true
+end
+
 --- Jump from the current Java cursor position to a matching Spring property key.
 ---@return boolean handled whether this helper handled the cursor context
 function M.goto_property_definition()
     local bufnr = vim.api.nvim_get_current_buf()
+    if goto_resource_placeholder_under_cursor(bufnr) then
+        return true
+    end
     if grep_resource_property_under_cursor(bufnr) then
         return true
     end
