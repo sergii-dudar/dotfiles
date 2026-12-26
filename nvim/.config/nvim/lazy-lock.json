@@ -61,7 +61,7 @@
   "nvim-lspconfig": { "branch": "master", "commit": "f8af3741eff36b4034edcf7f624e461ce3e0d055" },
   "nvim-nio": { "branch": "master", "commit": "edcc181a875301dd21840189aa2f2f9ad69fc172" },
   "nvim-snips": { "branch": "main", "commit": "d94e64ee02cd4b1b67c2000425844b3a8b9f0a8d" },
-  "nvim-treesitter": { "branch": "main", "commit": "e5761b293d91875585ff3d96b60fb9d7d778d30a" },
+  "nvim-treesitter": { "branch": "main", "commit": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49" },
   "nvim-treesitter-context": { "branch": "master", "commit": "31ec3ecf0e9b3b62d6e725e4aeba5c4d19699800" },
   "nvim-treesitter-textobjects": { "branch": "main", "commit": "34c0fd669f59b4e4f3d5d0e35989007cce9d7a4c" },
   "nvim-ts-autotag": { "branch": "main", "commit": "1d0a655cbb22cfd01d489bf95e990b40d075b477" },
@@ -99,5 +99,5 @@
   "wayfinder.nvim": { "branch": "main", "commit": "2ce480d35626ddb533ba594fa7ca865d61184ec6" },
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" },
   "wtf.nvim": { "branch": "main", "commit": "010c779f84a151477f74398c8ead71e42d70b816" },
-  "yazi.nvim": { "branch": "main", "commit": "edd657bbfff63e2fc7f8a69db01af50e9d7d770b" }
+  "yazi.nvim": { "branch": "main", "commit": "85a839130df70fab6746b7d4e6133b327d9fce3d" }
 }

@@ -20,9 +20,39 @@ local logger = require("reef.log").new({
     filename = "jdtls-config.log",
 })
 
---- Return the major/minor ASM version bundled with Mason JDTLS.
+-- A jdtls downloaded by hand can replace the Mason package, so one bad jdtls release does not need a pin of
+-- the whole Mason registry (mason.lua). Unpack the archive of https://download.eclipse.org/jdtls/ into this
+-- directory. The two lookups are independent: `bin/jdtls` selects the manual server, `lombok.jar` the manual
+-- Lombok agent (the archive has none; Mason downloads the latest stable one). The switch is
+-- `vim.g.java_jdtls_manual` (top of java-config.lua): `false` always uses Mason; restart nvim after a change.
+local manual_jdtls_dir = vim.fn.expand("~/tools/lsp/jdtls")
+
+--- Return the JDTLS install directory: the manual one when the switch is on and it has the launcher, else
+--- the Mason package.
+---@return string home
+---@return boolean manual
+local function jdtls_home()
+    if vim.g.java_jdtls_manual and vim.fn.filereadable(manual_jdtls_dir .. "/bin/jdtls") == 1 then
+        return manual_jdtls_dir, true
+    end
+    return vim.fn.expand("$MASON/packages/jdtls"), false
+end
+
+--- Return the lombok.jar of the JDTLS java agent: the manual one when the switch is on and it exists, else
+--- the Mason one.
+---@return string jar
+---@return boolean manual
+local function jdtls_lombok_jar()
+    local manual_jar = manual_jdtls_dir .. "/lombok.jar"
+    if vim.g.java_jdtls_manual and vim.fn.filereadable(manual_jar) == 1 then
+        return manual_jar, true
+    end
+    return vim.fn.expand("$MASON/share/jdtls/lombok.jar"), false
+end
+
+--- Return the major/minor ASM version bundled with the JDTLS in use (manual or Mason).
 local function jdtls_asm_version()
-    local jars = vim.fn.glob("$MASON/packages/jdtls/plugins/org.objectweb.asm_*.jar", false, true)
+    local jars = vim.fn.glob(jdtls_home() .. "/plugins/org.objectweb.asm_*.jar", false, true)
     local jar = jars[1]
     if not jar then
         return nil
@@ -66,7 +96,7 @@ end
 --- filename match in the JDTLS plugins dir means an exact bundle collision.
 local function jdtls_ships_same_bundle(jar)
     local name = vim.fn.fnamemodify(jar, ":t")
-    local jdtls_plugin = vim.fn.expand("$MASON/packages/jdtls/plugins/" .. name)
+    local jdtls_plugin = jdtls_home() .. "/plugins/" .. name
     return vim.fn.filereadable(jdtls_plugin) == 1
 end
 
@@ -178,12 +208,21 @@ return {
         dependencies = { "folke/which-key.nvim" },
         ft = java_filetypes,
         opts = function()
-            local cmd = { vim.fn.exepath("jdtls") }
+            -- The manual launcher runs through python3, as the Mason wrapper (`mason/bin/jdtls`) does.
+            local home, manual_home = jdtls_home()
+            local cmd = manual_home and { "python3", home .. "/bin/jdtls" } or { vim.fn.exepath("jdtls") }
 
             -- Lombok agent
             if LazyVim.has("mason.nvim") then
-                local lombok_jar = vim.fn.expand("$MASON/share/jdtls/lombok.jar")
+                local lombok_jar, manual_lombok = jdtls_lombok_jar()
                 table.insert(cmd, string.format("--jvm-arg=-javaagent:%s", lombok_jar))
+                logger.fmt_info(
+                    "jdtls: %s (%s), lombok.jar: %s (%s)",
+                    home,
+                    manual_home and "manual" or "mason",
+                    lombok_jar,
+                    manual_lombok and "manual" or "mason"
+                )
             end
 
             --==============================================================================

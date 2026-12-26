@@ -182,6 +182,15 @@ Java helpers under `utils/java/`:
   one clone's module with the other clone's Maven model (linked source folders + absolute APT output folder nested in
   the module, every generated type "already defined", 2026-10-30); `migrate_legacy_cache_dir` renames a pre-hash dir
   once when all its projects live under the root.
+- `jdtls-config.lua` can start a jdtls downloaded by hand instead of the Mason package, so one bad jdtls release needs
+  no pin of the whole Mason registry. The switch is `vim.g.java_jdtls_manual` at the top of
+  `plugins/editor/java/java-config.lua` (its comment has the download steps; `false` = always Mason; read once when
+  nvim-jdtls loads, so restart nvim after a change). With `true` two independent lookups in `~/tools/lsp/jdtls` apply:
+  `bin/jdtls` selects the manual server (`jdtls_home()`: started as `python3 <dir>/bin/jdtls` like the Mason wrapper;
+  the ASM version check and the duplicate-bundle check of the java-test bundles read its `plugins/`), `lombok.jar`
+  selects the manual Lombok agent (`jdtls_lombok_jar()`; the eclipse.org archive has none, Mason downloads the latest
+  stable one). A missing file falls back to Mason. `jdtls-config.log` gets one line per session:
+  `jdtls: <home> (manual|mason), lombok.jar: <jar> (manual|mason)`.
 - `jdtls-actionable-notification.lua` — handler for jdtls' `language/actionableNotification` (a message plus
   command buttons; Neovim and nvim-jdtls drop the method). Registered in `jdtls-config.lua` as the client's
   `handlers[...]` together with `commands` = the client commands the buttons invoke: `java.projectConfiguration.status`

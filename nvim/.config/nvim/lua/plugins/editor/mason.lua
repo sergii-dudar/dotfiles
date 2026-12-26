@@ -3,7 +3,10 @@ return {
     opts = function(_, opts)
         opts.ensure_installed = opts.ensure_installed or {}
         -- mason registry releases: https://github.com/mason-org/mason-registry/releases
-        -- downgraded to get jdtls 1.61.1 without conflict with latest lombok, issue to track before switch bask https://github.com/projectlombok/lombok/issues/4084
+        -- A pin of the whole registry holds back every package. For a jdtls release with an issue (latest jdtls
+        -- vs lombok: https://github.com/projectlombok/lombok/issues/4108, earlier .../issues/4084) use a manual
+        -- jdtls and/or lombok.jar: `vim.g.java_jdtls_manual` at the top of plugins/editor/java/java-config.lua.
+        -- The old registry pin (jdtls 1.61.0), for reference:
         -- opts.registries = { "github:mason-org/mason-registry@2026-10-19-gaudy-tope" }
         vim.list_extend(opts.ensure_installed, {
             -- LSP

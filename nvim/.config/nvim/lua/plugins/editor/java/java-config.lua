@@ -3,6 +3,22 @@ local java_util = require("utils.java.java-common")
 -- local notify_title = { title = "Spring Boot Tools LS" }
 --vim.lsp.set_log_level("warn")
 
+-- Source of jdtls. `true`: the jdtls and/or the lombok.jar downloaded by hand into ~/tools/lsp/jdtls, each
+-- one only when it is there (jdtls_home / jdtls_lombok_jar in jdtls-config.lua). `false`: always the Mason
+-- package. Restart nvim after a change.
+--
+-- How to use a manual jdtls (for example when the latest Mason jdtls has an issue):
+--   1. Download the archive, for example
+--      https://download.eclipse.org/jdtls/snapshots/jdt-language-server-1.61.0-202609031315.tar.gz
+--      (other versions: https://download.eclipse.org/jdtls/).
+--   2. Unpack it into ~/tools/lsp/jdtls, so that ~/tools/lsp/jdtls/bin/jdtls exists.
+--   3. Optional: put a lombok.jar into ~/tools/lsp/jdtls (https://projectlombok.org/downloads/lombok.jar,
+--      edge release: https://projectlombok.org/download-edge). Without it the Mason lombok.jar is used.
+--   4. Set the flag below to `true`.
+--   5. Start nvim again.
+--   6. Read the last `jdtls:` line in ~/.local/state/nvim/logs/jdtls-config.log to see the source in use.
+vim.g.java_jdtls_manual = true
+
 -- stylua: ignore start
 
 -- ---------------------------- java parse trace ----------------------------
