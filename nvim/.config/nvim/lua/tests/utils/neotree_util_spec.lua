@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.neotree-util", function()
     local neotree_util
+    ---@type table<string, any>
     local state
     local clipboard_dir
 

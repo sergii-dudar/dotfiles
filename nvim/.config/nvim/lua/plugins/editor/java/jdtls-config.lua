@@ -541,6 +541,7 @@ return {
                     filetypes = { "java" }, -- need to plugins like pretty-hover
                     -- enable CMP capabilities
                     capabilities = LazyVim.has("blink.cmp") and require("blink.cmp").get_lsp_capabilities()
+                        ---@diagnostic disable-next-line: unresolved-require
                         or LazyVim.has("cmp-nvim-lsp") and require("cmp_nvim_lsp").default_capabilities()
                         or nil,
                 }, opts.jdtls)

@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.diff-util", function()
     local diff_util
+    ---@type table<string, any>
     local state
 
     before_each(function()
@@ -12,7 +13,7 @@ describe("utils.diff-util", function()
     it("opens two files in a tab-local diff view", function()
         -- given
         vim.fn.fnameescape = function(path)
-            return path:gsub(" ", "\\ ")
+            return (path:gsub(" ", "\\ "))
         end
 
         -- when

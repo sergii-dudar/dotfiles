@@ -7,7 +7,7 @@
 local M = {}
 
 --- Parse an env file into a key-value table.
----@param env_file string - path to env file
+---@param env_file string  path to env file
 ---@return table<string, string>
 function M.load_env_file(env_file)
     local content = require("reef.file").read_file(env_file)

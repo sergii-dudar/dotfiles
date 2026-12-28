@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.buffer-util", function()
     local buffer_util
+    ---@type table<string, any>
     local state
 
     before_each(function()

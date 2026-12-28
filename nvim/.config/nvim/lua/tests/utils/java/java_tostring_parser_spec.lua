@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.java-tostring-parser", function()
     local parser
+    ---@type table<string, any>
     local state
 
     before_each(function()

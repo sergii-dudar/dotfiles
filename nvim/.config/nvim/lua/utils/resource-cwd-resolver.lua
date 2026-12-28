@@ -6,7 +6,7 @@
 
 local M = {}
 
-local uv = vim.uv or vim.loop
+local uv = vim.uv
 
 ---@class ResourceResolveResult
 ---@field dirs string[] absolute paths to search

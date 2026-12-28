@@ -215,6 +215,7 @@ return {
         dependencies = {
             "mfussenegger/nvim-jdtls",
         },
+        ---@diagnostic disable-next-line: type-not-found
         ---@type bootls.Config
         opts = function()
             local util = require("spring_boot.util")

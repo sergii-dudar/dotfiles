@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.snacks-pickers-util", function()
     local pickers_util
+    ---@type table<string, any>
     local state
     local lazy_pick_calls
 
@@ -17,6 +18,7 @@ describe("utils.snacks-pickers-util", function()
         pick.open = function(source, opts)
             table.insert(lazy_pick_calls, { kind = "open", source = source, opts = opts })
         end
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.LazyVim = { pick = pick }
     end
 
@@ -69,6 +71,7 @@ describe("utils.snacks-pickers-util", function()
         _, state = helper.reset_vim()
         lazy_pick_calls = {}
         install_lazyvim()
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.Snacks = {
             picker = {
                 config = {
@@ -94,7 +97,9 @@ describe("utils.snacks-pickers-util", function()
             "snacks.picker.core.filter",
             "snacks.picker.source.recent",
         })
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.Snacks = nil
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.LazyVim = nil
     end)
 

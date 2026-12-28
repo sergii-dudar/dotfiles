@@ -3,6 +3,7 @@ local helper = require("reef.spec_helper")
 describe("utils.file-external-formatter", function()
     local mason_prettierd = "/tmp/nvim-test-data/mason/bin/prettierd"
     local formatter
+    ---@type table<string, any>
     local state
     local changedtick
 
@@ -197,6 +198,7 @@ describe("utils.file-external-formatter", function()
         local started = false
         vim.system = function()
             started = true
+            ---@diagnostic disable-next-line: missing-return
         end
 
         formatter.format_current_buffer()

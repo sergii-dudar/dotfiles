@@ -228,6 +228,7 @@ return {
             {
                 "<leader>cp",
                 function()
+                    ---@diagnostic disable-next-line: missing-parameter
                     local path = require("jsonpath").get()
                     vim.fn.setreg("+", path)
                     vim.notify("`" .. path .. "`\n copied to clipboard", vim.log.levels.INFO)

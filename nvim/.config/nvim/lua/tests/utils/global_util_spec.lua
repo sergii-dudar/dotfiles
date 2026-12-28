@@ -3,6 +3,7 @@ local helper = require("reef.spec_helper")
 describe("utils.global-util", function()
     before_each(function()
         helper.reset_vim()
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.global = nil
     end)
 

@@ -179,7 +179,7 @@ end
 function M.pick(opts)
     opts = opts or {}
     local picker_type = opts.picker or "files"
-    local uv = vim.uv or vim.loop
+    local uv = vim.uv
     local resolver = require("utils.resource-cwd-resolver")
     local result = resolver.resolve()
 
@@ -237,6 +237,7 @@ function M.pick(opts)
     }
 
     if picker_type == "explorer" then
+        ---@diagnostic disable-next-line: undefined-field
         local dir_index = opts._dir_index or 1
         local cwd = resource_dirs[dir_index] or resource_dirs[1]
         expand_all_dirs(cwd)

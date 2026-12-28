@@ -90,12 +90,12 @@ function M.parse_mvn_compile_java_line(line)
     return nil
 end
 
----@return [{ class_path: string,
+---@return { class_path: string,
 ---class_path_root: string,
 ---class_line_number: integer,
 ---line_start_position: integer,
 ---line_end_position: integer,
----method: string}]
+---method: string}[]
 function M.parse_java_mvn_run_class_text(text)
     local items = {}
     for line in text:gmatch("[^\n]+") do
@@ -107,12 +107,12 @@ function M.parse_java_mvn_run_class_text(text)
     return items
 end
 
----@return [{ file: string,
+---@return { file: string,
 ---lnum: integer,
 ---col: integer,
 ---end_col: integer,
 ---message: string,
----severity: string}]
+---severity: string}[]
 function M.parse_mvn_compile_java_text(text)
     local items = {}
     -- for line in trace:gmatch("[^\r\n]+") do

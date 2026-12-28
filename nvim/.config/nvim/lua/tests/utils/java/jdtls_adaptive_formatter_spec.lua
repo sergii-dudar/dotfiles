@@ -2,8 +2,10 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.jdtls-adaptive-formatter", function()
     local formatter
+    ---@type table<string, any>
     local state
     local client
+    ---@type any[]
     local requests
 
     --- Build the minimal Tree-sitter node interface used by the formatter.
@@ -168,11 +170,13 @@ describe("utils.java.jdtls-adaptive-formatter", function()
 
     after_each(function()
         helper.clear_stub_modules("utils.java.jdtls-adaptive-formatter")
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.LazyVim = nil
     end)
 
     it("registers ahead of the generic Conform formatter", function()
         local registered
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.LazyVim = {
             format = {
                 register = function(candidate)

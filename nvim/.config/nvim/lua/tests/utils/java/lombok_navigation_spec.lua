@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.lombok-navigation", function()
     local navigation
+    ---@type table<string, any>
     local state
     local client
 
@@ -566,6 +567,7 @@ describe("utils.java.lombok-navigation", function()
         configure_target_buffer(account_id)
         vim.fn.setqflist = function(_, action, options)
             state.qflist = { action = action, options = options }
+            ---@diagnostic disable-next-line: missing-return
         end
 
         -- when

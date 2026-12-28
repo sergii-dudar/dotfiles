@@ -1,3 +1,4 @@
+---@diagnostic disable-next-line: unresolved-require
 local tbl = require('utils.table')
 
 local M = {}
@@ -7,6 +8,7 @@ function M.setup()
 	local common = require('snips.common')
 	local js = require('snips.javascript')
 	local ts = require('snips.typescript')
+	---@diagnostic disable-next-line: unresolved-require
 	local jsr = require('snips.javascriptreact')
 
 	local s = ls.s

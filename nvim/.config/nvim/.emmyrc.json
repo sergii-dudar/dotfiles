@@ -1,0 +1,35 @@
+{
+  "runtime": { "version": "LuaJIT" },
+  "workspace": {
+    "workspaceRoots": ["lua"],
+    "library": [
+      "~/tools/nvim.projects/reef.nvim/tests",
+      "~/.local/share/nvim/lazy/kulala.nvim/lua",
+      "~/.local/share/nvim/lazy/nvim-jdtls/lua",
+      "~/.local/share/nvim/lazy/spring-boot.nvim/lua",
+      "~/.local/share/nvim/lazy/java-deps.nvim/lua"
+    ],
+    "ignoreGlobs": ["**/archive/**"]
+  },
+  "diagnostics": {
+    "disable": [
+      "missing-fields",
+      "assign-type-mismatch",
+      "unnecessary-if",
+      "need-check-nil",
+      "param-type-mismatch",
+      "unused",
+      "preferred-local-alias",
+      "redefined-local",
+      "duplicate-require",
+      "return-type-mismatch",
+      "call-non-callable",
+      "inject-field",
+      "await-in-sync"
+    ]
+  },
+  "strict": {
+    "arrayIndex": false,
+    "requirePath": true
+  }
+}

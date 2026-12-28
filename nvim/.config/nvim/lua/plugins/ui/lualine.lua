@@ -68,6 +68,7 @@ return {
                 { "filetype", icon_only = true, separator = "", padding = { left = 1, right = 0 } },
                 {
                     LazyVim.lualine.pretty_path({
+                        relative = "cwd",
                         length = 0,
                         filename_hl = "GreenBold", -- "PurpleBold", "BlueBold", "Function", "QuickFixLine",
                         directory_hl = "Grey",

@@ -111,9 +111,11 @@ local function dedent(lines)
                 common = indent
             else
                 local n = 0
+                ---@diagnostic disable-next-line: undefined-field
                 while n < #common and n < #indent and common:byte(n + 1) == indent:byte(n + 1) do
                     n = n + 1
                 end
+                ---@diagnostic disable-next-line: undefined-field
                 common = common:sub(1, n)
             end
             if common == "" then
@@ -260,6 +262,7 @@ end
 
 --- Start a slash search using the clipboard contents.
 function M.search_clipboard()
+    ---@diagnostic disable-next-line: undefined-field
     local text = vim.fn.escape((vim.fn.getreg("+"):gsub("\n", "")), "/\\")
     vim.fn.feedkeys("/" .. text, "n")
 end

@@ -997,7 +997,8 @@ end
 --- Attach a single `jdt://` buffer to its current JDTLS client.
 ---@param buf integer
 ---@param reason string
----@return boolean
+---@return boolean attached
+---@return string? failure_reason
 local function attach_jdt_uri_buffer(buf, reason)
     if not vim.api.nvim_buf_is_loaded(buf) then
         return false

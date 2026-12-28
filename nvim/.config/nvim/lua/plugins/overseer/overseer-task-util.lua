@@ -9,6 +9,7 @@ function M.run_compile(on_success)
     M.run_task({
         task_name = "COMPILE_CURRENT",
         on_complete = function(task, status)
+            ---@diagnostic disable-next-line: undefined-field
             if status == overseer.STATUS.SUCCESS then
                 vim.notify("Compilation successful.")
                 on_success()
@@ -23,7 +24,7 @@ end
 
 ---@class task.Options
 ---@field task_name? string
----@field context? task.lang.Context
+---@field context? table
 ---@field is_open_output? boolean
 ---@field on_complete? function
 ---@field env? table<string, string>
@@ -63,9 +64,13 @@ end
 function M.stop_all_prev_tasks()
     local tasks = overseer.list_tasks({
         status = {
+            ---@diagnostic disable-next-line: undefined-field
             overseer.STATUS.RUNNING,
+            ---@diagnostic disable-next-line: undefined-field
             overseer.STATUS.SUCCESS,
+            ---@diagnostic disable-next-line: undefined-field
             overseer.STATUS.FAILURE,
+            ---@diagnostic disable-next-line: undefined-field
             overseer.STATUS.CANCELED,
         },
         sort = task_list.sort_finished_recently,
@@ -78,6 +83,7 @@ function M.stop_all_prev_tasks()
     -- the session first to avoid orphan dap state when we force-kill the JVM.
     local has_running = false
     for _, t in ipairs(tasks) do
+        ---@diagnostic disable-next-line: undefined-field
         if t.status == overseer.STATUS.RUNNING then
             has_running = true
             break
@@ -102,8 +108,11 @@ function M.run_last_task(opts)
     opts = opts or {}
     local tasks = overseer.list_tasks({
         status = {
+            ---@diagnostic disable-next-line: undefined-field
             overseer.STATUS.SUCCESS,
+            ---@diagnostic disable-next-line: undefined-field
             overseer.STATUS.FAILURE,
+            ---@diagnostic disable-next-line: undefined-field
             overseer.STATUS.CANCELED,
         },
         sort = task_list.sort_finished_recently,

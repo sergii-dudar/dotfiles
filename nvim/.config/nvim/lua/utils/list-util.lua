@@ -10,9 +10,9 @@
 local M = {}
 
 --- Find all by filter function
----@param tbl [table]
+---@param tbl table[]
 ---@param predicate function(table)
----@return [table]
+---@return table[]
 function M.findAll(tbl, predicate)
     local result = {}
     for _, v in ipairs(tbl) do

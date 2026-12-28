@@ -119,6 +119,7 @@ end
 local jdt_load_workspace_symbol_inner_nio = function(symbol)
     -- Request LSP to find the symbol
     -- local jdtls_client = lsp_util.get_client_by_name("jdtls")
+    ---@diagnostic disable-next-line: undefined-field
     local jdtls_client = nio.lsp.get_clients({ name = "jdtls" })[1]
 
     if not jdtls_client then

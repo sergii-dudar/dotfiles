@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.dap-util", function()
     local dap_util
+    ---@type table<string, any>
     local state
 
     before_each(function()
@@ -17,6 +18,7 @@ describe("utils.dap-util", function()
             "reef.buffer",
             "utils.resource-cwd-resolver",
         })
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.Snacks = nil
     end)
 
@@ -167,6 +169,7 @@ describe("utils.dap-util", function()
                 return { dirs = { "/repo/src/test/resources" }, title = "Resources" }
             end,
         })
+        ---@diagnostic disable-next-line: global-in-non-module
         _G.Snacks = {
             input = {
                 input = function(opts, callback)

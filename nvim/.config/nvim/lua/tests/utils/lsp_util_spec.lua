@@ -1,7 +1,9 @@
 local helper = require("reef.spec_helper")
 
 describe("utils.lsp-util", function()
+    ---@type any
     local lsp_util
+    ---@type table<string, any>
     local state
 
     before_each(function()

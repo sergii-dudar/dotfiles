@@ -628,6 +628,7 @@ function M.setup(client, bufnr)
     if not client or client.name ~= "jdtls" then
         return
     end
+    ---@diagnostic disable-next-line: undefined-field
     if client._patched_workspace_watcher then
         return
     end

@@ -137,7 +137,7 @@ local function frame_text(n, parsed)
     return string.format("%s( %s ) %s.%s", n == 1 and TOP_FRAME_MARK or "", n, parsed.class_path, parsed.method)
 end
 
----@type parce java trace to locations (local project files and load from jdtls in case lib refs)
+--- parse java trace to locations (local project files and load from jdtls in case lib refs)
 local parse_java_stack_trace = function(trace, result_callback)
     local loc_result_items_map = {}
     local jdt_classes = {}
@@ -238,9 +238,11 @@ local function open_trace_view()
     local mode = TRACE_MODES[M.trace_layout] or TRACE_MODES.flat
     for _, other in pairs(TRACE_MODES) do
         if other ~= mode then
+            ---@diagnostic disable-next-line: undefined-field
             pcall(trouble.close, { mode = other })
         end
     end
+    ---@diagnostic disable-next-line: undefined-field
     trouble.open({ mode = mode, refresh = true })
 end
 
@@ -251,6 +253,7 @@ function M.toggle_trace_layout()
     M.trace_layout = M.trace_layout == "grouped" and "flat" or "grouped"
     vim.notify("Java trace layout: " .. M.trace_layout, vim.log.levels.INFO)
     local trouble = require("trouble")
+    ---@diagnostic disable-next-line: undefined-field
     if trouble.is_open({ mode = "java_trace" }) or trouble.is_open({ mode = "java_trace_grouped" }) then
         open_trace_view()
     end

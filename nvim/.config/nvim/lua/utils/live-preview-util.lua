@@ -42,6 +42,7 @@ end
 ---@return boolean
 function M.is_running()
     local lp = package.loaded["livepreview"]
+    ---@diagnostic disable-next-line: undefined-field
     return lp ~= nil and lp.is_running()
 end
 

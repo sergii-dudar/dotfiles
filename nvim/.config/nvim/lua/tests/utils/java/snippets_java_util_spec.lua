@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.snippets-java-util", function()
     local snippets_util
+    ---@type table<string, any>
     local state
 
     before_each(function()

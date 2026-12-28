@@ -1,5 +1,5 @@
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
     local lazyrepo = "https://github.com/folke/lazy.nvim.git"
     local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
     if vim.v.shell_error ~= 0 then
@@ -23,9 +23,9 @@ local dev_path = vim.fn.expand("~/tools/nvim.projects")
 -- in lazy's plugin folder. `performance.rtp.paths` keeps it there through lazy's rtp reset, and the
 -- `reef.nvim` spec (`dev = true`, same folders) lets `:Lazy update` update that clone.
 local reefpath = dev_path .. "/reef.nvim"
-if not (vim.uv or vim.loop).fs_stat(reefpath) then
+if not vim.uv.fs_stat(reefpath) then
     reefpath = vim.fn.stdpath("data") .. "/lazy/reef.nvim"
-    if not (vim.uv or vim.loop).fs_stat(reefpath) then
+    if not vim.uv.fs_stat(reefpath) then
         local reefrepo = "https://github.com/sergii-dudar/reef.nvim.git"
         local out = vim.fn.system({ "git", "clone", "--filter=blob:none", reefrepo, reefpath })
         if vim.v.shell_error ~= 0 then

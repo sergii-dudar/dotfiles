@@ -1,7 +1,9 @@
 local helper = require("reef.spec_helper")
 
 describe("utils.java.jdtls-jar-entry", function()
+    ---@type any, table<string, any>
     local M, state
+    ---@type any, any, any, any, any[]
     local clients, attached, alternate, detected, requests
 
     local QUERY = "?=svc/%5C/m2%5C/api-4.0.8.jar"

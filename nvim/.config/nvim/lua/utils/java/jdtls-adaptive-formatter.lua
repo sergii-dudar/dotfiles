@@ -527,7 +527,9 @@ local function track_breaks(bufnr, breaks)
                 and vim.api.nvim_buf_set_extmark(bufnr, namespace, item.finish.line, item.finish.character, {
                     right_gravity = false,
                 }),
+            ---@diagnostic disable-next-line: undefined-field
             anchor_mark = item.anchor
+                ---@diagnostic disable-next-line: undefined-field
                 and vim.api.nvim_buf_set_extmark(bufnr, namespace, item.anchor.line, item.anchor.character, {
                     right_gravity = true,
                 }),
@@ -551,6 +553,7 @@ local function restore_breaks(bufnr, tracked)
     -- Nearly every tracked line start is still first on its line. Drop those with
     -- one read of the buffer and its marks; a restored break never joins a line again.
     local pending = tracked
+    ---@diagnostic disable-next-line: undefined-field
     if tracked.has_line_starts then
         local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, true)
         local positions = {}
@@ -577,7 +580,9 @@ local function restore_breaks(bufnr, tracked)
             if item.kind == "annotation" and before:match("%S") then
                 -- The annotations and the type of a parameter share its column, also
                 -- when the parameter itself starts behind `(` (on-column alignment).
+                ---@diagnostic disable-next-line: undefined-field
                 local anchor = item.anchor_mark
+                        ---@diagnostic disable-next-line: undefined-field
                         and vim.api.nvim_buf_get_extmark_by_id(bufnr, namespace, item.anchor_mark, {})
                     or {}
                 local indent = anchor[2] and string.rep(" ", anchor[2]) or before:match("^%s*")

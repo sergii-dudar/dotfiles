@@ -93,6 +93,7 @@ end
 --- LSP request for a nio task: answers `err, result`, with err = "timeout" when the server
 --- did not answer in `timeout_ms` (the request is then canceled; a late answer is ignored).
 ---@type fun(client: vim.lsp.Client, method: string, params: any, timeout_ms: integer): any, any
+---@diagnostic disable-next-line: undefined-field
 local request = nio.wrap(function(client, method, params, timeout_ms, cb)
     local done = false
     local timer = vim.uv.new_timer()
@@ -179,6 +180,7 @@ function M.ensure_built()
 
     local timeout_ms = full and M.config.full_timeout_ms or M.config.incremental_timeout_ms
     local err, status = request(client, "java/buildWorkspace", full, timeout_ms)
+    ---@diagnostic disable-next-line: undefined-field
     nio.scheduler()
     local status_name = BUILD_STATUS[status] or tostring(status)
     log.fmt_info(

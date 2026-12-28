@@ -129,6 +129,7 @@ return {
     -- captures `View.preview` on mount, so wrapping it here makes every preview path
     -- (auto-preview, `p`, `P`) a no-op unless the Trouble window is the current window.
     config = function(_, opts)
+        ---@diagnostic disable-next-line: undefined-field
         require("trouble").setup(opts)
         local View = require("trouble.view")
         local preview = View.preview

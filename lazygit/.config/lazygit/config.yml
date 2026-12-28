@@ -2,3 +2,9 @@ git:
   diffRenderers:
     - colorArg: always
       command: delta --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
+  branchLogs:
+    - customLogCommand: git log --graph --color=always --decorate --date=relative --pretty=medium {{branchName}} --
+      wrapLines: false
+
+gui:
+  separateStagedAndUnstagedFiles: false

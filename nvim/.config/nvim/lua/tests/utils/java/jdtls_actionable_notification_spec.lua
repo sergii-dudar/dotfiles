@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.jdtls-actionable-notification", function()
     local M
+    ---@type any, any, any, any, any
     local client, sent, select_calls, choice, logged
 
     local BUILD_FILE_MESSAGE = "A build file was modified. Do you want to synchronize the Java classpath/configuration?"
@@ -154,6 +155,7 @@ describe("utils.java.jdtls-actionable-notification", function()
 
         local changes = notifications_of("workspace/didChangeConfiguration")
         assert.are.equal(1, #changes)
+        ---@type table<string, any>
         local java = changes[1].params.settings.java
         assert.are.equal("automatic", java.configuration.updateBuildConfiguration)
         -- the rest of the settings travel along: jdtls rebuilds all preferences from this object

@@ -145,6 +145,7 @@ describe("utils.indent-util", function()
         -- then
         assert.are.equal("v:lua.require'utils.indent-util'.chain_indentexpr()", vim.bo.indentexpr)
         assert.are.equal("j1,+2s", vim.bo.cinoptions)
+        ---@diagnostic disable-next-line: undefined-field
         assert.are.same({ "0." }, vim.opt_local.indentkeys.appended)
     end)
 end)

@@ -28,6 +28,7 @@ local lsp_nav =
 ---Toggle between horizontal and vertical layouts.
 ---@param picker snacks.Picker
 local function toggle_layout(picker)
+    ---@diagnostic disable-next-line: undefined-field
     local current = picker._layout_toggle_name or "custom_horizontal"
     local next_name = current == "custom_horizontal" and "custom_vertical" or "custom_horizontal"
     picker._layout_toggle_name = next_name
@@ -139,10 +140,13 @@ end
 ---become searchable.
 ---@param picker snacks.Picker
 local function toggle_exclude(picker)
+    ---@diagnostic disable-next-line: undefined-field
     if picker.opts.exclude and #picker.opts.exclude > 0 then
+        ---@diagnostic disable-next-line: undefined-field
         picker.opts._saved_exclude = picker.opts.exclude
         picker.opts.exclude = {}
     else
+        ---@diagnostic disable-next-line: undefined-field
         picker.opts.exclude = picker.opts._saved_exclude or project_excludes()
     end
     picker.list:set_target()
@@ -185,6 +189,7 @@ end
 ---@param picker snacks.Picker
 local function show_cursor_position(picker)
     -- Cache the source's own title once, then rebuild from it on every move.
+    ---@diagnostic disable-next-line: undefined-field
     local base = picker._pos_base_title
     if base == nil then
         base = picker.title or ""

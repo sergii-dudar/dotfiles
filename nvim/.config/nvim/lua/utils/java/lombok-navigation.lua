@@ -628,7 +628,7 @@ local function jump_from_annotation_to_field(win, bufnr, member_name)
 end
 
 --- Apply an LSP definition result and refine Lombok annotation hits to source fields.
----@param options vim.lsp.LocationOpts.OnList
+---@param options vim.fn.setqflist.what
 ---@param member_name string
 ---@param win integer
 ---@param tagname string
@@ -668,7 +668,7 @@ end
 ---@param method "textDocument/definition"|"textDocument/typeDefinition"
 ---@param row integer
 ---@param byte_col integer
----@param on_list fun(options: vim.lsp.LocationOpts.OnList)
+---@param on_list fun(options: vim.fn.setqflist.what)
 local function request_locations_at(bufnr, method, row, byte_col, on_list)
     local clients = vim.lsp.get_clients({ bufnr = bufnr, method = method })
     if vim.tbl_isempty(clients) then

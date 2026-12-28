@@ -82,6 +82,7 @@ return {
         ---@diagnostic disable-next-line: duplicate-set-field
         Package.install = function(self, ...)
             if self:is_installing() then
+                ---@diagnostic disable-next-line: missing-return-value
                 return
             end
             return orig_install(self, ...)

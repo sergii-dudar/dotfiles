@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.kulala-wget-util", function()
     local kulala_util
+    ---@type table<string, any>
     local state
 
     before_each(function()

@@ -49,6 +49,7 @@ local JSON_FIXTURES = {
 
 describe("utils.decode-util", function()
     local decode_util
+    ---@type table<string, any>
     local state
 
     before_each(function()

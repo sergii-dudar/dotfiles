@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.java-import-util", function()
     local import_util
+    ---@type table<string, any>
     local state
     local declared_type_names
     local declared_member_names

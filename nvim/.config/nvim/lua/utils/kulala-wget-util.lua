@@ -144,7 +144,7 @@ end
 ---@param path string
 ---@return string
 local function executable_name(path)
-    return (path:match("([^/]+)$") or path):lower():gsub("%.exe$", "")
+    return ((path:match("([^/]+)$") or path):lower():gsub("%.exe$", ""))
 end
 
 --- Find the first argument after the cURL executable.
@@ -366,6 +366,7 @@ local function current_request_is_insecure()
 
     for index = 1, current_block_index - 1 do
         local block = blocks[index]
+        ---@diagnostic disable-next-line: undefined-field
         local name = (block.name or ""):lower()
         if (name == "shared" or name == "shared each") and range_is_insecure(lines, block.first, block.last) then
             return true

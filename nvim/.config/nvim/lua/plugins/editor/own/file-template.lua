@@ -48,6 +48,7 @@
 --   usecase   -> 1 implements UseCase<..> | 2 extends ..
 --   exception -> 1 RuntimeException | 2 Exception | 3 custom parent
 
+---@diagnostic disable-next-line: type-not-found
 ---@type file_template.Rule[]
 local java_rules = {
     -- ── class-name driven (strongest signal, wins over the package) ──────────

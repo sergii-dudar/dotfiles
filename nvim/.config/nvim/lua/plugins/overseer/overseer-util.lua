@@ -23,6 +23,7 @@ local function passes_run_guard(type_resolver, which, context)
     if not guard then
         return true
     end
+    ---@diagnostic disable-next-line: undefined-field
     local fn = which == "run" and guard.can_run or guard.can_test
     if not fn then
         return true
@@ -212,6 +213,7 @@ end
 
 function M.stop_all()
     -- Stop running overseer tasks
+    ---@diagnostic disable-next-line: undefined-field
     local tasks = overseer.list_tasks({ status = { overseer.STATUS.RUNNING } })
     if not vim.tbl_isempty(tasks) then
         for _, t in ipairs(tasks) do

@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.kulala-core-util", function()
     local core_util
+    ---@type table<string, any>
     local state
     local BIN = "/data/kulala.nvim/bin/kulala-core"
     local VERIFY_CMD = { "codesign", "--verify", "--strict", BIN }
@@ -16,6 +17,7 @@ describe("utils.kulala-core-util", function()
             table.insert(state.system_calls, { command = command, opts = opts })
             call = call + 1
             on_exit({ code = codes[call] or 0, stdout = "", stderr = stderr or "" })
+            ---@diagnostic disable-next-line: missing-return
         end
     end
 
@@ -202,6 +204,7 @@ end)
 
 describe("utils.kulala-core-util CA trust", function()
     local core_util
+    ---@type table<string, any>
     local state
     local dir = helper.tmp_dir .. "nvim-kulala-core-util-spec"
     local BUNDLE = dir .. "/certs/curl-ca-bundle.pem"

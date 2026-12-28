@@ -146,8 +146,6 @@ function M.normalize_selection()
 end
 
 --- Format JSON content with jq when available (shared with utils.decode-util).
----@param content string
----@return string
 M.format_json = format_json
 
 return M

@@ -2,6 +2,7 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.method-reference-toggle", function()
     local toggle
+    ---@type table<string, any>
     local state
     local client
     local response

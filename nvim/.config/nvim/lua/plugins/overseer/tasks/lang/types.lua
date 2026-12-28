@@ -17,16 +17,16 @@
 ---@class task.lang.Runner
 ---@field get_envs? fun():table<string, string>
 ---@field build_run_cmd fun():string[]
----@field run_direct? fun() - in-process run instead of a RUN_CURRENT overseer task (like dap_launch for debug); <leader>rl calls it again
----@field stop_direct? fun():boolean - stop what run_direct started (<leader>rs, after tasks and DAP); true when something was stopped
----@field build_debug_cmd? fun():string[] - requires dap_attach_to_remote
+---@field run_direct? fun()  in-process run instead of a RUN_CURRENT overseer task (like dap_launch for debug); <leader>rl calls it again
+---@field stop_direct? fun():boolean  stop what run_direct started (<leader>rs, after tasks and DAP); true when something was stopped
+---@field build_debug_cmd? fun():string[]  requires dap_attach_to_remote
 ---@field dap_attach_to_remote? fun()
----@field dap_launch? fun() - requires dap_launch_rerun for rerun support
+---@field dap_launch? fun()  requires dap_launch_rerun for rerun support
 ---@field dap_launch_rerun? fun()
 ---@field build_compile_cmd? fun()
 ---@field make_compile? fun()
----@field dap_output_attacher? task.lang.DapOutputAttacher - output-driven DAP attach for the overseer debug-task flow.
----@field run_guard? task.lang.RunGuard - optional run key-mix-up guard (e.g. block <leader>r… on a test).
+---@field dap_output_attacher? task.lang.DapOutputAttacher  output-driven DAP attach for the overseer debug-task flow.
+---@field run_guard? task.lang.RunGuard  optional run key-mix-up guard (e.g. block <leader>r… on a test).
 
 -- NOTE: LSP code-action match-names are an LSP concern, not part of the run/test/debug
 -- runner contract. See `lang.LspCodeActions` in `utils.lang.lsp-common`.

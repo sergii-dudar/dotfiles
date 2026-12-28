@@ -78,6 +78,7 @@ function M.setup(client, bufnr)
     if type(client) ~= "table" or client.name ~= "jdtls" or not vim.api.nvim_buf_is_valid(bufnr) then
         return
     end
+    ---@diagnostic disable-next-line: undefined-field
     local st = states[client.id]
     if not st then
         st = { edits = 0, validated = {} }
@@ -145,6 +146,7 @@ end
 ---@param client_id integer
 ---@return JdtlsValidationState|nil
 function M._state(client_id)
+    ---@diagnostic disable-next-line: undefined-field
     return states[client_id]
 end
 

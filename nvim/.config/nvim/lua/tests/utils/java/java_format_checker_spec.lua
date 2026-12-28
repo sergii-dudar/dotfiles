@@ -2,7 +2,9 @@ local helper = require("reef.spec_helper")
 
 describe("utils.java.java-format-checker", function()
     local checker
+    ---@type table<string, any>
     local state
+    ---@type any[]
     local extmarks
 
     --- Build the minimal Tree-sitter node interface used by the checker.
@@ -88,6 +90,7 @@ describe("utils.java.java-format-checker", function()
                 col = col,
                 opts = opts,
             }
+            ---@diagnostic disable-next-line: missing-return
         end
     end)
 
