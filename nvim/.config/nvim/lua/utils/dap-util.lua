@@ -248,6 +248,8 @@ function M.selection_to_file()
 end
 
 ---Open `lines` in a centered floating scratch buffer with wrap enabled.
+---The float fits the content: as wide as the longest line and as high as the
+---wrapped text, each up to 90% of the editor (a larger value scrolls).
 ---Closed with `q` or `<Esc>`. Useful for inspecting long single-line values
 ---where dapui's hover collapses to a 1-row, unwrapped float.
 ---@param lines string[]
@@ -257,21 +259,25 @@ local function show_in_wrapped_float(lines)
     vim.bo[buf].bufhidden = "wipe"
     vim.bo[buf].filetype = "dap-eval"
 
-    local width = math.min(120, math.floor(vim.o.columns * 0.7))
-    -- Compute visual rows needed when wrapped at `width`.
-    local needed = 0
-    for _, l in ipairs(lines) do
-        local w = vim.fn.strdisplaywidth(l)
-        needed = needed + math.max(1, math.ceil(w / width))
-    end
-    local height = math.min(needed, math.floor(vim.o.lines * 0.7))
+    -- The second limit keeps the border (and the statusline + cmdline below it) on a small screen.
+    local max_width = math.max(1, math.min(math.floor(vim.o.columns * 0.9), vim.o.columns - 2))
+    local max_height = math.max(1, math.min(math.floor(vim.o.lines * 0.9), vim.o.lines - 4))
 
+    local longest = 0
+    for _, l in ipairs(lines) do
+        longest = math.max(longest, vim.fn.strdisplaywidth(l))
+    end
+    -- 20: a short value still leaves room for the title.
+    local width = math.min(math.max(longest, 20), max_width)
+    local col = math.floor((vim.o.columns - width) / 2)
+
+    -- Opened 1 row high: the real height is known only when the window wraps the text.
     local win = vim.api.nvim_open_win(buf, true, {
         relative = "editor",
-        row = math.floor((vim.o.lines - height) / 2) - 1,
-        col = math.floor((vim.o.columns - width) / 2),
+        row = math.floor((vim.o.lines - 1) / 2) - 1,
+        col = col,
         width = width,
-        height = height,
+        height = 1,
         style = "minimal",
         border = "single",
         title = " DAP eval ",
@@ -281,6 +287,16 @@ local function show_in_wrapped_float(lines)
     vim.wo[win].linebreak = true
     vim.wo[win].breakindent = true
     vim.wo[win].cursorline = false
+
+    -- Rows the text really takes at this width. A `length / width` estimate is too
+    -- low: `linebreak` wraps at word boundaries, so a row is rarely full.
+    local height = math.min(vim.api.nvim_win_text_height(win, {}).all, max_height)
+    vim.api.nvim_win_set_config(win, {
+        relative = "editor",
+        row = math.floor((vim.o.lines - height) / 2) - 1,
+        col = col,
+        height = height,
+    })
 
     for _, key in ipairs({ "q", "<Esc>" }) do
         vim.keymap.set("n", key, function()
