@@ -205,14 +205,23 @@
 ;; | a | `  ~  +  =  &        ^  (  )  $  X  ' (apostrof on UK)
 ;; | z | X  \  _  -  %        ◀  ▼  ▲  ▶  X
 
+;; (deflayer l_symbols_and_systems
+;;    ;;    a     s     d     f     g     h     j     k     l     ;     '           enter
+;;    XX    XX    XX    XX    XX       XX    XX    XX    XX       XX    XX    XX    XX    XX    XX    XX       ;;F1
+;;    lrld  XX    XX    XX    XX    XX    XX    XX    [     ]     XX    XX    XX    XX    @vd   @vt   @vu      ;;NUM
+;;    XX    S-1   S-2   S-3   S-8   S-\   0  @rarrow  S-[   S-]   XX    XX    XX    XX    @mpdp @mpdt @mpdn    ;;Q
+;;    XX    `     S-`   S-=   =     S-7   S-6   S-9   S-0   S-4   XX    S-A-p       XX                         ;;A
+;;    XX    XX    \     S--   -     S-5   ◀     ▼     ▲     ▶     XX                XX          XX             ;;Z
+;;    XX    XX    XX                            XX                      XX    XX    XX    @pb   @pp   @pn      ;;MOD
+;; )
 (deflayer l_symbols_and_systems
    ;;    a     s     d     f     g     h     j     k     l     ;     '           enter
-   XX    XX    XX    XX    XX       XX    XX    XX    XX       XX    XX    XX    XX    XX    XX    XX       ;;F1
-   lrld  XX    XX    XX    XX    XX    XX    XX    [     ]     XX    XX    XX    XX    @vd   @vt   @vu      ;;NUM
-   XX    S-1   S-2   S-3   S-8   S-\   0  @rarrow  S-[   S-]   XX    XX    XX    XX    @mpdp @mpdt @mpdn    ;;Q
-   XX    `     S-`   S-=   =     S-7   S-6   S-9   S-0   S-4   XX    S-A-p       XX                         ;;A
-   XX    XX    \     S--   -     S-5   ◀     ▼     ▲     ▶     XX                XX          XX             ;;Z
-   XX    XX    XX                            XX                      XX    XX    XX    @pb   @pp   @pn      ;;MOD
+   XX    XX    XX    XX    XX       XX    XX    XX    XX       XX    XX    XX    XX    XX    XX    XX   ;;F1
+   lrld  f1   f2   f3   f4      f5   f6   f7   f8     f9   f10  f11  f12    @mpscrn @mpdvd @mpds @mpdvi ;;NUM
+   XX    S-1   S-2   S-3   S-8   S-\   0  @rarrow  S-[   S-]   XX    XX    XX    XX @mpdp  @mpdt @mpdn  ;;Q
+   XX    `     S-`   S-=   =     S-7   S-6   S-9   S-0   S-4   XX    S-A-p       XX                     ;;A
+   XX    XX    \     S--   -     S-5   ◀     ▼     ▲     ▶     XX                XX          XX         ;;Z
+   XX    XX    XX                            XX                      XX    XX    XX    ◀◀    ▶⏸    ▶▶   ;;MOD
 )
 
 (defalias
