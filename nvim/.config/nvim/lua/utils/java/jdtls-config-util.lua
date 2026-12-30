@@ -261,6 +261,16 @@ M.jdtls_settings = {
                 "com.nimbusds.oauth2.*",
                 "org.apache.el.*",
                 "io.grpc.*",
+                "net.logstash.*",
+                "io.netty.util.*",
+                "io.opentelemetry.api.*",
+                "io.micrometer.common.*",
+                "io.swagger.*",
+                "org.springframework.util.*",
+                "ch.qos.logback.*",
+                "software.amazon.awssdk.utils.*",
+                "com.nimbusds.jose.*",
+                "org.springframework.cglib.*",
             },
             -- Defines the sorting order of import statements. A package or type name prefix (e.g. 'org.eclipse') is a valid entry.
             -- An import is always added to the most specific group. As a result, the empty string (e.g. '') can be used to group all other imports.
