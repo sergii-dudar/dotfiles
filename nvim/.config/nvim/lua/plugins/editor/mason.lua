@@ -59,8 +59,10 @@ return {
             --"black",
             "stylua",
             "shellharden",
+
             -- haskell
-            "fourmolu",
+            -- "fourmolu",
+
             "prettier",
             "prettierd",
             "sqlfluff",

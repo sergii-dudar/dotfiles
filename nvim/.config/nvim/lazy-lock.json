@@ -58,10 +58,10 @@
   "nvim-early-retirement": { "branch": "main", "commit": "d73ddf7b8b776aa917947142873a05f733103757" },
   "nvim-jdtls": { "branch": "master", "commit": "6e9d953f0b82bccdb834cfde0e893f3119c22592" },
   "nvim-lint": { "branch": "master", "commit": "232133d6aac0863e839abd81260c37da4c03f051" },
-  "nvim-lspconfig": { "branch": "master", "commit": "57a0b8f0d20062ba0f8bf821f02eec96c99461d9" },
+  "nvim-lspconfig": { "branch": "master", "commit": "37967137030908f63fe654affe22d71cd2abf7d1" },
   "nvim-nio": { "branch": "master", "commit": "edcc181a875301dd21840189aa2f2f9ad69fc172" },
   "nvim-snips": { "branch": "main", "commit": "d94e64ee02cd4b1b67c2000425844b3a8b9f0a8d" },
-  "nvim-treesitter": { "branch": "main", "commit": "cd617932b93b88306d0e54dfd74b1b79e94ab17a" },
+  "nvim-treesitter": { "branch": "main", "commit": "b6bdff135aba900ead4a138fd344dc24364e5f4a" },
   "nvim-treesitter-context": { "branch": "master", "commit": "31ec3ecf0e9b3b62d6e725e4aeba5c4d19699800" },
   "nvim-treesitter-textobjects": { "branch": "main", "commit": "34c0fd669f59b4e4f3d5d0e35989007cce9d7a4c" },
   "nvim-ts-autotag": { "branch": "main", "commit": "1d0a655cbb22cfd01d489bf95e990b40d075b477" },
@@ -79,7 +79,7 @@
   "render-markdown.nvim": { "branch": "main", "commit": "980585a14875971b375d7736e1ac35152834fce0" },
   "rustaceanvim": { "branch": "master", "commit": "b25d186481624964523fee34f44c529b101c7435" },
   "sidekick.nvim": { "branch": "main", "commit": "1766d2d4e34613cfa32c805f4e3a0566e99de387" },
-  "snacks.nvim": { "branch": "main", "commit": "f0b53692ffae53647b2cfd2627e8d9254994fa04" },
+  "snacks.nvim": { "branch": "main", "commit": "b7ad0b6936caf42f8b62602db05b13dcad749783" },
   "spring-boot.nvim": { "branch": "main", "commit": "9880be48170a21d97444b1eba75853fd3bad33c3" },
   "substitute.nvim": { "branch": "main", "commit": "0d2077398552f069abccbd964a26dd7cd26882cd" },
   "swagger-preview.nvim": { "branch": "master", "commit": "42999dd6ad0bbb3e6ca5e857f3fc3c12de014110" },
@@ -99,5 +99,5 @@
   "wayfinder.nvim": { "branch": "main", "commit": "2ce480d35626ddb533ba594fa7ca865d61184ec6" },
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" },
   "wtf.nvim": { "branch": "main", "commit": "010c779f84a151477f74398c8ead71e42d70b816" },
-  "yazi.nvim": { "branch": "main", "commit": "feed3246a34b23a02846b4c72f6a59f87dc689c0" }
+  "yazi.nvim": { "branch": "main", "commit": "1c35bac2f451ff1f95717083ef09c85b67f56acb" }
 }
